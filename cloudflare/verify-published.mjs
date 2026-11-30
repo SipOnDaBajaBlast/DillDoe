@@ -66,7 +66,9 @@ for(const [game,extensions]of Object.entries(report.mediaMoves??{})){
 }
 // The hand-built ports live on their own project now, and the game-files origin forwards them there. The site is not
 // asked: it answers its own 200 fallback for paths it does not own, so only the data origin proves the forwarding.
-for(const name of report.extraPorts?.names??[]){
+// Skip-proof: a report that lost the field would otherwise make every port check below disappear silently.
+if(!report.extraPorts)throw new Error('The published report does not list the hand-built game ports');
+for(const name of report.extraPorts.names??[]){
  const directory=await fetch(dataOrigin+'/ports/'+name+'/',{method:'HEAD',redirect:'follow',signal:AbortSignal.timeout(30000)});
  if(!directory.ok)throw new Error('Extra game port check failed: '+name+' HTTP '+directory.status);
  // Without these the wrapper loses cross-origin isolation even though the port itself loads.
