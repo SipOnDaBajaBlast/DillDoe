@@ -137,6 +137,7 @@
       titleEl.textContent = title;
       let shown = detail;
       if (kind === "stall") shown = line ? "last message from the game: " + line : "the engine is not drawing new frames";
+      else if (kind === "click") shown = frames() > clickBase ? "the game is drawing again" : "your click went to the game and it has not drawn a new frame since";
       else if (kind === "engine" && !shown) shown = line || "the engine is starting up";
       detailEl.textContent = shown || "…";
       hintEl.textContent = hint;
@@ -171,7 +172,7 @@
       } else if (kind === "click") {
         // this card may be frozen on screen by a wedged engine, so nothing on it can look like a
         // running clock that has stopped
-        bits.push("no new frame since your click");
+        bits.push(frames() > clickBase ? "the game is drawing again" : "no new frame since your click");
       } else if (kind === "stall") {
         bits.push(clock(stallFor() / 1000) + " without a frame");
         const read = reads() - stallBytes;
@@ -250,22 +251,23 @@
     // main thread is busy can never paint after that. Arm the card on the click itself - the one
     // moment that can still paint - and drop it as soon as a new frame proves the game is fine.
     const frames = () => (window.Module && Module.uewPresents) | 0;
-    let clickHold = 0, clickSettle = 0;
+    let clickBase = -1, clickWakeAt = 0, clickWatch = 0;
     document.getElementById("canvas").addEventListener("pointerdown", () => {
       if (!frames() || kind) return;
+      clickBase = frames();
+      // the engine keeps drawing for up to ~2.5 s after a click that wedges it, so only a frame that
+      // arrives after that proves the game is fine and this card can go away
+      clickWakeAt = performance.now() + 3500;
       begin("click", "Waiting for the game", {
-        detail: "your click went to the game and it has not drawn a new frame since",
         hint: "If the picture stays black, the engine stopped drawing while it works and this step has no progress to report. Reloading starts over from the download.",
       });
-      // the engine keeps drawing for about a second after a click that wedges it, so look again
-      // once that has passed: frames still coming means an ordinary click and the card goes away
-      clearTimeout(clickHold); clearTimeout(clickSettle);
-      clickHold = setTimeout(() => {
-        const before = frames();
-        clickSettle = setTimeout(() => {
-          if (kind === "click" && !document.hidden && frames() > before) end();
-        }, 400);
-      }, 2200);
+      if (!clickWatch) clickWatch = setInterval(() => {
+        if (kind !== "click") { clearInterval(clickWatch); clickWatch = 0; return; }
+        if (performance.now() > clickWakeAt && frames() > clickBase) {
+          clearInterval(clickWatch); clickWatch = 0;
+          end();
+        }
+      }, 200);
     }, true);
 
     return {
@@ -387,7 +389,7 @@
     });
     boot.count(0, plan.length);
     const blobs = new Map();
-    let next = 0, finished = 0;
+    let next = 0, finished = 0, stop = false;
     const active = new Map();
     const showActive = () => {
       let best = null;
@@ -399,6 +401,7 @@
     // four at a time: one 24 MB part at a time leaves most of a fast link idle
     const worker = async () => {
       for (;;) {
+        if (stop) return;
         const i = next++;
         if (i >= plan.length) return;
         const p = plan[i];
@@ -424,7 +427,8 @@
         }
       }
     };
-    await Promise.all([worker(), worker(), worker(), worker()]);
+    // one failed part fails the load: the other workers should not keep pulling the rest of the data
+    await Promise.all([worker(), worker(), worker(), worker()]).catch(e => { stop = true; throw e; });
     Module.uewEmbed = { index: indexText, part: name => blobs.get(name) };
   };
   if (self.crossOriginIsolated) prefetchData().then(() => {
