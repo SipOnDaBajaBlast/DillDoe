@@ -18,38 +18,36 @@
 </head>
 <body>
   <main id="stage" aria-label="Hello Neighbor game"><iframe id="game" title="Hello Neighbor" allow="cross-origin-isolated; fullscreen; autoplay; gamepad" allowfullscreen></iframe></main>
-  <p id="note" role="status">First load downloads about 160 MB, then the game starts from your browser's cache. If it runs slowly, set Quality to Low. The FPS counter is in the top-left corner (Ctrl+Shift+F hides it).</p>
+  <p id="note" role="status">First load downloads about 1.8 GB of code and game data, so leave this tab open until the loading counter finishes; later visits reuse the browser cache. A computer with a recent Chrome, Edge, or Firefox and plenty of free memory works best. The FPS counter is in the top-left corner (Ctrl+Shift+F hides it).</p>
   <nav id="options" aria-label="Game options">
-    <label for="quality">Quality</label>
-    <select id="quality">
-      <option value="">Auto</option>
-      <option value="low">Low (fastest)</option>
-      <option value="medium">Medium</option>
+    <label for="detail">Detail</label>
+    <select id="detail">
+      <option value="">Auto (fastest)</option>
       <option value="high">High</option>
     </select>
     <a href="/games">Game library</a><a id="separate" href="#" target="_blank" rel="noopener">Open separately</a><button id="fullscreen" type="button">Fullscreen</button>
   </nav>
   <script>
-    // The port picks low/medium/high itself from the device (Auto). ?quality= overrides that, and the
-    // engine reads it once at start, so changing it reloads the game. fps=1 shows its frame counter.
+    // The port keeps its low render settings by default and ?perf=high turns them off. It reads that once at
+    // start, so changing it reloads the game. Ctrl+Shift+F toggles its frame counter; fps=1 starts it visible.
     const GAME = 'https://dilldoe-gamefiles.pages.dev/ports/hello-neighbor/';
-    const frame = document.getElementById('game'), select = document.getElementById('quality'), separate = document.getElementById('separate');
+    const frame = document.getElementById('game'), select = document.getElementById('detail'), separate = document.getElementById('separate');
     let saved = '';
-    try { saved = localStorage.getItem('dilldoe-hn-quality') || ''; } catch {}
+    try { saved = localStorage.getItem('dilldoe-hn-perf') || ''; } catch {}
     if ([...select.options].some(o => o.value === saved)) select.value = saved;
     function load() {
       const url = new URL(GAME);
-      if (select.value) url.searchParams.set('quality', select.value);
+      if (select.value) url.searchParams.set('perf', select.value);
       url.searchParams.set('fps', '1');
       frame.src = separate.href = url.href;
     }
     select.addEventListener('change', () => {
-      try { localStorage.setItem('dilldoe-hn-quality', select.value); } catch {}
+      try { localStorage.setItem('dilldoe-hn-perf', select.value); } catch {}
       load();
     });
     load();
     document.getElementById('fullscreen').addEventListener('click', () => document.getElementById('stage').requestFullscreen?.());
-    setTimeout(() => document.getElementById('note')?.remove(), 20000);
+    setTimeout(() => document.getElementById('note')?.remove(), 25000);
   </script>
 </body>
 </html>
