@@ -9977,12 +9977,16 @@ createWasm().then(() => run());
   }
 
   // gzip-compressed code parts (327 MB of code, ThinLTO -O3 build, is ~61 MB on the wire); each part is decompressed as it arrives
-  const wasmParts = Array.from({ length: 4 }, (_, index) => `r2-gz-l11/game.wasm.${index}.gz`); // single-file.html: the cooperative-thread build
+  // The l12 build, not the l11 this page shipped with: the l11 module leaves part of the online subsystem out (the
+  // game's own "[pruned] ... left out of this low-memory build" lines) and Rocket League then calls a null pointer as
+  // it signs in to PsyNet, freezing the loading screen at ~67%. The l12 module keeps that code and the same glue drives
+  // it. (make-single-file.py keeps this line and game-coop.js up to date.)
+  const wasmParts = Array.from({ length: 4 }, (_, index) => `r2-gz-l12/game.wasm.${index}.gz`); // single-file.html: the cooperative-thread build
   // Browsers without WebGPU get WebGL 2, which only works on the page's own thread: the cooperative-thread build
   // (game-coop.js, every game thread a green thread here, switched with JSPI) and its parts; account.js loads one or
-  // the other. ?gl=1 / ?gl=0 force WebGL / WebGPU. (make-single-file.py keeps this line and game-coop.js up to date.)
-  const COOP = { tag: "l11", parts: 4 };
-  window.uewCoopParts = Array.from({ length: COOP.parts }, (_, index) => `r2-gz-l11/game.wasm.${index}.gz`);
+  // the other. ?gl=1 / ?gl=0 force WebGL / WebGPU.
+  const COOP = { tag: "l12", parts: 4 };
+  window.uewCoopParts = Array.from({ length: COOP.parts }, (_, index) => `r2-gz-l12/game.wasm.${index}.gz`);
   window.uewCoopGlue = `game-coop.js?v=${COOP.tag}-20261129a`;
   // Is there a WebGPU adapter this page can really use? Asked once; account.js shows the reason on the start screen
   // when it falls back to the WebGL 2 build, which is much slower (a browser can have WebGPU's API and still get no
