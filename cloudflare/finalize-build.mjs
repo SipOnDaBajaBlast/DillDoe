@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {build} from 'esbuild';
-import {staticRoutes,WORKER_ROUTES} from './lib/static-plan.mjs';
+import {functionRoutes} from './lib/static-plan.mjs';
 import {isRetiredAsset,retiredAssetPaths} from './lib/static-build-state.mjs';
 
 export async function finalizeBuild(output=path.resolve('dist'),catalog,{baseline=null}={}){
@@ -14,10 +14,8 @@ export async function finalizeBuild(output=path.resolve('dist'),catalog,{baselin
  // Content-Encoding header. Route large WASM through the existing game worker,
  // which returns the original bytes with a valid WebAssembly content type.
  const compressed=new Set(report.compressedFiles);
- const routes=staticRoutes(catalog);
- // These are Worker endpoints, not static game files, so they are added here
- // without changing the static-game build fingerprint.
- for(const route of WORKER_ROUTES)if(!routes.includes(route))routes.push(route);
+ // Static game routes plus the Worker's own endpoints: neither set may be redirected or moved.
+ const routes=functionRoutes(catalog);
  report.compressedFiles=[];
  report.remainingFunctionRoutes=routes.length;
  await fs.writeFile(path.join(output,'static-game-report.json'),JSON.stringify(report,null,2));

@@ -11,8 +11,7 @@ export const SECONDARY_PUBLIC_PORTS=['guns-gore-cannoli','dumbfire','ragdoll'];
 // are the Worker's own routes, and a game file under one of them must not move to the data origin.
 export const WORKER_ROUTES=['/relay/*','/ports/roblox-march-2007/*',...WEBBLOX_ROUTES];
 const routeMatcher=route=>{const star=route.indexOf('*');return star<0?path=>path===route:path=>path.startsWith(route.slice(0,star));};
-const workerMatchers=WORKER_ROUTES.map(routeMatcher);
-export function isWorkerRoute(path){return workerMatchers.some(matches=>matches(path));}
+export function matchesAnyRoute(path,routes){return routes.some(route=>routeMatcher(route)(path));}
 // Only fetch/XHR data moves hosts. HTML, JavaScript, and game documents keep
 // their original origin, preserving saves and worker security.
 export const isSecondaryFile=file=>/\.(?:wgsl|json|xml|meta)$/i.test(file);
@@ -39,7 +38,6 @@ export const specialRoutes=[
  '/ports/smo-webport/gamedata/*',
  '/ports/persona4/disc.iso',
 ];
-// secondaryExtra is the number of non-catalog files the data origin also publishes (extra ports, fallback ports).
 export function staticRoutes(catalog){
  const routes=[...specialRoutes];
  for(const [name,entry] of Object.entries(catalog.games)){
@@ -48,7 +46,9 @@ export function staticRoutes(catalog){
  }
  return routes;
 }
+export function functionRoutes(catalog){return [...new Set([...staticRoutes(catalog),...WORKER_ROUTES])];}
 const byGroupSize=(a,b)=>a.files-b.files||a.game.localeCompare(b.game)||a.extension.localeCompare(b.extension);
+// secondaryExtra is the number of non-catalog files the data origin also publishes (extra ports, fallback ports).
 export function staticPlan(catalog,budget=PRIMARY_BUDGET,secondaryExtra=0){
  let used=0;const games={};
  for(const [name,entry] of Object.entries(catalog.games).sort((a,b)=>Object.keys(b[1].files).length-Object.keys(a[1].files).length||a[0].localeCompare(b[0]))){
@@ -58,7 +58,8 @@ export function staticPlan(catalog,budget=PRIMARY_BUDGET,secondaryExtra=0){
   used+=files.length-secondaryFiles.length+(entry.entry&&entry.entry!=='index.html'?1:0);
   games[name]={files,large,secondaryFiles};
  }
- const routes=staticRoutes(catalog);
+ // Every route a Function owns, static or hand-written, answers before _redirects, so nothing under one may move.
+ const routes=functionRoutes(catalog);
  if(routes.length>100)throw new Error('Function route limit exceeded; revise the static partition before publishing');
  const secondaryLimit=SECONDARY_LIMIT-secondaryExtra;
  const groups=new Map();
@@ -71,7 +72,7 @@ export function staticPlan(catalog,budget=PRIMARY_BUDGET,secondaryExtra=0){
    if(!extension)continue;
    const key=name+'\u0000'+extension;
    const group=groups.get(key);
-   const workerOwned=isWorkerRoute('/ports/'+name+'/'+file);
+   const workerOwned=matchesAnyRoute('/ports/'+name+'/'+file,routes);
    if(group){group.files++;group.workerOwned||=workerOwned;}
    else groups.set(key,{game:name,extension,files:1,workerOwned});
   }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {staticPlan,STATIC_LIMIT,isSecondaryFile,isSecondaryGameFile,mediaExtension,isWorkerRoute,PRIMARY_BUDGET,SECONDARY_LIMIT} from './lib/static-plan.mjs';
+import {staticPlan,STATIC_LIMIT,isSecondaryFile,isSecondaryGameFile,mediaExtension,matchesAnyRoute,PRIMARY_BUDGET,SECONDARY_LIMIT} from './lib/static-plan.mjs';
 import {transformGameText} from './lib/game-text.mjs';
 const catalog=JSON.parse(fs.readFileSync(new URL('./lib/game-catalog.json',import.meta.url)));
 test('every game file is static or explicitly retains a function route',()=>{
@@ -69,13 +69,14 @@ test('the main origin total is the catalog split minus the media it moved away',
  }
  assert.equal(expected-plan.movedFiles,plan.primaryFiles);
 });
-test('a file the Worker serves is never moved to the data origin',()=>{
+test('a file a Function serves is never moved to the data origin',()=>{
  // A Pages Function answers before _redirects is consulted, so a redirect would never run for these files.
  const plan=staticPlan(catalog);
+ assert.ok(plan.routes.includes('/relay/*'));
  for(const [game,extensions]of plan.mediaMoves)
   for(const extension of extensions)
    for(const file of plan.games[game].files.filter(candidate=>mediaExtension(candidate)===extension))
-    assert.equal(isWorkerRoute('/ports/'+game+'/'+file),false,game+'/'+file+' is served by the Worker');
+    assert.equal(matchesAnyRoute('/ports/'+game+'/'+file,plan.routes),false,game+'/'+file+' is served by a Function');
 });
 test('images stay on the main origin so a canvas is never tainted',()=>{
  const painted=['png','jpg','jpeg','webp','gif','svg','ico','tga','bmp','avif'];
