@@ -190,14 +190,14 @@ var ENVIRONMENT_IS_SHELL = !ENVIRONMENT_IS_WEB && !ENVIRONMENT_IS_NODE && !ENVIR
   // is, and how much has arrived in this session. Reads keep coming while a match runs (texture streaming), so once
   // the game is up the line clears itself after a moment instead of sitting over the picture.
   const fmtBytes = n => n >= 1073741824 ? (n / 1073741824).toFixed(1) + " GB" : n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : (n / 1024).toFixed(1) + " KB";
-  let statusIdle = null;
   const reportLoading = (id, part, from) => {
+    // Once the game is up the canvas speaks for itself: reads keep arriving while a match streams textures, and they
+    // must not take the line back over after boot cleared it.
+    if (Module.uewBooted) return;
     const f = F.files[id], el = document.getElementById("status");
     if (!f || !el) return;
     const into = f.size && from != null ? ` (${Math.min(100, Math.floor(100 * from / f.size))}%)` : "";
     el.textContent = `Loading ${f.path || "asset " + id} — ${fmtBytes(f.size)}${into}${part ? ", part " + (part + 1) : ""} · ${fmtBytes(F.loadedBytes)} loaded`;
-    if (statusIdle) clearTimeout(statusIdle);
-    if (Module.uewBooted) statusIdle = setTimeout(() => { const s = document.getElementById("status"); if (s) s.textContent = ""; }, 900);
   };
   // bytes [from, to) of one part (all of it when from is null): over HTTP, or from the page itself in a single-file build
   const E = Module.uewEmbed;
