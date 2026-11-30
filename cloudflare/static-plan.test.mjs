@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {staticPlan,STATIC_LIMIT,isSecondaryFile,isSecondaryGameFile,mediaExtension,matchesAnyRoute,PRIMARY_BUDGET,SECONDARY_LIMIT} from './lib/static-plan.mjs';
+import {staticPlan,STATIC_LIMIT,isSecondaryFile,isSecondaryGameFile,mediaExtension,matchesAnyRoute,EXTRA_ORIGIN,PRIMARY_BUDGET,SECONDARY_LIMIT} from './lib/static-plan.mjs';
 import {transformGameText} from './lib/game-text.mjs';
 const catalog=JSON.parse(fs.readFileSync(new URL('./lib/game-catalog.json',import.meta.url)));
 test('every game file is static or explicitly retains a function route',()=>{
@@ -93,4 +93,16 @@ test('a game that only fits after its media move still publishes',()=>{
  assert.deepEqual(plan.mediaMoves.get('tiny'),new Set(['ogg']));
  assert.equal(plan.primaryFiles,1);
  assert.equal(plan.secondaryFiles,2);
+});
+test('hand-built ports are embedded from their own origin',()=>{
+ // They are fetched by absolute URL, so a page still pointing at the game-files origin would load them from a
+ // project that no longer publishes them.
+ const dirs=fs.readdirSync(new URL('./extra-game-ports/',import.meta.url)).filter(name=>/^[a-z0-9-]+$/.test(name));
+ assert.ok(dirs.length>0);
+ const pages=fs.readdirSync(new URL('../games/',import.meta.url)).filter(file=>file.endsWith('.html'))
+  .map(file=>fs.readFileSync(new URL('../games/'+file,import.meta.url),'utf8'));
+ for(const name of dirs){
+  assert.equal(pages.some(page=>page.includes('dilldoe-gamefiles.pages.dev/ports/'+name)),false,name+' still embeds the game-files origin');
+  assert.ok(pages.some(page=>page.includes(EXTRA_ORIGIN+'/ports/'+name)),name+' has no page embedding '+EXTRA_ORIGIN);
+ }
 });

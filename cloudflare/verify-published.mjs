@@ -64,6 +64,12 @@ for(const [game,extensions]of Object.entries(report.mediaMoves??{})){
  if(!moved.url.startsWith(dataOrigin+'/')||moved.headers.get('access-control-allow-origin')!=='*')throw new Error('Moved media CORS/redirect check failed: '+game+'/'+file);
  checked++;
 }
+// The hand-built ports live on their own project now; the game-files origin forwards them there everywhere.
+for(const name of report.extraPorts?.names??[]){
+ const port=await fetch(origin+'/ports/'+name+'/',{method:'HEAD',redirect:'follow',signal:AbortSignal.timeout(30000)});
+ if(!port.ok)throw new Error('Extra game port check failed: '+name+' HTTP '+port.status);
+ if(!port.url.startsWith(report.extraPorts.origin+'/'))throw new Error('Extra game port redirect check failed: '+name);
+}
 const haloManifest=await fetch(origin+'/ports/halo-mobile/local-maps.json',{signal:AbortSignal.timeout(15000)});
 if(!haloManifest.ok||!(await haloManifest.json()).files?.some(file=>file.name==='ui.map'))throw new Error('Halo streamed map manifest check failed');
 let haloReady=false;

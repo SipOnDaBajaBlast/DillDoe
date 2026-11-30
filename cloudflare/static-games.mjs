@@ -62,9 +62,9 @@ async function rawSource(name,entry,files){
  return file=>path.join(directory,(entry.directory||'')+file);
 }
 async function countTree(directory){return (await fs.readdir(directory,{recursive:true,withFileTypes:true}).catch(()=>[])).filter(entry=>entry.isFile()).length;}
-// The data origin also publishes the extra ports and the legacy fallback ports, so the catalog has to leave room for
-// them or the second deployment would cross Pages' 20,000-file cap when another port is added.
-async function secondaryExtraFiles(){let count=2;count+=await countTree(path.resolve('extra-game-ports'));for(const name of SECONDARY_PUBLIC_PORTS)count+=await countTree(path.resolve('public','ports',name));return count;}
+// Only what still lives on the data origin: the legacy fallback ports plus its own _headers, 404.html and _redirects.
+// The hand-built ports moved to their own project, so they no longer take room in this budget.
+async function secondaryExtraFiles(){let count=3;for(const name of SECONDARY_PUBLIC_PORTS)count+=await countTree(path.resolve('public','ports',name));return count;}
 export async function buildStaticGames(output,catalog){
  const packed=JSON.parse(await fs.readFile('lib/game-assets.json','utf8'));
  const plan=staticPlan(catalog,PRIMARY_BUDGET,await secondaryExtraFiles());

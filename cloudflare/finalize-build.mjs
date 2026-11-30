@@ -48,8 +48,10 @@ export async function finalizeBuild(output=path.resolve('dist'),catalog,{baselin
   if(deployed.size>20000)throw new Error('Static file limit exceeded: '+deployed.size);
   console.log('dist: '+files.length+' website files; '+deployed.size+' files after merging retained game assets');
  }else{
-  for(const directory of [output,overflow])for(const asset of retiredAssetPaths)await fs.rm(path.join(directory,asset.slice(1)),{force:true});
-  for(const directory of [output,overflow]){const count=await inspect(directory);if(count>20000)throw new Error('Static file limit exceeded: '+count);console.log(path.basename(directory)+': '+count+' files');}
+  const extra=path.resolve('dist-games2');
+  const outputs=[output,overflow,...(await fs.stat(extra).catch(()=>null)?[extra]:[])];
+  for(const directory of outputs)for(const asset of retiredAssetPaths)await fs.rm(path.join(directory,asset.slice(1)),{force:true});
+  for(const directory of outputs){const count=await inspect(directory);if(count>20000)throw new Error('Static file limit exceeded: '+count);console.log(path.basename(directory)+': '+count+' files');}
  }
  console.log('Cloudflare Pages build ready: '+Object.keys(catalog.games).length+' game ports; '+report.staticFiles+' static game files; '+routes.length+' explicit Function routes.');
 }

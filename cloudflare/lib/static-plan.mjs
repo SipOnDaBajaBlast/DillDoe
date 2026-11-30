@@ -1,5 +1,8 @@
 export const STATIC_LIMIT=25*1024*1024;
 export const STATIC_ORIGIN='https://dilldoe-gamefiles.pages.dev';
+// The hand-built ports (extra-game-ports) publish from their own Pages project. They are fetched by absolute URL, so
+// the static plan cannot spread them across origins, and they are big enough to pin the game-files origin near its cap.
+export const EXTRA_ORIGIN='https://dilldoe-gamefiles2.pages.dev';
 export const SITE_ORIGIN='https://dilldoe-games.pages.dev';
 // The main origin keeps a 1,000-file margin below Pages' 20,000-file cap.
 export const PRIMARY_BUDGET=19000;

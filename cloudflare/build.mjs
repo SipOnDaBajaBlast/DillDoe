@@ -7,7 +7,7 @@ import {installGameDownloadGuard} from './lib/migration-paths.mjs';
 import {finalizeBuild} from './finalize-build.mjs';
 import {staticFingerprint,validateBaseline} from './lib/static-build-state.mjs';
 import {needsGameIsolation} from './lib/isolation-page.mjs';
-import {STATIC_ORIGIN,SECONDARY_PUBLIC_PORTS} from './lib/static-plan.mjs';
+import {STATIC_ORIGIN,EXTRA_ORIGIN,SECONDARY_PUBLIC_PORTS} from './lib/static-plan.mjs';
 const project=process.cwd(),output=path.join(project,'dist');
 // These legacy fallback ports are large enough that their files belong on the
 // static-data origin. The main site keeps small redirects so their game URLs
@@ -68,9 +68,18 @@ if(baseline){
 }else {
  staticGames=await buildStaticGames(output,catalog);
  const extraPorts=path.join(project,'extra-game-ports');
- for(const name of await fs.readdir(extraPorts).catch(()=>[])){
+ const extraOutput=path.resolve('dist-games2');
+ // The hand-built ports publish from their own Pages project: they are fetched by absolute URL, so the static plan
+ // cannot redistribute them, and keeping them here is what left the game-files origin near its file cap.
+ if(extraOutput!==path.join(project,'dist-games2'))throw new Error('Unsafe extra game output');
+ await fs.rm(extraOutput,{recursive:true,force:true});
+ const extraPortNames=(await fs.readdir(extraPorts).catch(()=>[])).filter(name=>{
   if(!/^[a-z0-9-]+$/.test(name))throw new Error('Invalid extra game port name: '+name);
-  const source=path.join(extraPorts,name),target=path.join(path.resolve('dist-games'),'ports',name);
+  return true;
+ });
+ if(extraPortNames.length)await fs.mkdir(path.join(extraOutput,'ports'),{recursive:true});
+ for(const name of extraPortNames){
+  const source=path.join(extraPorts,name),target=path.join(extraOutput,'ports',name);
   const stat=await fs.lstat(source);
   if(!stat.isDirectory()||stat.isSymbolicLink())throw new Error('Extra game port must be a regular directory: '+name);
   await fs.cp(source,target,{recursive:true,filter:async file=>{
@@ -79,6 +88,18 @@ if(baseline){
    return true;
   }});
  }
+ if(extraPortNames.length){
+  // The same isolation and CORS contract as the other game origin: the wrapper isolates the frame, and the framed
+  // document's own headers are what make it cross-origin isolated.
+  await fs.writeFile(path.join(extraOutput,'_headers'),staticGames.headers);
+  await fs.writeFile(path.join(extraOutput,'404.html'),'<!doctype html><title>Game file not found</title><p>This game file is unavailable. Please return to the game library.</p>');
+  // Bookmarks, cached pages and the previous release's wrappers still point at the game-files origin, so forward the
+  // whole port instead of keeping a second copy of every file. Nothing 404s while the new wrappers roll out.
+  await fs.writeFile(path.join(path.resolve('dist-games'),'_redirects'),extraPortNames.flatMap(name=>[`/ports/${name} ${EXTRA_ORIGIN}/ports/${name}/ 302`,`/ports/${name}/* ${EXTRA_ORIGIN}/ports/${name}/:splat 302`]).join('\n')+'\n');
+ }
+ const staticReport=JSON.parse(await fs.readFile(path.join(output,'static-game-report.json'),'utf8'));
+ staticReport.extraPorts={origin:EXTRA_ORIGIN,names:extraPortNames};
+ await fs.writeFile(path.join(output,'static-game-report.json'),JSON.stringify(staticReport,null,2));
 }
 const overflow=path.resolve('dist-games');
 for(const name of SECONDARY_PUBLIC_PORTS){
