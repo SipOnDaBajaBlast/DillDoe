@@ -270,7 +270,9 @@
     document.getElementById("canvas").addEventListener("pointerdown", () => {
       if (!frames() || kind) return;
       clickBase = -1;                        // set when the wake point passes: only a later frame counts
-      clickWakeAt = performance.now() + 3500;
+      // the engine draws for up to ~2.5 s after a click that wedges it, and a slow machine stretches
+      // that; waiting 5.5 s costs a moment on a healthy click and keeps the card through a late wedge
+      clickWakeAt = performance.now() + 5500;
       begin("click", "Waiting for the game", {
         hint: "The engine reports nothing while it loads a level, so this step has no progress to show. If the picture stays black, the level load wedged it; reloading starts over from the download.",
       });
