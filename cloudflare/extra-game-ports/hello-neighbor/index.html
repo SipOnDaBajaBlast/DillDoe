@@ -45,7 +45,7 @@
 <canvas id="canvas" width="1280" height="720" tabindex="0"></canvas>
 <div id="fps"></div>
 <div id="credit">Ported by ThatMilkdud</div>
-<div id="boot" role="status" aria-live="polite" hidden>
+<div id="boot" hidden>
   <div class="head"><span id="boot-title">Loading Hello Neighbor</span><span id="boot-pct"></span></div>
   <div class="bar" id="boot-bar" role="progressbar" aria-label="Loading progress" aria-valuemin="0" aria-valuemax="100"><span id="boot-fill"></span></div>
   <div class="detail" id="boot-detail">Preparing…</div>
@@ -85,12 +85,11 @@
 </script>
 <script>
   /* ---- the loading card ---------------------------------------------------------------
-     One card shows every wait the page knows about: the game-data download, the code
-     download and its compile, the engine start, and every map the game loads (New Game
-     included). Each line is something the page can see: bytes on the wire, the part being
-     fetched, the engine's own log line, and how long the step has been running. The map
-     part matters most: while a level loads the game draws a black picture, and this says
-     what is happening behind it. */
+     One card shows every wait the page can see: the game-data download, the code download
+     and its compile, the engine start, and a game that has taken the screen but stopped
+     drawing (the black screen after New Game). Each line is something the page can measure:
+     bytes on the wire, the part being fetched, the engine's own log line, and how long the
+     step has been running. */
   const boot = (() => {
     const el = document.getElementById("boot");
     const titleEl = document.getElementById("boot-title");
@@ -103,11 +102,9 @@
     const MB = 1048576;
     let kind = "", title = "", total = 0, done = 0, startedAt = 0, samples = [];
     let detail = "", hint = "", line = "", part = 0, partTotal = 0;
-    let ticker = 0, raf = 0, dirty = false, ended = false;
+    let ticker = 0, dirty = false, ended = false;
     // the last frame the engine drew, and when: a game that stops drawing leaves the screen frozen
-    let frameSeen = -1, frameAt = 0, stallBytes = 0, stallTimer = 0;
-    // the map being loaded: its name, when it started and how much of the game's files had been read by then
-    let map = "", mapAt = 0, mapBytes = 0, mapTimer = 0;
+    let frameSeen = -1, frameAt = 0, stallBytes = 0;
 
     const size = n => !(n > 0) ? "0 MB" : n >= 1073741824 ? (n / 1073741824).toFixed(2) + " GB"
       : (n / MB).toFixed(n < 104857600 ? 1 : 0) + " MB";
@@ -116,7 +113,6 @@
     const left = s => { if (!isFinite(s) || s <= 1) return ""; if (s < 60) return Math.round(s) + " s";
       const m = Math.floor(s / 60), r = Math.round(s % 60); return m + " min" + (r >= 10 ? " " + r + " s" : ""); };
     const reads = () => (window.Module && Module.uewFiles && Module.uewFiles.fetched) | 0;
-    const saved = name => { try { return Number(localStorage.getItem("hnLevel:" + name)) | 0; } catch (e) { return 0; } };
 
     // the transfer rate over the last few completed parts, so the estimate follows the real link
     const rate = () => {
@@ -136,7 +132,10 @@
       const counted = kind === "data" || kind === "code";
       const pct = counted && total > 0 ? Math.min(1, done / total) : -1;
       titleEl.textContent = title;
-      detailEl.textContent = (kind === "stall" ? (line ? "last message from the game: " + line : "the engine is not drawing new frames") : detail) || "…";
+      let shown = detail;
+      if (kind === "stall") shown = line ? "last message from the game: " + line : "the engine is not drawing new frames";
+      else if (kind === "engine" && !shown) shown = line || "the engine is starting up";
+      detailEl.textContent = shown || "…";
       hintEl.textContent = hint;
       el.classList.toggle("indet", pct < 0 && kind !== "error");
       el.classList.toggle("failed", kind === "error");
@@ -145,7 +144,8 @@
         pctEl.textContent = Math.floor(pct * 100) + "%";
         barEl.setAttribute("aria-valuenow", String(Math.floor(pct * 100)));
       } else {
-        pctEl.textContent = kind === "error" ? "" : kind === "stall" ? clock(stallFor() / 1000) : clock(elapsed);
+        // an unmeasurable step has no percentage; the line below carries how long it has been
+        pctEl.textContent = "";
         barEl.removeAttribute("aria-valuenow");
       }
       const bits = [];
@@ -156,15 +156,10 @@
           bits.push((speed / MB).toFixed(1) + " MB/s");
           const rest = total > 0 ? left((total - done) / speed) : "";
           if (rest) bits.push("about " + rest + " left");
-        } else if (!total) bits.push("reading the file list…");
+        } else if (!total) bits.push("measuring…");
         else if (pct >= 1) bits.push("done");
       } else if (kind === "engine") {
         bits.push(clock(elapsed) + " so far");
-      } else if (kind === "level") {
-        const read = reads() - mapBytes, last = saved(map);
-        bits.push(clock((performance.now() - mapAt) / 1000) + " on this level");
-        if (read > 0) bits.push(size(read) + " of game files read");
-        if (last) bits.push("last time " + clock(last));
       } else if (kind === "compile") {
         bits.push("compiling " + clock(elapsed));
       } else if (kind === "stall") {
@@ -175,7 +170,7 @@
       metaEl.textContent = bits.join(" · ");
     }
     const schedule = () => { if (dirty || !kind) return; dirty = true;
-      raf = requestAnimationFrame(() => { dirty = false; paint(); }); };
+      requestAnimationFrame(() => { dirty = false; paint(); }); };
     const show = () => { el.hidden = false; el.classList.remove("gone"); ended = false; };
     const stallFor = () => performance.now() - frameAt;
 
@@ -190,48 +185,14 @@
       if (ended) return;
       ended = true; kind = "";
       clearInterval(ticker); ticker = 0;
-      clearInterval(mapTimer); mapTimer = 0;
       el.classList.add("gone");
       setTimeout(() => { if (ended) el.hidden = true; }, 400);
     }
-    function fail(message, heading) {
+    function fail(message, heading, advice) {
       if (kind === "error") return;
       kind = "error"; title = heading || "The game could not start";
-      detail = message || "unknown error"; hint = "Reload the page to try again.";
+      detail = message || "unknown error"; hint = advice || "Reload the page to try again.";
       show(); paint();
-    }
-
-    /* ---- map loads: the engine's log is the only signal the page has ---------------- */
-    // UE4 logs the map it starts on and, when the world is up, how long the load took
-    const LOAD_START = /LoadMap:\s*(\S+)/i;
-    const LOAD_DONE = /(Bringing up level for play took|Took [\d.]+ seconds to LoadMap)/i;
-
-    function levelTick() {
-      if (!map) return;
-      detail = line || "the engine is building the level";
-      paint();
-    }
-    function startLevel(target) {
-      const name = target.replace(/\?.*$/, "").split("/").pop() || "the level";
-      if (map === name) return;
-      map = name; mapAt = performance.now(); mapBytes = reads();
-      const last = saved(name);
-      begin("level", "Loading " + name, {
-        detail: "the engine is building the level",
-        hint: "The picture stays black until the game has built this level." +
-          (last ? " The last load took " + clock(last) + "; the first one after opening the page is slower."
-                : " The first load of a level also compiles its shaders, so it takes longer than later ones."),
-      });
-      if (!mapTimer) mapTimer = setInterval(levelTick, 700);
-    }
-    function endLevel() {
-      if (!map) return;
-      const seconds = (performance.now() - mapAt) / 1000;
-      if (seconds > 1) try { localStorage.setItem("hnLevel:" + map, String(Math.round(seconds))); } catch (e) {}
-      map = ""; line = "";
-      clearInterval(mapTimer); mapTimer = 0;
-      if (((window.Module && Module.uewPresents) | 0) > 0) end();
-      else begin("engine", "Starting the game", { hint: "The engine has built the level and is drawing its first frame." });
     }
 
     // a crash is a fatal the engine logged: curl's init failure is harmless and happens on every boot
@@ -243,23 +204,21 @@
       line = raw.slice(0, 170);
       const fatal = FATAL.exec(raw);
       if (fatal && fatal[1] !== "CurlHttpManager.cpp") {
-        fail("The game's engine hit an internal error in " + fatal[1] + " at line " + fatal[2] + ".", "The game crashed");
+        fail("The game's engine hit an internal error in " + fatal[1] + " at line " + fatal[2] + ".", "The game crashed",
+          "This is a fault inside the port's Unreal Engine build, not the download or your browser. Reloading will most likely hit it again.");
         return;
       }
-      const start = LOAD_START.exec(raw);
-      if (start) { startLevel(start[1]); return; }
-      if (map && LOAD_DONE.test(raw)) { endLevel(); return; }
-      if (kind === "engine" || kind === "compile" || kind === "level") schedule();
+      if (kind === "engine" || kind === "compile" || kind === "stall") schedule();
     }
 
     // the first frame the game presents ends the card, whatever else was on it
     const firstFrame = setInterval(() => {
-      if (((window.Module && Module.uewPresents) | 0) > 0) { clearInterval(firstFrame); if (!map) end(); }
+      if (((window.Module && Module.uewPresents) | 0) > 0) { clearInterval(firstFrame); end(); }
     }, 300);
 
     // The engine draws every frame, menus included, so a picture that stops changing is a game that
     // stopped drawing: the black screen after New Game is exactly that. While it lasts, say so.
-    stallTimer = setInterval(() => {
+    setInterval(() => {
       const frames = (window.Module && Module.uewPresents) | 0;
       if (!frames) return;
       const now = performance.now();
@@ -271,13 +230,13 @@
       if (!kind && !document.hidden && now - frameAt > 4000) {
         stallBytes = reads();
         begin("stall", "The game has stopped drawing", {
-          hint: "The engine has the screen but is not finishing what it is doing, which is why the picture is black. If it stays like this, reload the page to try again.",
+          hint: "The engine took the screen and stopped drawing new frames, so the picture stays as it was. If it does not come back, reload the page.",
         });
       }
     }, 500);
 
     return {
-      begin, end, fail, engineLine, size,
+      begin, end, fail, engineLine,
       add(n) { done += n; schedule(); },
       expect(n) { total += n; schedule(); },
       what(text) { if (text !== detail) { detail = text; schedule(); } },
@@ -325,42 +284,38 @@
       Module.uewSeed[dir + plat + "/GameUserSettings.ini"] = user;
     }
   }
-  if (parts.length) {
-    // the parts download together and are fed in order to a streaming compile, which runs while they arrive
-    Module.instantiateWasm = (imports, done) => {
-      boot.begin("code", "Downloading the game code", {
-        hint: "The compiled game is about 250 MB. The browser compiles it while it arrives.",
-      });
-      let got = 0;
-      const res = parts.map(u => fetch(u));
-      const body = new ReadableStream({
-        async start(ctl) {
-          for (let i = 0; i < res.length; i++) {
-            const r = await res[i];
-            if (!r.ok) throw new Error(`HTTP ${r.status} for ${parts[i]}`);
-            const len = Number(r.headers.get("content-length")) || 0;
-            if (len) boot.expect(len);
-            boot.what(parts[i] + " · part " + (i + 1) + " of " + parts.length);
-            boot.count(i + 1, parts.length);
-            const rd = r.body.getReader();
-            for (;;) {
-              const { done: end, value } = await rd.read();
-              if (end) break;
-              got += value.length;
-              boot.add(value.length);
-              ctl.enqueue(value);
-            }
+  // the parts download together and are fed in order to a streaming compile, which runs while they arrive
+  Module.instantiateWasm = (imports, done) => {
+    boot.begin("code", "Downloading the game code", {
+      hint: "The compiled game is about 240 MB. The browser compiles it while it arrives.",
+    });
+    const res = parts.map(u => fetch(u));
+    const body = new ReadableStream({
+      async start(ctl) {
+        for (let i = 0; i < res.length; i++) {
+          const r = await res[i];
+          if (!r.ok) throw new Error(`HTTP ${r.status} for ${parts[i]}`);
+          const len = Number(r.headers.get("content-length")) || 0;
+          if (len) boot.expect(len);
+          boot.what(parts[i] + " · part " + (i + 1) + " of " + parts.length);
+          boot.count(i + 1, parts.length);
+          const rd = r.body.getReader();
+          for (;;) {
+            const { done: end, value } = await rd.read();
+            if (end) break;
+            boot.add(value.length);
+            ctl.enqueue(value);
           }
-          boot.begin("compile", "Compiling the game code", { hint: "The browser is turning the downloaded code into a running program." });
-          ctl.close();
         }
-      });
-      WebAssembly.instantiateStreaming(new Response(body, { headers: { "Content-Type": "application/wasm" } }), imports)
-        .then(r => done(r.instance, r.module))
-        .catch(e => boot.fail("The game code did not load: " + e.message));
-      return {};
-    };
-  }
+        boot.begin("compile", "Compiling the game code", { hint: "The browser is turning the downloaded code into a running program." });
+        ctl.close();
+      }
+    });
+    WebAssembly.instantiateStreaming(new Response(body, { headers: { "Content-Type": "application/wasm" } }), imports)
+      .then(r => done(r.instance, r.module))
+      .catch(e => boot.fail("The game code did not load: " + e.message));
+    return {};
+  };
 </script>
 <script>
   // real threads: start once the page is cross-origin isolated (headers from the host, or coi-sw.js)
@@ -379,7 +334,7 @@
     const files = [];
     for (let i = 1; i < lines.length; i++) {
       if (!lines[i]) continue;
-      const [size, mtime, flags, path, blocks] = lines[i].split("\t");
+      const [size, , flags, path] = lines[i].split("\t");
       files.push({ size: Number(size) || 0, stub: flags === "1", path: path || "" });
     }
     const plan = [];
