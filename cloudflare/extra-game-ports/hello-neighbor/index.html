@@ -106,6 +106,9 @@
     let ticker = 0, dirty = false, ended = false;
     // the last frame the engine drew, and when: a game that stops drawing leaves the screen frozen
     let frameSeen = -1, frameAt = 0, stallBytes = 0;
+    // the engine's presented-frame counter, and the click card's bookkeeping (see the click watcher)
+    const frames = () => (window.Module && Module.uewPresents) | 0;
+    let clickBase = -1, clickWakeAt = 0, clickWatch = 0;
 
     const size = n => !(n > 0) ? "0 MB" : n >= 1073741824 ? (n / 1073741824).toFixed(2) + " GB"
       : (n / MB).toFixed(n < 104857600 ? 1 : 0) + " MB";
@@ -137,7 +140,9 @@
       titleEl.textContent = title;
       let shown = detail;
       if (kind === "stall") shown = line ? "last message from the game: " + line : "the engine is not drawing new frames";
-      else if (kind === "click") shown = frames() > clickBase ? "the game is drawing again" : "your click went to the game and it has not drawn a new frame since";
+      // never claim the game is drawing: it draws a few frames after a click that wedges it, so a
+      // frame count taken at the click proves nothing about the picture the reader is looking at
+      else if (kind === "click") shown = "your click went to the game";
       else if (kind === "engine" && !shown) shown = line || "the engine is starting up";
       detailEl.textContent = shown || "…";
       hintEl.textContent = hint;
@@ -154,14 +159,15 @@
       }
       const bits = [];
       if (counted) {
-        bits.push(size(done) + " of " + (total > 0 ? size(total) : "…"));
-        if (partTotal) bits.push("part " + part + " of " + partTotal);
+        // without a total (a server that sends no lengths) there is no share of it and no estimate
+        bits.push(total > 0 ? size(done) + " of " + size(total) : size(done) + " downloaded");
+        if (partTotal) bits.push(part + " of " + partTotal + " parts");
+        if (speed > 0.1 * MB) bits.push((speed / MB).toFixed(1) + " MB/s");
         // until a few real megabytes have arrived the first parts are tiny files, and any rate read
         // from them is noise: say so instead of printing a made-up time
-        if (!total) bits.push("measuring…");
+        if (!total && !done) bits.push("measuring…");
         else if (pct >= 1) bits.push("done");
         else if (speed > 0.1 * MB && done > total * 0.05) {
-          bits.push((speed / MB).toFixed(1) + " MB/s");
           const rest = left((total - done) / speed);
           if (rest) bits.push("about " + rest + " left");
         } else bits.push("estimating…");
@@ -171,8 +177,9 @@
         bits.push("compiling " + clock(elapsed));
       } else if (kind === "click") {
         // this card may be frozen on screen by a wedged engine, so nothing on it can look like a
-        // running clock that has stopped
-        bits.push(frames() > clickBase ? "the game is drawing again" : "no new frame since your click");
+        // running clock that has stopped; the engine reports nothing while a level loads, which is
+        // why this step has no estimate
+        bits.push("the game reports no progress while a level loads");
       } else if (kind === "stall") {
         bits.push(clock(stallFor() / 1000) + " without a frame");
         const read = reads() - stallBytes;
@@ -186,6 +193,7 @@
     const stallFor = () => performance.now() - frameAt;
 
     function begin(next, text, opts = {}) {
+      if (kind === "error") return;   // a crash card is final
       kind = next; title = text; total = opts.total || 0; done = 0;
       startedAt = performance.now(); samples = [];
       detail = opts.detail || ""; hint = opts.hint || ""; part = 0; partTotal = 0;
@@ -203,6 +211,7 @@
       if (kind === "error") return;
       kind = "error"; title = heading || "The game could not start";
       detail = message || "unknown error"; hint = advice || "Reload the page to try again.";
+      clearInterval(ticker); ticker = 0;      // nothing on this card changes any more
       show(); paint();
     }
 
@@ -219,8 +228,9 @@
         // where the engine was in its life tells the reader which wall this is: a fault before any
         // frame means the game never got to its menu, one after a click means the level load died
         const phase = kind === "click" ? "while it was loading the level your click started"
-          : (window.Module && Module.uewPresents) | 0 ? "while the game was running"
-            : "while it was starting up, before it drew anything";
+          : kind === "stall" ? "after the picture stopped changing"
+            : frames() ? "while the game was running"
+              : "while it was starting up, before it drew anything";
         // the detail stays one line (long lines are cut with an ellipsis), so the phase goes in the hint
         fail("The game's engine hit an internal error in " + fatal[1] + " at line " + fatal[2] + ".", "The game crashed",
           "This happened " + phase + ". It is a fault inside the port's Unreal Engine build, not the download or your browser. Reloading will most likely hit it again.");
@@ -255,24 +265,21 @@
 
     // A click can start a level load that wedges the engine before it draws again, and a page whose
     // main thread is busy can never paint after that. Arm the card on the click itself - the one
-    // moment that can still paint - and drop it as soon as a new frame proves the game is fine.
-    const frames = () => (window.Module && Module.uewPresents) | 0;
-    let clickBase = -1, clickWakeAt = 0, clickWatch = 0;
+    // moment that can still paint - and drop it only when a frame arrives after the wake point.
     document.getElementById("canvas").addEventListener("pointerdown", () => {
       if (!frames() || kind) return;
-      clickBase = frames();
-      // the engine keeps drawing for up to ~2.5 s after a click that wedges it, so only a frame that
-      // arrives after that proves the game is fine and this card can go away
+      clickBase = -1;                        // set when the wake point passes: only a later frame counts
       clickWakeAt = performance.now() + 3500;
       begin("click", "Waiting for the game", {
-        hint: "If the picture stays black, the engine stopped drawing while it works and this step has no progress to report. Reloading starts over from the download.",
+        hint: "The engine reports nothing while it loads a level, so this step has no progress to show. If the picture stays black, the level load wedged it; reloading starts over from the download.",
       });
       if (!clickWatch) clickWatch = setInterval(() => {
+        // the engine draws for up to ~2.5 s after a click that wedges it, so a frame from that burst
+        // proves nothing: take the count when the wake point passes and wait for a newer frame
         if (kind !== "click") { clearInterval(clickWatch); clickWatch = 0; return; }
-        if (performance.now() > clickWakeAt && frames() > clickBase) {
-          clearInterval(clickWatch); clickWatch = 0;
-          end();
-        }
+        if (performance.now() < clickWakeAt) return;
+        if (clickBase < 0) { clickBase = frames(); return; }
+        if (frames() > clickBase) { clearInterval(clickWatch); clickWatch = 0; end(); }
       }, 200);
     }, true);
 
@@ -332,13 +339,17 @@
       hint: "The compiled game is about 240 MB. The browser compiles it while it arrives.",
     });
     const res = parts.map(u => fetch(u));
+    // each part's size arrives in its response header, long before its body: add them as they come so
+    // the total is complete before much has downloaded and the bar cannot slide back as parts announce
+    for (const p of res) p.then(r => {
+      const n = Number(r.headers.get("content-length")) || 0;
+      if (n) boot.expect(n);
+    }).catch(() => {});
     const body = new ReadableStream({
       async start(ctl) {
         for (let i = 0; i < res.length; i++) {
           const r = await res[i];
           if (!r.ok) throw new Error(`HTTP ${r.status} for ${parts[i]}`);
-          const len = Number(r.headers.get("content-length")) || 0;
-          if (len) boot.expect(len);
           boot.what(parts[i] + " · part " + (i + 1) + " of " + parts.length);
           boot.count(i + 1, parts.length);
           const rd = r.body.getReader();
@@ -392,7 +403,7 @@
     const total = plan.reduce((n, p) => n + p.size, 0);
     boot.begin("data", "Downloading the game data", {
       total,
-      hint: "The game's files, " + (total / 1073741824).toFixed(1) + " GB in all. Your browser caches what it can, so a reload may reuse some of it.",
+      hint: "The game's files, " + (total / 1073741824).toFixed(1) + " GB in all, then about 240 MB of game code. Your browser caches what it can, so a reload may reuse some of it.",
     });
     boot.count(0, plan.length);
     const blobs = new Map();
