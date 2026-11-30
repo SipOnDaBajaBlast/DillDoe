@@ -1,9 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {build} from 'esbuild';
-import {staticPlan} from './lib/static-plan.mjs';
+import {staticRoutes,WORKER_ROUTES} from './lib/static-plan.mjs';
 import {isRetiredAsset,retiredAssetPaths} from './lib/static-build-state.mjs';
-import {WEBBLOX_ROUTES} from './lib/wisp.mjs';
 
 export async function finalizeBuild(output=path.resolve('dist'),catalog,{baseline=null}={}){
  if(path.resolve(output)!==path.resolve('dist'))throw new Error('Unsafe build output');
@@ -15,10 +14,10 @@ export async function finalizeBuild(output=path.resolve('dist'),catalog,{baselin
  // Content-Encoding header. Route large WASM through the existing game worker,
  // which returns the original bytes with a valid WebAssembly content type.
  const compressed=new Set(report.compressedFiles);
- const routes=staticPlan(catalog).routes;
+ const routes=staticRoutes(catalog);
  // These are Worker endpoints, not static game files, so they are added here
  // without changing the static-game build fingerprint.
- for(const route of ['/relay/*','/ports/roblox-march-2007/*',...WEBBLOX_ROUTES])if(!routes.includes(route))routes.push(route);
+ for(const route of WORKER_ROUTES)if(!routes.includes(route))routes.push(route);
  report.compressedFiles=[];
  report.remainingFunctionRoutes=routes.length;
  await fs.writeFile(path.join(output,'static-game-report.json'),JSON.stringify(report,null,2));

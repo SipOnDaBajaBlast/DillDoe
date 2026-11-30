@@ -7,12 +7,12 @@ import {installGameDownloadGuard} from './lib/migration-paths.mjs';
 import {finalizeBuild} from './finalize-build.mjs';
 import {staticFingerprint,validateBaseline} from './lib/static-build-state.mjs';
 import {needsGameIsolation} from './lib/isolation-page.mjs';
-import {STATIC_ORIGIN} from './lib/static-plan.mjs';
+import {STATIC_ORIGIN,SECONDARY_PUBLIC_PORTS} from './lib/static-plan.mjs';
 const project=process.cwd(),output=path.join(project,'dist');
 // These legacy fallback ports are large enough that their files belong on the
 // static-data origin. The main site keeps small redirects so their game URLs
-// and wrappers still work.
-const secondaryPublicPorts=['guns-gore-cannoli','dumbfire','ragdoll'];
+// and wrappers still work. The list lives with the static plan, which has to
+// budget room for those files on that deployment.
 const publicRoot=path.join(project,'public');
 if(path.resolve(output)!==path.resolve(project,'dist')||path.dirname(output)!==project)throw new Error('Unsafe build directory');
 function addPlayerGate(html){
@@ -24,7 +24,7 @@ await fs.rm(output,{recursive:true,force:true});
 await fs.mkdir(output,{recursive:true});
 await fs.cp(publicRoot,output,{recursive:true,filter:source=>{
  const relative=path.relative(publicRoot,source).split(path.sep).join('/');
- return !secondaryPublicPorts.some(port=>relative===`ports/${port}`||relative.startsWith(`ports/${port}/`));
+ return !SECONDARY_PUBLIC_PORTS.some(port=>relative===`ports/${port}`||relative.startsWith(`ports/${port}/`));
 }});
 const catalog=JSON.parse(await fs.readFile('lib/game-catalog.json','utf8'));
 const hosts=JSON.parse(await fs.readFile('lib/embed-hosts.json','utf8'));
@@ -81,14 +81,14 @@ if(baseline){
  }
 }
 const overflow=path.resolve('dist-games');
-for(const name of secondaryPublicPorts){
+for(const name of SECONDARY_PUBLIC_PORTS){
  const source=path.join(publicRoot,'ports',name),target=path.join(overflow,'ports',name);
  await fs.mkdir(path.dirname(target),{recursive:true});
  await fs.cp(source,target,{recursive:true});
 }
 const redirectFile=path.join(output,'_redirects');
 const existingRedirects=await fs.readFile(redirectFile,'utf8');
-const publicRedirects=(await Promise.all(secondaryPublicPorts.map(async name=>{
+const publicRedirects=(await Promise.all(SECONDARY_PUBLIC_PORTS.map(async name=>{
  const rules=[`/ports/${name} ${STATIC_ORIGIN}/ports/${name}/ 302`];
  const entries=await fs.readdir(path.join(publicRoot,'ports',name),{withFileTypes:true}).catch(()=>[]);
  const files=entries.filter(entry=>entry.isFile()).map(entry=>entry.name);

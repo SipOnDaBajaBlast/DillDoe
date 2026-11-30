@@ -61,7 +61,7 @@ async function rawSource(name,entry,files){
  });
  return file=>path.join(directory,(entry.directory||'')+file);
 }
-async function countTree(directory){let count=0;for(const entry of await fs.readdir(directory,{withFileTypes:true}).catch(()=>[]))count+=entry.isDirectory()?await countTree(path.join(directory,entry.name)):1;return count;}
+async function countTree(directory){return (await fs.readdir(directory,{recursive:true,withFileTypes:true}).catch(()=>[])).filter(entry=>entry.isFile()).length;}
 // The data origin also publishes the extra ports and the legacy fallback ports, so the catalog has to leave room for
 // them or the second deployment would cross Pages' 20,000-file cap when another port is added.
 async function secondaryExtraFiles(){let count=2;count+=await countTree(path.resolve('extra-game-ports'));for(const name of SECONDARY_PUBLIC_PORTS)count+=await countTree(path.resolve('public','ports',name));return count;}

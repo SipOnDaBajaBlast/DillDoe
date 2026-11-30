@@ -7,6 +7,12 @@ export const PRIMARY_BUDGET=19000;
 // legacy fallback ports, and its own metadata) must stay under 20,000, so this is the limit for that deployment.
 export const SECONDARY_LIMIT=19900;
 export const SECONDARY_PUBLIC_PORTS=['guns-gore-cannoli','dumbfire','ragdoll'];
+// Pages Functions take the request before _redirects runs, so a redirect never reaches a file the Worker serves. These
+// are the Worker's own routes, and a game file under one of them must not move to the data origin.
+export const WORKER_ROUTES=['/relay/*','/ports/roblox-march-2007/*',...WEBBLOX_ROUTES];
+const routeMatcher=route=>{const star=route.indexOf('*');return star<0?path=>path===route:path=>path.startsWith(route.slice(0,star));};
+const workerMatchers=WORKER_ROUTES.map(routeMatcher);
+export function isWorkerRoute(path){return workerMatchers.some(matches=>matches(path));}
 // Only fetch/XHR data moves hosts. HTML, JavaScript, and game documents keep
 // their original origin, preserving saves and worker security.
 export const isSecondaryFile=file=>/\.(?:wgsl|json|xml|meta)$/i.test(file);
@@ -34,17 +40,25 @@ export const specialRoutes=[
  '/ports/persona4/disc.iso',
 ];
 // secondaryExtra is the number of non-catalog files the data origin also publishes (extra ports, fallback ports).
+export function staticRoutes(catalog){
+ const routes=[...specialRoutes];
+ for(const [name,entry] of Object.entries(catalog.games)){
+  if(entry.files[entry.entry||'index.html']>STATIC_LIMIT)routes.push('/ports/'+name+'/*');
+  else for(const [file,size] of Object.entries(entry.files))if(size>STATIC_LIMIT)routes.push(encodeURI('/ports/'+name+'/'+file));
+ }
+ return routes;
+}
+const byGroupSize=(a,b)=>a.files-b.files||a.game.localeCompare(b.game)||a.extension.localeCompare(b.extension);
 export function staticPlan(catalog,budget=PRIMARY_BUDGET,secondaryExtra=0){
- let used=0;const games={},routes=[...specialRoutes];
+ let used=0;const games={};
  for(const [name,entry] of Object.entries(catalog.games).sort((a,b)=>Object.keys(b[1].files).length-Object.keys(a[1].files).length||a[0].localeCompare(b[0]))){
   const files=Object.entries(entry.files).filter(([,size])=>size<=STATIC_LIMIT).map(([file])=>file);
   const large=Object.entries(entry.files).filter(([,size])=>size>STATIC_LIMIT).map(([file])=>file);
   const secondaryFiles=files.filter(file=>isSecondaryGameFile(name,file));
   used+=files.length-secondaryFiles.length+(entry.entry&&entry.entry!=='index.html'?1:0);
   games[name]={files,large,secondaryFiles};
-  if(large.includes(entry.entry||'index.html'))routes.push('/ports/'+name+'/*');
-  else for(const file of large)routes.push(encodeURI('/ports/'+name+'/'+file));
  }
+ const routes=staticRoutes(catalog);
  if(routes.length>100)throw new Error('Function route limit exceeded; revise the static partition before publishing');
  const secondaryLimit=SECONDARY_LIMIT-secondaryExtra;
  const groups=new Map();
@@ -57,8 +71,9 @@ export function staticPlan(catalog,budget=PRIMARY_BUDGET,secondaryExtra=0){
    if(!extension)continue;
    const key=name+'\u0000'+extension;
    const group=groups.get(key);
-   if(group)group.files++;
-   else groups.set(key,{game:name,extension,files:1});
+   const workerOwned=isWorkerRoute('/ports/'+name+'/'+file);
+   if(group){group.files++;group.workerOwned||=workerOwned;}
+   else groups.set(key,{game:name,extension,files:1,workerOwned});
   }
  }
  // A redirect can only address a whole pattern, so a (game, extension) group moves all at once. Moving the smallest
@@ -66,7 +81,8 @@ export function staticPlan(catalog,budget=PRIMARY_BUDGET,secondaryExtra=0){
  // extensions allow: the tighter one decides how many more games fit, so levelling them is the whole point.
  const mediaMoves=new Map();
  let primaryFiles=used,movedFiles=0;
- for(const group of [...groups.values()].sort((a,b)=>a.files-b.files||a.game.localeCompare(b.game)||a.extension.localeCompare(b.extension))){
+ for(const group of [...groups.values()].sort(byGroupSize)){
+  if(group.workerOwned)continue;
   if(secondaryFiles+group.files>secondaryLimit)continue;
   if(primaryFiles-group.files<secondaryFiles+group.files)continue;
   primaryFiles-=group.files;
@@ -78,8 +94,9 @@ export function staticPlan(catalog,budget=PRIMARY_BUDGET,secondaryExtra=0){
  // The split relies on the media moves to make room for a new game, so when the even split is not enough the budget
  // wins: the smallest remaining groups the data origin can hold move too, until the main origin fits again.
  if(primaryFiles>budget){
-  for(const group of [...groups.values()].sort((a,b)=>a.files-b.files||a.game.localeCompare(b.game)||a.extension.localeCompare(b.extension))){
+  for(const group of [...groups.values()].sort(byGroupSize)){
    if(primaryFiles<=budget)break;
+   if(group.workerOwned)continue;
    if(mediaMoves.get(group.game)?.has(group.extension))continue;
    if(secondaryFiles+group.files>secondaryLimit)continue;
    primaryFiles-=group.files;
@@ -96,3 +113,4 @@ export function staticPlan(catalog,budget=PRIMARY_BUDGET,secondaryExtra=0){
  return {games,routes,primaryFiles,secondaryFiles,mediaMoves,movedFiles,secondaryLimit};
 }
 import gtaStatic from './gta-static-data.json' with {type:'json'};
+import {WEBBLOX_ROUTES} from './wisp.mjs';
