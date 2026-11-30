@@ -179,7 +179,7 @@
         // this card may be frozen on screen by a wedged engine, so nothing on it can look like a
         // running clock that has stopped; the engine reports nothing while a level loads, which is
         // why this step has no estimate
-        bits.push("the game reports no progress while a level loads");
+        bits.push("the engine reports no progress for this step");
       } else if (kind === "stall") {
         bits.push(clock(stallFor() / 1000) + " without a frame");
         const read = reads() - stallBytes;
@@ -201,7 +201,8 @@
       if (!ticker) ticker = setInterval(paint, 500);
     }
     function end() {
-      if (ended) return;
+      // a crash card is final: a frame that arrives after a fatal must not erase the explanation
+      if (ended || kind === "error") return;
       ended = true; kind = "";
       clearInterval(ticker); ticker = 0;
       el.classList.add("gone");
@@ -433,11 +434,16 @@
             try {
               const res = await fetch("data/" + p.name);
               if (!res.ok) throw new Error(`HTTP ${res.status} for data/${p.name}`);
-              blobs.set(p.name, await res.blob());
+              const blob = await res.blob();
+              // the index says how long every part is: a short read is a corrupt game file (the engine
+              // fails somewhere deep inside a package), so retry it and fail loudly rather than
+              // hand it to the engine and call the download done
+              if (blob.size !== p.size) throw new Error(`data/${p.name} came as ${blob.size} bytes, the index says ${p.size}`);
+              blobs.set(p.name, blob);
+              boot.add(blob.size);
               break;
             } catch (e) { if (attempt >= 1) throw e; await new Promise(r => setTimeout(r, 600)); }
           }
-          boot.add(p.size);
         } finally {
           active.delete(p.name);
           boot.count(++finished, plan.length);
