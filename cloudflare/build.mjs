@@ -81,6 +81,8 @@ if(baseline){
  if(extraPortNames.length)await fs.mkdir(path.join(extraOutput,'ports'),{recursive:true});
  for(const name of extraPortNames){
   const source=path.join(extraPorts,name),target=path.join(extraOutput,'ports',name);
+  // A wrapper points at /ports/<name>/, so a port without an index.html would frame a 404.
+  if(!(await fs.stat(path.join(source,'index.html')).catch(()=>null))?.isFile())throw new Error('Extra game port has no index.html: '+name);
   const stat=await fs.lstat(source);
   if(!stat.isDirectory()||stat.isSymbolicLink())throw new Error('Extra game port must be a regular directory: '+name);
   await fs.cp(source,target,{recursive:true,filter:async file=>{

@@ -69,6 +69,8 @@ for(const [game,extensions]of Object.entries(report.mediaMoves??{})){
 for(const name of report.extraPorts?.names??[]){
  const directory=await fetch(dataOrigin+'/ports/'+name+'/',{method:'HEAD',redirect:'follow',signal:AbortSignal.timeout(30000)});
  if(!directory.ok)throw new Error('Extra game port check failed: '+name+' HTTP '+directory.status);
+ // Without these the wrapper loses cross-origin isolation even though the port itself loads.
+ if(directory.headers.get('cross-origin-embedder-policy')!=='require-corp'||directory.headers.get('access-control-allow-origin')!=='*')throw new Error('Extra game port isolation headers are missing: '+name);
  if(!directory.url.startsWith(report.extraPorts.origin+'/'))throw new Error('Extra game port is not forwarded to '+report.extraPorts.origin+': '+name+' -> '+directory.url);
  const sample=report.extraPorts.samples?.[name];
  if(!sample)continue;

@@ -104,5 +104,6 @@ test('hand-built ports are embedded from their own origin',()=>{
  for(const name of dirs){
   assert.equal(pages.some(page=>page.includes('dilldoe-gamefiles.pages.dev/ports/'+name)),false,name+' still embeds the game-files origin');
   assert.ok(pages.some(page=>page.includes(EXTRA_ORIGIN+'/ports/'+name)),name+' has no page embedding '+EXTRA_ORIGIN);
+  assert.ok(fs.existsSync(new URL('./extra-game-ports/'+name+'/index.html',import.meta.url)),name+' has no index.html to open');
  }
 });

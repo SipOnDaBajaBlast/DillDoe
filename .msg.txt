@@ -1,0 +1,9 @@
+Assert the new origin isolation headers in the live check
+
+A port that loads without COEP/CORS leaves its wrapper unisolated, which
+breaks the WebAssembly games silently. The check now fails when the
+forwarded response lacks them, and the build refuses a hand-built port
+without an index.html for its wrapper to open.
+
+Generated with Codebuff
+Co-Authored-By: Codebuff <noreply@codebuff.com>
