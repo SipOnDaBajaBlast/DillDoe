@@ -101,7 +101,7 @@ The build transforms every `games/*.html` before publishing it:
 - **Download guard.** `/assets/game-download-guard.js?v=1` is inserted into `<head>`. It wraps the page's own `fetch` for `/ports/` and `/__game-download/` requests: a request that fails is retried only after a 30-second backoff instead of hammering a failing origin, and a binary request (`.wasm`, `.pck`, `.iso`, `.bin`, `.data`, `/api/game`, `/data/file`, `/data/batch`) that comes back as an HTML page throws a clear error instead of failing deep inside the engine.
 - **Player gate.** `/assets/player-gate.js?v=4` is inserted before `</body>`, on every page except `players-admin.html` and the `blox/` engine pages.
 - **Cross-origin isolation.** A wrapper that embeds `/ports/` is added to `catalog.mainIsolation`, and any `<iframe>` without an `allow` attribute is given `allow="cross-origin-isolated; fullscreen; autoplay; gamepad" allowfullscreen`.
-- **Isolation opt-out.** A wrapper keeps isolation off with `<meta name="cross-origin-isolation" content="unneeded">`. Ten pages use it today (CatGoesFishing, Cuphead, DeathNote, EggsForBart, FNF, GambleWithYourFriends, HappyWheels, LasVegas, MarioKart64, SallyFace) because they load art or audio that would fail the CORP check.
+- **Isolation opt-out.** A wrapper keeps isolation off with `<meta name="cross-origin-isolation" content="unneeded">`. Ten pages use it today (CatGoesFishing, Cuphead, DeathNote, EggsForBart, FNF, GambleWithYourFriends, HappyWheels, LasVegas, MarioKart64, SallyFace).
 
 `finalize-build.mjs` then turns `mainIsolation` into `_headers` rules for `/games/<Name>*`:
 
@@ -121,11 +121,11 @@ The same site is published from three Pages projects, and the split is decided e
 
 | Project | Holds | Notes |
 | --- | --- | --- |
-| `dilldoe-games.pages.dev` | The website: HTML, CSS, JS, thumbnails, and most game files | 17,110 game files today; about 18,000 files in the project, so roughly 2,000 free slots |
+| `dilldoe-games.pages.dev` | The website: HTML, CSS, JS, thumbnails, and most game files | 17,110 catalog game files plus 336 repo-stored port files and about 870 site files: roughly 18,300 in the project, so about 1,700 free slots |
 | `dilldoe-gamefiles.pages.dev` | Catalog game *data*: `.json`, `.xml`, `.wgsl`, `.meta`, a few whole data directories, and audio/font files the main origin could not fit | ~16,843 files today, `Access-Control-Allow-Origin: *` |
 | `dilldoe-gamefiles2.pages.dev` | The 11 hand-built ports (`extra-game-ports/`), 3,878 files | Deployed before the other two |
 
-The extra ports' 3,878 files used to sit inside the game-files budget. Now that they have their own project, that budget is spent on purpose: the plan reinvests about 870 of the freed slots in moving more audio and font files off the main origin (1,708 files across 17 games, up from 839 across 15). That is why the game-files project shows roughly 3,150 free slots instead of 4,000 while the main origin gains about 870, from roughly 1,100 free slots to roughly 2,000 — the room is real, it is just spread across both origins instead of piling up in one.
+The extra ports' 3,878 files used to sit inside the game-files budget. Now that they have their own project, that budget is spent on purpose: the plan reinvests about 870 of the freed slots in moving more audio and font files off the main origin (1,708 files across 17 games, up from 839 across 15). That is why the game-files project shows roughly 3,150 free slots instead of 4,000 while the main origin gains about 870, from roughly 800 free slots to roughly 1,700 — the room is real, it is just spread across both origins instead of piling up in one.
 
 Three mechanisms move requests between them:
 
@@ -137,28 +137,31 @@ Function routes take precedence over `_redirects` in Pages, so nothing under a W
 
 ## 7. Adding something new
 
-**A new catalog game** (game files stored in this repository):
+There are three ways a game gets on the site, and they are not interchangeable.
 
-1. Put its files under `cloudflare/public/ports/<name>/`.
-2. Add its entry to `cloudflare/lib/game-catalog.json` (the build reads that file to count and place every file).
-3. Add a wrapper at `games/<Name>.html` with an `<iframe id="game">` pointing at `/ports/<name>/`.
-4. Add a card to `games.html` with a thumbnail in `assets/game-thumbnails/`.
-5. Optionally add a guide note for its slug in `vercel/game-guides.mjs`.
+**A catalog game — pinned, not uploaded.** The build does not read these from the repository; it materializes them from a pinned source and verifies every size.
+
+1. Add an entry to `cloudflare/lib/game-catalog.json`: either `mode: 'raw'` with `repo`, `sha`, `entry` and the size of every file (the build downloads that exact commit), or `mode: 'pack'` with the files in a release pack registered in `cloudflare/lib/game-assets.json`.
+2. Add a wrapper at `games/<Name>.html` with an `<iframe id="game">` pointing at `/ports/<name>/`.
+3. Add a card to `games.html` with a thumbnail in `assets/game-thumbnails/`.
+4. Optionally add a guide note for its slug in `vercel/game-guides.mjs`.
 
 The plan then budgets it: the main origin must stay at or below 19,000 files (a 1,000-file margin under Pages' cap) and the game-files origin at or below 19,900. If the main origin would overflow, the plan moves the smallest audio/font groups across until it fits.
 
-**A new hand-built port** (a port you assemble yourself, outside the catalog):
+**A port kept in the repository.** Files under `cloudflare/public/ports/<name>/` ship exactly as they are, which is how the older ports work. They are not catalog entries, so the static plan neither budgets nor moves them — keep them small. Add a wrapper and a card as usual.
 
-1. Put the files in `cloudflare/extra-game-ports/<name>/` — the name must match `[a-z0-9-]+` and the directory may not contain symlinks.
+**A hand-built port on its own project.**
+
+1. Put the files in `cloudflare/extra-game-ports/<name>/` — the name must match `[a-z0-9-]+`, the directory may not contain symlinks, and it needs an `index.html` for the wrapper to open.
 2. Add a wrapper `games/<Name>.html` whose `const GAME` is `https://dilldoe-gamefiles2.pages.dev/ports/<name>/`.
 3. Add a card to `games.html`.
 
-No catalog entry is needed. The build ships the port to `dilldoe-gamefiles2`, writes the forwarding rules on the game-files origin, and the project's own file count never touches either budget. The build refuses a port without an `index.html` for its wrapper to open, and a test keeps every wrapper embedding the port from `dilldoe-gamefiles2`.
+No catalog entry is needed. The build ships the port to `dilldoe-gamefiles2`, writes the forwarding rules on the game-files origin, and the port's file count never touches either budget. A unit test keeps every wrapper embedding its port from that origin, and the live check fails if a port stops forwarding or loses its isolation headers.
 
 ## 8. Rules the build enforces
 
 - A card without `.game-title`, or a card whose `href` is not `games/*.html`, is invisible to the guide generator.
-- Zero cards fails the build.
+- Zero cards fails the build, and so does a card whose `games/<Name>.html` page is missing.
 - Non-game links (like Submit) need `data-not-game="true"` to stay out of the count.
 - Pages that embed `/ports/` are isolated automatically; there is no list to maintain by hand.
 - A wrapper opts back out with `<meta name="cross-origin-isolation" content="unneeded">`, which is how the ten third-party-art pages keep isolation off.
