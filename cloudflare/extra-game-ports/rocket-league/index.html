@@ -13,7 +13,8 @@
     html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
     canvas { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; aspect-ratio: 1280 / 720; width: 100%; height: auto; outline: none; }
     @media (min-aspect-ratio: 1280 / 720) { canvas { width: auto; height: 100%; } }
-    #status { position: fixed; left: 16px; bottom: 12px; font: 13px "Clarity City", system-ui, sans-serif; color: #9a9a9a; pointer-events: none; }
+    #status { position: fixed; left: 16px; bottom: 12px; max-width: calc(100% - 32px); font: 13px "Clarity City", system-ui, sans-serif; color: #c9d8f5; pointer-events: none; z-index: 2;
+               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 3px #000d; }
     #fps { position: fixed; left: 8px; top: 6px; font: 600 13px ui-monospace, Consolas, monospace; color: #e8e8e8; background: #000a;
            padding: 2px 6px; border-radius: 4px; pointer-events: none; display: none; }
     #account { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at center, #10213f 0%, #000 70%);
@@ -47,7 +48,7 @@
 </head>
 <body>
   <canvas id="canvas" width="1280" height="720" tabindex="0"></canvas>
-  <div id="status">Loading…</div>
+  <div id="status">Loading Rocket League…</div>
   <div id="fps"></div>
   <form id="account" autocomplete="off">
     <div class="card">
@@ -104,7 +105,7 @@ var ENVIRONMENT_IS_SHELL = !ENVIRONMENT_IS_WEB && !ENVIRONMENT_IS_NODE && !ENVIR
   const F = Module.uewFiles = {
     base: Module.uewDataUrl || "data/", part: 16 << 20, cacheMax: (+new URLSearchParams(location.search).get("cachemb") || Module.uewCacheMB || 640) << 20,
     files: [], byPath: new Map(), dirs: new Map(), cache: new Map(), cacheBytes: 0, pending: new Map(), next: new Map(),
-    fetched: 0,
+    fetched: 0, loadedBytes: 0,
     // blocks a green thread is waiting for (key -> waiting reads). The cache can be smaller than a single read (the
     // game image is read whole at boot) and prefetches keep arriving meanwhile: without this a block could leave the
     // cache before the read that waited for it ran, and that read waited forever
@@ -135,7 +136,7 @@ var ENVIRONMENT_IS_SHELL = !ENVIRONMENT_IS_WEB && !ENVIRONMENT_IS_NODE && !ENVIR
     for (let i = 1; i < lines.length; i++) {
       if (!lines[i]) continue;
       const [size, mtime, flags, path, blocks] = lines[i].split("\t");
-      const f = { id: F.files.length, size: +size, mtime: +mtime, stub: flags == "1", z: flags == "2", blocks };
+      const f = { id: F.files.length, path, size: +size, mtime: +mtime, stub: flags == "1", z: flags == "2", blocks };
       // texture streaming files (.tfc) and the shader store are read in small pieces at random places: a miss there
       // fetches only what it needs. Reading 7 blocks ahead for each 32 KB mip filled the block cache with data nobody
       // read, pushed out what was in use, and a match ended up downloading most blocks several times over
@@ -185,9 +186,23 @@ var ENVIRONMENT_IS_SHELL = !ENVIRONMENT_IS_WEB && !ENVIRONMENT_IS_NODE && !ENVIR
   };
   const name = (id, part) => part ? `${id}.${part}` : `${id}`;
   const url = (id, part) => F.base + name(id, part);
+  // the loading line: what the game is reading right now (its own path from data/index.txt), how far into it the read
+  // is, and how much has arrived in this session. Reads keep coming while a match runs (texture streaming), so once
+  // the game is up the line clears itself after a moment instead of sitting over the picture.
+  const fmtBytes = n => n >= 1073741824 ? (n / 1073741824).toFixed(1) + " GB" : n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : (n / 1024).toFixed(1) + " KB";
+  let statusIdle = null;
+  const reportLoading = (id, part, from) => {
+    const f = F.files[id], el = document.getElementById("status");
+    if (!f || !el) return;
+    const into = f.size && from != null ? ` (${Math.min(100, Math.floor(100 * from / f.size))}%)` : "";
+    el.textContent = `Loading ${f.path || "asset " + id} — ${fmtBytes(f.size)}${into}${part ? ", part " + (part + 1) : ""} · ${fmtBytes(F.loadedBytes)} loaded`;
+    if (statusIdle) clearTimeout(statusIdle);
+    if (Module.uewBooted) statusIdle = setTimeout(() => { const s = document.getElementById("status"); if (s) s.textContent = ""; }, 900);
+  };
   // bytes [from, to) of one part (all of it when from is null): over HTTP, or from the page itself in a single-file build
   const E = Module.uewEmbed;
   const fetchPart = async (id, part, from, to) => {
+    reportLoading(id, part, from);
     if (E) {
       const b = E.part(name(id, part));
       if (!b) throw new Error(`missing embedded part ${name(id, part)}`);
@@ -197,6 +212,8 @@ var ENVIRONMENT_IS_SHELL = !ENVIRONMENT_IS_WEB && !ENVIRONMENT_IS_NODE && !ENVIR
     if (!r.ok) throw new Error(`HTTP ${r.status} for ${url(id, part)}`);
     if (htmlReply(r)) throw new Error(HTML_REPLY);
     const buf = new Uint8Array(await r.arrayBuffer());
+    F.loadedBytes += buf.length;
+    reportLoading(id, part, from);   // the running total in the line moves on once the bytes are here
     // never hand on fewer bytes than asked for: the game takes a short read for the end of the file and stops
     if (from != null && (r.status == 206 ? buf.length != to - from : buf.length < to))
       throw new Error(`HTTP ${r.status}: ${buf.length} bytes for bytes ${from}-${to - 1} of ${url(id, part)}`);
@@ -10020,7 +10037,7 @@ createWasm().then(() => run());
     print: message => console.log(message),
     printErr: message => console.log(message),
     setStatus: message => { if (message) status.textContent = message; },
-    onRuntimeInitialized: () => { status.textContent = ""; },
+    onRuntimeInitialized: () => { Module.uewBooted = true; status.textContent = ""; },
   };
 
   // The generated loader asks for game.wasm; this supplies the split binary from R2.
