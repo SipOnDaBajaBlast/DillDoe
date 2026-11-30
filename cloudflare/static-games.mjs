@@ -8,7 +8,7 @@ import {createHash} from 'node:crypto';
 import {createGzip} from 'node:zlib';
 import {execFileSync} from 'node:child_process';
 import {transformGameText} from './lib/game-text.mjs';
-import {staticPlan,STATIC_ORIGIN,isSecondaryFile,isSecondaryGameFile} from './lib/static-plan.mjs';
+import {staticPlan,STATIC_ORIGIN,PRIMARY_BUDGET,isSecondaryFile,isSecondaryGameFile,mediaExtension,SECONDARY_PUBLIC_PORTS} from './lib/static-plan.mjs';
 import gtaStaticData from './lib/gta-static-data.json' with {type:'json'};
 
 const cache=path.resolve(process.env.GAME_ASSET_CACHE||'.asset-cache');
@@ -61,9 +61,13 @@ async function rawSource(name,entry,files){
  });
  return file=>path.join(directory,(entry.directory||'')+file);
 }
+async function countTree(directory){let count=0;for(const entry of await fs.readdir(directory,{withFileTypes:true}).catch(()=>[]))count+=entry.isDirectory()?await countTree(path.join(directory,entry.name)):1;return count;}
+// The data origin also publishes the extra ports and the legacy fallback ports, so the catalog has to leave room for
+// them or the second deployment would cross Pages' 20,000-file cap when another port is added.
+async function secondaryExtraFiles(){let count=2;count+=await countTree(path.resolve('extra-game-ports'));for(const name of SECONDARY_PUBLIC_PORTS)count+=await countTree(path.resolve('public','ports',name));return count;}
 export async function buildStaticGames(output,catalog){
  const packed=JSON.parse(await fs.readFile('lib/game-assets.json','utf8'));
- const plan=staticPlan(catalog);
+ const plan=staticPlan(catalog,PRIMARY_BUDGET,await secondaryExtraFiles());
  const overflow=path.resolve('dist-games');
  await fs.mkdir(overflow,{recursive:true});
  // Only this build's owned output is cleared. Cached source archives stay local.
@@ -80,7 +84,8 @@ export async function buildStaticGames(output,catalog){
   const wasmCandidates=game.large.filter(file=>file.endsWith('.wasm'));
   const source=entry.mode==='raw'?await rawSource(name,entry,[...game.files,...wasmCandidates]):null;
   await parallel(game.files,8,async file=>{
-   const root=isSecondaryGameFile(name,file)?overflow:output;
+   const movedMedia=plan.mediaMoves.get(name);
+   const root=isSecondaryGameFile(name,file)||movedMedia?.has(mediaExtension(file))?overflow:output;
    if(isSecondaryFile(file))extensions.add(file.split('.').at(-1));
    // Addressables bundles are kept off the main Pages deployment.
    if(name==='needy-streamer-overload'&&file.endsWith('.bundle'))extensions.add('bundle');
@@ -125,8 +130,9 @@ export async function buildStaticGames(output,catalog){
  // Directory entry points revalidate so website updates do not leave old menus.
  await fs.appendFile(path.join(overflow,'_headers'),'\n/ports/:game/\n  Cache-Control: no-cache\n');
  await fs.writeFile(path.join(overflow,'404.html'),'<!doctype html><title>Game file not found</title><p>This game file is unavailable. Please return to the game library.</p>');
- await fs.writeFile(path.join(output,'_redirects'),[`/ports/omori/audio/* ${STATIC_ORIGIN}/ports/omori/audio/:splat 302`,...[...extensions].sort().map(ext=>`/ports/*.${ext} ${STATIC_ORIGIN}/ports/:splat.${ext} 302`)].join('\n')+'\n');
+ const mediaRedirects=[...plan.mediaMoves].flatMap(([name,moved])=>[...moved].sort().map(extension=>`/ports/${name}/*.${extension} ${STATIC_ORIGIN}/ports/${name}/:splat.${extension} 302`));
+ await fs.writeFile(path.join(output,'_redirects'),[`/ports/omori/audio/* ${STATIC_ORIGIN}/ports/omori/audio/:splat 302`,...mediaRedirects,...[...extensions].sort().map(ext=>`/ports/*.${ext} ${STATIC_ORIGIN}/ports/:splat.${ext} 302`)].join('\n')+'\n');
  const routes=plan.routes.filter(route=>!compressedFiles.has(decodeURI(route)));
- await fs.writeFile(path.join(output,'static-game-report.json'),JSON.stringify({staticFiles,staticBytes,compressedFiles:[...compressedFiles],secondaryOrigin:STATIC_ORIGIN,remainingFunctionRoutes:routes.length,games:Object.fromEntries(Object.entries(plan.games).map(([n,g])=>[n,{staticFiles:g.files.length+[...compressedFiles].filter(p=>p.startsWith('/ports/'+n+'/')).length,largeFiles:g.large.length-[...compressedFiles].filter(p=>p.startsWith('/ports/'+n+'/')).length,secondaryFiles:g.secondaryFiles.length}]))},null,2));
+ await fs.writeFile(path.join(output,'static-game-report.json'),JSON.stringify({staticFiles,staticBytes,compressedFiles:[...compressedFiles],secondaryOrigin:STATIC_ORIGIN,secondaryLimit:plan.secondaryLimit,secondaryFiles:plan.secondaryFiles,movedMediaFiles:plan.movedFiles,mediaMoves:Object.fromEntries([...plan.mediaMoves].map(([moved,list])=>[moved,[...list].sort()])),remainingFunctionRoutes:routes.length,games:Object.fromEntries(Object.entries(plan.games).map(([n,g])=>[n,{staticFiles:g.files.length+[...compressedFiles].filter(p=>p.startsWith('/ports/'+n+'/')).length,largeFiles:g.large.length-[...compressedFiles].filter(p=>p.startsWith('/ports/'+n+'/')).length,secondaryFiles:g.secondaryFiles.length}]))},null,2));
  return {routes,headers:staticHeaders+'\n/ports/:game/\n  Cache-Control: no-cache\n'+compressedHeaders,overflow,staticFiles};
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {staticPlan,STATIC_LIMIT} from './lib/static-plan.mjs';
+import {staticPlan,STATIC_LIMIT,isSecondaryFile,isSecondaryGameFile,mediaExtension,PRIMARY_BUDGET,SECONDARY_LIMIT} from './lib/static-plan.mjs';
 import {transformGameText} from './lib/game-text.mjs';
 const catalog=JSON.parse(fs.readFileSync(new URL('./lib/game-catalog.json',import.meta.url)));
 test('every game file is static or explicitly retains a function route',()=>{
@@ -45,4 +45,43 @@ test('static and dynamic text retain game scoping and RenPy filesystem paths',()
  const yandere=transformGameText('<html><head><base href="https://invalid.example/"></head><script>const gameInstance = UnityLoader.instantiate("game",{});</script></html>','yandere-simulator',catalog.games['yandere-simulator'],'index.html');
  assert.ok(!yandere.includes('https://invalid.example/'));
  assert.ok(yandere.includes('window.dataUrll = dataUrl;'));
+});
+// Media only moves with a redirect, so the files the build sends to the data origin have to equal the files the budget
+// takes off the main origin. A mismatch would either overflow a deployment or leave a redirect pointing at nothing.
+test('media moved to the data origin is counted exactly once',()=>{
+ const plan=staticPlan(catalog);
+ let moved=0;
+ for(const [game,extensions]of plan.mediaMoves){
+  const patterns=new Set(extensions);
+  moved+=plan.games[game].files.filter(file=>!isSecondaryGameFile(game,file)&&patterns.has(mediaExtension(file))).length;
+ }
+ assert.ok(plan.mediaMoves.size>0);
+ assert.equal(moved,plan.movedFiles);
+ assert.ok(plan.primaryFiles<=PRIMARY_BUDGET);
+ assert.ok(plan.secondaryFiles<=SECONDARY_LIMIT);
+});
+test('the main origin total is the catalog split minus the media it moved away',()=>{
+ const plan=staticPlan(catalog);
+ let expected=0;
+ for(const [game,entry]of Object.entries(plan.games)){
+  expected+=entry.files.length-entry.secondaryFiles.length;
+  if((catalog.games[game].entry||'index.html')!=='index.html')expected++;
+ }
+ assert.equal(expected-plan.movedFiles,plan.primaryFiles);
+});
+test('images stay on the main origin so a canvas is never tainted',()=>{
+ const painted=['png','jpg','jpeg','webp','gif','svg','ico','tga','bmp','avif'];
+ for(const extensions of staticPlan(catalog).mediaMoves.values())
+  for(const extension of extensions)assert.equal(painted.includes(extension.toLowerCase()),false,extension+' cannot be drawn cross-origin');
+});
+test('moved media never reuses a data-file extension',()=>{
+ for(const extensions of staticPlan(catalog).mediaMoves.values())
+  for(const extension of extensions)assert.equal(isSecondaryFile('asset.'+extension),false,extension+' already has a global redirect');
+});
+test('a game that only fits after its media move still publishes',()=>{
+ const tiny={games:{tiny:{entry:'index.html',files:{'index.html':10,'audio/a.ogg':10,'audio/b.ogg':10}}},missingSources:[]};
+ const plan=staticPlan(tiny,2,0);
+ assert.deepEqual(plan.mediaMoves.get('tiny'),new Set(['ogg']));
+ assert.equal(plan.primaryFiles,1);
+ assert.equal(plan.secondaryFiles,2);
 });

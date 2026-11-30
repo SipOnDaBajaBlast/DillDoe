@@ -1,10 +1,27 @@
 export const STATIC_LIMIT=25*1024*1024;
 export const STATIC_ORIGIN='https://dilldoe-gamefiles.pages.dev';
 export const SITE_ORIGIN='https://dilldoe-games.pages.dev';
-// Only fetch/XHR data moves hosts. HTML, JavaScript, images, audio, and game
-// documents keep their original origin, preserving saves and worker security.
+// The main origin keeps a 1,000-file margin below Pages' 20,000-file cap.
+export const PRIMARY_BUDGET=19000;
+// The data origin is a second Pages project with the same cap. Its whole deployment (catalog data, extra ports, the
+// legacy fallback ports, and its own metadata) must stay under 20,000, so this is the limit for that deployment.
+export const SECONDARY_LIMIT=19900;
+export const SECONDARY_PUBLIC_PORTS=['guns-gore-cannoli','dumbfire','ragdoll'];
+// Only fetch/XHR data moves hosts. HTML, JavaScript, and game documents keep
+// their original origin, preserving saves and worker security.
 export const isSecondaryFile=file=>/\.(?:wgsl|json|xml|meta)$/i.test(file);
 export const isSecondaryGameFile=(game,file)=>game==='roblox-march-2007'?false:game==='worldfox'||(game==='needy-streamer-overload'&&/\.bundle$/i.test(file))||(isSecondaryFile(file)&&!(game==='tabs'&&file==='Build/tabs.json'))||(game==='omori'&&file.startsWith('audio/')&&file.endsWith('.m4a'))||(game==='gta5-webport-vercel'&&file.startsWith('data/')&&Object.hasOwn(gtaStatic.hashes,file.slice(5)));
+// Audio and fonts follow the data files when the main origin is the one about to run out of files. Images are left
+// alone on purpose: the data origin answers with Access-Control-Allow-Origin: *, but a game that loads an image as a
+// plain element and then draws it taints its canvas, so a texture upload or getImageData would throw. Engines that
+// only ask for CORS could move too, but that cannot be proven for every game here, so they stay put.
+export const MOVABLE_EXTENSIONS=['woff2','woff','ttf','otf','eot','m4a','mp3','ogg','wav','aac','flac','opus'];
+export function mediaExtension(file){
+ const dot=file.lastIndexOf('.');
+ if(dot<0)return null;
+ const extension=file.slice(dot+1);
+ return MOVABLE_EXTENSIONS.includes(extension.toLowerCase())?extension:null;
+}
 export const specialRoutes=[
  '/api/*',
  '/halo-mobile/*',
@@ -16,7 +33,8 @@ export const specialRoutes=[
  '/ports/smo-webport/gamedata/*',
  '/ports/persona4/disc.iso',
 ];
-export function staticPlan(catalog,budget=19000){
+// secondaryExtra is the number of non-catalog files the data origin also publishes (extra ports, fallback ports).
+export function staticPlan(catalog,budget=PRIMARY_BUDGET,secondaryExtra=0){
  let used=0;const games={},routes=[...specialRoutes];
  for(const [name,entry] of Object.entries(catalog.games).sort((a,b)=>Object.keys(b[1].files).length-Object.keys(a[1].files).length||a[0].localeCompare(b[0]))){
   const files=Object.entries(entry.files).filter(([,size])=>size<=STATIC_LIMIT).map(([file])=>file);
@@ -27,8 +45,54 @@ export function staticPlan(catalog,budget=19000){
   if(large.includes(entry.entry||'index.html'))routes.push('/ports/'+name+'/*');
   else for(const file of large)routes.push(encodeURI('/ports/'+name+'/'+file));
  }
- if(used>budget)throw new Error('Primary static file budget exceeded; revise the data-file partition before publishing');
  if(routes.length>100)throw new Error('Function route limit exceeded; revise the static partition before publishing');
- return {games,routes,primaryFiles:used};
+ const secondaryLimit=SECONDARY_LIMIT-secondaryExtra;
+ const groups=new Map();
+ let secondaryFiles=0;
+ for(const [name,game] of Object.entries(games)){
+  secondaryFiles+=game.secondaryFiles.length;
+  for(const file of game.files){
+   if(isSecondaryGameFile(name,file))continue;
+   const extension=mediaExtension(file);
+   if(!extension)continue;
+   const key=name+'\u0000'+extension;
+   const group=groups.get(key);
+   if(group)group.files++;
+   else groups.set(key,{game:name,extension,files:1});
+  }
+ }
+ // A redirect can only address a whole pattern, so a (game, extension) group moves all at once. Moving the smallest
+ // groups first and stopping before the data origin becomes the fuller deployment keeps both sides as level as the
+ // extensions allow: the tighter one decides how many more games fit, so levelling them is the whole point.
+ const mediaMoves=new Map();
+ let primaryFiles=used,movedFiles=0;
+ for(const group of [...groups.values()].sort((a,b)=>a.files-b.files||a.game.localeCompare(b.game)||a.extension.localeCompare(b.extension))){
+  if(secondaryFiles+group.files>secondaryLimit)continue;
+  if(primaryFiles-group.files<secondaryFiles+group.files)continue;
+  primaryFiles-=group.files;
+  secondaryFiles+=group.files;
+  movedFiles+=group.files;
+  if(!mediaMoves.has(group.game))mediaMoves.set(group.game,new Set());
+  mediaMoves.get(group.game).add(group.extension);
+ }
+ // The split relies on the media moves to make room for a new game, so when the even split is not enough the budget
+ // wins: the smallest remaining groups the data origin can hold move too, until the main origin fits again.
+ if(primaryFiles>budget){
+  for(const group of [...groups.values()].sort((a,b)=>a.files-b.files||a.game.localeCompare(b.game)||a.extension.localeCompare(b.extension))){
+   if(primaryFiles<=budget)break;
+   if(mediaMoves.get(group.game)?.has(group.extension))continue;
+   if(secondaryFiles+group.files>secondaryLimit)continue;
+   primaryFiles-=group.files;
+   secondaryFiles+=group.files;
+   movedFiles+=group.files;
+   if(!mediaMoves.has(group.game))mediaMoves.set(group.game,new Set());
+   mediaMoves.get(group.game).add(group.extension);
+  }
+ }
+ // The primary check comes last so a new game can use the media moves to make room for itself; without that, the
+ // split could only ever protect the games already in the catalog.
+ if(primaryFiles>budget)throw new Error('Primary static file budget exceeded; revise the data-file partition before publishing');
+ if(secondaryFiles>secondaryLimit)throw new Error('Static game data budget exceeded; revise the media partition before publishing');
+ return {games,routes,primaryFiles,secondaryFiles,mediaMoves,movedFiles,secondaryLimit};
 }
 import gtaStatic from './gta-static-data.json' with {type:'json'};

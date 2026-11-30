@@ -54,6 +54,16 @@ for(const [game,entry]of Object.entries(catalog.games)){
   checked++;
  }
 }
+// Media that moved to the data origin has to actually land there with CORS, or the game loses sounds and images.
+for(const [game,extensions]of Object.entries(report.mediaMoves??{})){
+ const extension=extensions[0];
+ const file=Object.keys(catalog.games[game].files).find(candidate=>candidate.slice(candidate.lastIndexOf('.')+1)===extension);
+ if(!file)continue;
+ const moved=await fetch(origin+'/ports/'+game+'/'+file.split('/').map(encodeURIComponent).join('/'),{method:'HEAD',signal:AbortSignal.timeout(30000)});
+ if(!moved.ok)throw new Error('Moved media check failed: '+game+'/'+file+' HTTP '+moved.status);
+ if(!moved.url.startsWith(dataOrigin+'/')||moved.headers.get('access-control-allow-origin')!=='*')throw new Error('Moved media CORS/redirect check failed: '+game+'/'+file);
+ checked++;
+}
 const haloManifest=await fetch(origin+'/ports/halo-mobile/local-maps.json',{signal:AbortSignal.timeout(15000)});
 if(!haloManifest.ok||!(await haloManifest.json()).files?.some(file=>file.name==='ui.map'))throw new Error('Halo streamed map manifest check failed');
 let haloReady=false;
