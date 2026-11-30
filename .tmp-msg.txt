@@ -1,0 +1,10 @@
+Verify the forwarding on the game-files origin, not the site
+
+The site answers its own 200 fallback for any unknown path, so the new
+extra-port check would have failed on every run even with the new project
+healthy. It now asks the data origin, follows the 302 to the new project,
+and fetches one nested sample file per port with CORS, which is what
+proves the :splat rule rather than just the directory rule.
+
+Generated with Codebuff
+Co-Authored-By: Codebuff <noreply@codebuff.com>

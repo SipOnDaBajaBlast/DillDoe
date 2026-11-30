@@ -73,6 +73,7 @@ if(baseline){
  // cannot redistribute them, and keeping them here is what left the game-files origin near its file cap.
  if(extraOutput!==path.join(project,'dist-games2'))throw new Error('Unsafe extra game output');
  await fs.rm(extraOutput,{recursive:true,force:true});
+ const extraSamples={};
  const extraPortNames=(await fs.readdir(extraPorts).catch(()=>[])).filter(name=>{
   if(!/^[a-z0-9-]+$/.test(name))throw new Error('Invalid extra game port name: '+name);
   return true;
@@ -87,6 +88,13 @@ if(baseline){
    if(entry.isSymbolicLink())throw new Error('Extra game port contains a symbolic link: '+file);
    return true;
   }});
+  // One nested file per port, so the live check can prove a real file is forwarded and not only the directory.
+  for(const relative of await fs.readdir(source,{recursive:true})){
+   const candidate=path.join(target,relative);
+   if(relative==='index.html'||!(await fs.stat(candidate).catch(()=>null))?.isFile())continue;
+   extraSamples[name]=relative.split(path.sep).join('/');
+   break;
+  }
  }
  if(extraPortNames.length){
   // The same isolation and CORS contract as the other game origin: the wrapper isolates the frame, and the framed
@@ -98,7 +106,7 @@ if(baseline){
   await fs.writeFile(path.join(path.resolve('dist-games'),'_redirects'),extraPortNames.flatMap(name=>[`/ports/${name} ${EXTRA_ORIGIN}/ports/${name}/ 302`,`/ports/${name}/* ${EXTRA_ORIGIN}/ports/${name}/:splat 302`]).join('\n')+'\n');
  }
  const staticReport=JSON.parse(await fs.readFile(path.join(output,'static-game-report.json'),'utf8'));
- staticReport.extraPorts={origin:EXTRA_ORIGIN,names:extraPortNames};
+ staticReport.extraPorts={origin:EXTRA_ORIGIN,names:extraPortNames,samples:extraSamples};
  await fs.writeFile(path.join(output,'static-game-report.json'),JSON.stringify(staticReport,null,2));
 }
 const overflow=path.resolve('dist-games');

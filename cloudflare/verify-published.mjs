@@ -64,11 +64,20 @@ for(const [game,extensions]of Object.entries(report.mediaMoves??{})){
  if(!moved.url.startsWith(dataOrigin+'/')||moved.headers.get('access-control-allow-origin')!=='*')throw new Error('Moved media CORS/redirect check failed: '+game+'/'+file);
  checked++;
 }
-// The hand-built ports live on their own project now; the game-files origin forwards them there everywhere.
+// The hand-built ports live on their own project now, and the game-files origin forwards them there. The site is not
+// asked: it answers its own 200 fallback for paths it does not own, so only the data origin proves the forwarding.
 for(const name of report.extraPorts?.names??[]){
- const port=await fetch(origin+'/ports/'+name+'/',{method:'HEAD',redirect:'follow',signal:AbortSignal.timeout(30000)});
- if(!port.ok)throw new Error('Extra game port check failed: '+name+' HTTP '+port.status);
- if(!port.url.startsWith(report.extraPorts.origin+'/'))throw new Error('Extra game port redirect check failed: '+name);
+ const directory=await fetch(dataOrigin+'/ports/'+name+'/',{method:'HEAD',redirect:'follow',signal:AbortSignal.timeout(30000)});
+ if(!directory.ok)throw new Error('Extra game port check failed: '+name+' HTTP '+directory.status);
+ if(!directory.url.startsWith(report.extraPorts.origin+'/'))throw new Error('Extra game port is not forwarded to '+report.extraPorts.origin+': '+name+' -> '+directory.url);
+ const sample=report.extraPorts.samples?.[name];
+ if(!sample)continue;
+ // A nested file proves the :splat rule, not just the directory rule.
+ const file=await fetch(dataOrigin+'/ports/'+name+'/'+sample.split('/').map(encodeURIComponent).join('/')+'?publish-check='+expected,{method:'HEAD',redirect:'follow',signal:AbortSignal.timeout(30000)});
+ if(!file.ok)throw new Error('Extra game port file check failed: '+name+'/'+sample+' HTTP '+file.status);
+ if(!file.url.startsWith(report.extraPorts.origin+'/'))throw new Error('Extra game port file is not forwarded: '+name+'/'+sample);
+ if(file.headers.get('access-control-allow-origin')!=='*')throw new Error('Extra game port CORS check failed: '+name+'/'+sample);
+ checked++;
 }
 const haloManifest=await fetch(origin+'/ports/halo-mobile/local-maps.json',{signal:AbortSignal.timeout(15000)});
 if(!haloManifest.ok||!(await haloManifest.json()).files?.some(file=>file.name==='ui.map'))throw new Error('Halo streamed map manifest check failed');
