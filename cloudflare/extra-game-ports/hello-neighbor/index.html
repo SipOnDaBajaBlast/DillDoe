@@ -216,8 +216,14 @@
       if (!/^\[(hitch|load|eh|rt|mem|thread)\]/.test(raw)) line = raw.slice(0, 150);
       const fatal = FATAL.exec(raw);
       if (fatal && fatal[1] !== "CurlHttpManager.cpp") {
+        // where the engine was in its life tells the reader which wall this is: a fault before any
+        // frame means the game never got to its menu, one after a click means the level load died
+        const phase = kind === "click" ? "while it was loading the level your click started"
+          : (window.Module && Module.uewPresents) | 0 ? "while the game was running"
+            : "while it was starting up, before it drew anything";
+        // the detail stays one line (long lines are cut with an ellipsis), so the phase goes in the hint
         fail("The game's engine hit an internal error in " + fatal[1] + " at line " + fatal[2] + ".", "The game crashed",
-          "This is a fault inside the port's Unreal Engine build, not the download or your browser. Reloading will most likely hit it again.");
+          "This happened " + phase + ". It is a fault inside the port's Unreal Engine build, not the download or your browser. Reloading will most likely hit it again.");
         return;
       }
       if (kind === "engine" || kind === "compile" || kind === "stall") schedule();
@@ -274,7 +280,8 @@
       begin, end, fail, engineLine,
       add(n) { done += n; schedule(); },
       expect(n) { total += n; schedule(); },
-      what(text) { if (text !== detail) { detail = text; schedule(); } },
+      // a crash card is final: the download still running behind it must not overwrite its message
+      what(text) { if (kind === "error" || text === detail) return; detail = text; schedule(); },
       count(donePart, allParts) { part = donePart; partTotal = allParts; schedule(); },
       note(text) { if (kind === "engine" || kind === "compile") { hint = text; schedule(); } },
     };
