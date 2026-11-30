@@ -1,0 +1,166 @@
+# How the game cards and game pages work
+
+DillDoe has no database and no client-side rendering. The library is a hand-written HTML file, each game has a hand-written wrapper page, and a build step in `cloudflare/` rewrites both and publishes their files across three Cloudflare Pages projects.
+
+Three pieces do all the work:
+
+| Piece | File | Job |
+| --- | --- | --- |
+| The library | `games.html` | One hand-written card per game |
+| The build | `cloudflare/build.mjs` | Copies the site, rewrites links and hosts, generates guide pages, splits game files across origins |
+| The guide generator | `vercel/game-pages.mjs` | Turns every card into `/game/<Slug>.html` and rewrites the card to point at it |
+
+## 1. A game card
+
+Every card in `games.html` is one anchor. The smallest complete example:
+
+```html
+<a href="games/SuperMarioGalaxy.html" class="game-card">
+    <div class="img-wrapper">
+        <img loading="eager" decoding="async" src="/assets/game-thumbnails/supermariogalaxy.jpg" alt="Super Mario Galaxy">
+    </div>
+    <div class="game-title">Super Mario Galaxy</div>
+</a>
+```
+
+Each part matters:
+
+- **`href="games/<Name>.html"`** — the source of truth. The guide generator reads exactly this attribute. If it is not a `games/*.html` link, the generator never sees the card and no guide page exists for it.
+- **`.img-wrapper` + `<img>`** — the cover. The `src` points at `/assets/game-thumbnails/<slug>.jpg` (79 of them today), and `alt` repeats the title. Images are `loading="eager"` because the grid is the page, and `decoding="async"` so a big cover never blocks the first paint.
+- **`.game-title`** — the only text the rest of the site trusts. The search reads it, and the guide generator refuses a card that has none.
+- **`class="game-card"`** — what the search loop and the guide generator select on. Without it, a card is invisible to both.
+
+A card that should not count as a game (the Submit page) gets `data-not-game="true"`. It still shows and still filters; it is just left out of the "Games Available" total and the match count.
+
+Cards are ordered by hand, not sorted by script. To add a game, add its card where you want it to appear.
+
+## 2. Search and the counters
+
+One inline script at the bottom of `games.html` drives the whole search:
+
+```js
+const query = searchInput.value.trim().toLocaleLowerCase();
+const cards = gamesGrid.querySelectorAll('.game-card');
+let total = 0;
+let matching = 0;
+cards.forEach(card => {
+    const isGame = card.dataset.notGame !== 'true';
+    if (isGame) total++;
+    const title = (card.querySelector('.game-title')?.textContent || '').toLocaleLowerCase();
+    const visible = title.includes(query);
+    card.style.display = visible ? 'flex' : 'none';
+    if (visible && isGame) matching++;
+});
+```
+
+It matches titles only, not categories or descriptions, and it hides cards rather than re-rendering the grid, so nothing is ever rebuilt from data. It runs on `input`, once on load, and from a `MutationObserver` on the grid — which is why the count is correct even if something inserts a card later.
+
+The three results of the loop are `#gameCount` ("107 Games Available" — 108 cards minus the Submit page), `#searchCount` ("• 4 matching" while searching) and `#noResults`, which only appears when a query matches nothing.
+
+## 3. What the build does to the library
+
+`buildGamePages(output)` in `vercel/game-pages.mjs` runs on the *built* copy of the page, after the site files are copied into `dist/`:
+
+1. It scans the HTML for every `<a href="games/<Name>.html" class="game-card">…</a>` and pulls out the file and the `.game-title` inside it. The match is exact, so a card with extra attributes between the class and `>` — the Submit page's `data-not-game` — is left alone and gets no guide page.
+2. It stops the build if no cards were found. That is deliberate: an empty guide catalog means something broke higher up, and publishing a library without guides is worse than failing.
+3. It writes one guide page per card at `/game/<Slug>.html`, where the slug is the wrapper's file name without `.html` (`games/SuperMarioGalaxy.html` → `/game/SuperMarioGalaxy.html`).
+4. It rewrites that card's `href` in the deployed library from `games/<Name>.html` to `/game/<Slug>.html`, so clicking a cover opens the guide first. **BloonsTD6 is the one exception** — its card keeps pointing straight at the game page.
+5. It writes `sitemap.xml` and `robots.txt` listing `/`, `/games`, `/privacy.html` and every guide page.
+
+So the source card and the deployed card are not identical: source says `games/X.html`, the deployed library links to `/game/X.html`. Editing the source card is still the only thing you do; the rewrite happens every build.
+
+## 4. The guide page
+
+`/game/<Slug>.html` is a static page with no client-side routing:
+
+- **Title, meta description, canonical and Open Graph tags** are built from the title and the game's one-line description.
+- **Category, description and a playing tip** come from `vercel/game-guides.mjs`, keyed by slug. A game with no entry gets a generic "Casual" note instead of failing.
+- **The Play button** links to the real wrapper at `/games/<Name>.html`, labelled with the game's title.
+- **Related games** are up to three other games in the same category; if there are none, any three other games.
+- **`/assets/player-gate.js`** is appended before `</body>`, exactly like everywhere else on the site.
+
+Cloudflare Pages serves these files cleanly too: `/game/SuperMarioGalaxy` returns the same page as `/game/SuperMarioGalaxy.html`, and the canonical tag uses the `.html` form.
+
+## 5. The game page (the wrapper)
+
+`games/<Name>.html` is a small hand-written page: a layout, an `<iframe id="game">`, and inline JavaScript that sets the frame's `src`. For a game published on this site, the frame points at the game's own directory:
+
+```
+/ports/<catalog-name>/…
+```
+
+For a hand-built port that lives on its own project, the wrapper holds an absolute origin instead:
+
+```js
+const GAME = 'https://dilldoe-gamefiles2.pages.dev/ports/rocket-league/'
+```
+
+The build transforms every `games/*.html` before publishing it:
+
+- **Host rewrite.** Any `https://*.vercel.app` URL listed in `cloudflare/lib/embed-hosts.json` becomes `/ports/<catalog-name>/`, and `/halo-mobile/` becomes `/ports/halo-mobile/`. That keeps old external hosts out of the deployed HTML and puts the files back under this site.
+- **Download guard.** `/assets/game-download-guard.js?v=1` is inserted into `<head>`. It wraps the page's own `fetch` for `/ports/` and `/__game-download/` requests: a request that fails is retried only after a 30-second backoff instead of hammering a failing origin, and a binary request (`.wasm`, `.pck`, `.iso`, `.data`, `/api/game`) that comes back as an HTML page throws a clear error instead of failing deep inside the engine.
+- **Player gate.** `/assets/player-gate.js?v=4` is inserted before `</body>`, on every page except `players-admin.html` and the `blox/` engine pages.
+- **Cross-origin isolation.** A wrapper that embeds `/ports/` is added to `catalog.mainIsolation`, and any `<iframe>` without an `allow` attribute is given `allow="cross-origin-isolated; fullscreen; autoplay; gamepad" allowfullscreen`.
+
+`finalize-build.mjs` then turns `mainIsolation` into `_headers` rules for `/games/<Name>*`:
+
+```
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Embedder-Policy: require-corp
+Cross-Origin-Resource-Policy: same-origin
+```
+
+The trailing wildcard covers both `/games/Name` and `/games/Name.html`, which is what keeps the whole site under Pages' 100-rule header limit. Isolation matters because WebAssembly games and emulators (Rocket League, Roblox, the console ports) need `SharedArrayBuffer`, and that only exists on a cross-origin-isolated page. The origin holding the game files has to answer with the matching headers, which is why each of the three projects carries its own `_headers` file.
+
+Not every page gets isolation on purpose: the library loads third-party cover art that has no CORP header, so isolating it would blank the images.
+
+## 6. Where the files come from
+
+The same site is published from three Pages projects, and the split is decided every build by `cloudflare/lib/static-plan.mjs`:
+
+| Project | Holds | Notes |
+| --- | --- | --- |
+| `dilldoe-games.pages.dev` | The website: HTML, CSS, JS, thumbnails, and most game files | ~17,110 files today |
+| `dilldoe-gamefiles.pages.dev` | Catalog game *data*: `.json`, `.xml`, `.wgsl`, `.meta`, a few whole data directories, and audio/font files the main origin could not fit | ~16,843 files today, `Access-Control-Allow-Origin: *` |
+| `dilldoe-gamefiles2.pages.dev` | The 11 hand-built ports (`extra-game-ports/`), 3,878 files | Deployed before the other two |
+
+The extra ports' 3,878 files used to sit inside the game-files budget. Now that they have their own project, that budget is spent on purpose: the plan reinvests about 870 of the freed slots in moving more audio and font files off the main origin (1,708 files across 17 games, up from 839 across 15). That is why the game-files project shows roughly 3,150 free slots instead of 4,000 while the main origin gains about 2,890 — the room is real, it is just spread across both origins instead of piling up in one.
+
+Three mechanisms move requests between them:
+
+- **The catalog plan.** Files whose extension is data-only move to the game-files origin, and when the main origin is the tighter of the two, whole (game, extension) groups of audio and fonts follow. Images never move: the data origin sends `Access-Control-Allow-Origin: *`, but a texture drawn from a cross-origin image taints the canvas.
+- **Redirects.** The site's `_redirects` sends each moved `/ports/<game>/<ext>` request to the game-files origin with a 302, so a game keeps its same-origin URL even though the bytes live elsewhere.
+- **Forwarding.** The game-files origin now answers old `/ports/<port>/*` requests with a 302 to `dilldoe-gamefiles2`, so bookmarks, cached pages and any page from a previous release still reach the hand-built ports.
+
+Function routes take precedence over `_redirects` in Pages, so nothing under a Worker route (`/relay/*`, `/ports/roblox-march-2007/*`, the Webblox routes, big-file routes) is ever moved or redirected. `_routes.json` is generated from that same list.
+
+## 7. Adding something new
+
+**A new catalog game** (game files stored in this repository):
+
+1. Put its files under `public/ports/<name>/`.
+2. Add its entry to `cloudflare/lib/game-catalog.json` (the build reads that file to count and place every file).
+3. Add a wrapper at `games/<Name>.html` with an `<iframe id="game">` pointing at `/ports/<name>/`.
+4. Add a card to `games.html` with a thumbnail in `assets/game-thumbnails/`.
+5. Optionally add a guide note for its slug in `vercel/game-guides.mjs`.
+
+The plan then budgets it: the main origin must stay at or below 19,000 files (a 1,000-file margin under Pages' cap) and the game-files origin at or below 19,900. If the main origin would overflow, the plan moves the smallest audio/font groups across until it fits.
+
+**A new hand-built port** (a port you assemble yourself, outside the catalog):
+
+1. Put the files in `cloudflare/extra-game-ports/<name>/` — the name must match `[a-z0-9-]+` and the directory may not contain symlinks.
+2. Add a wrapper `games/<Name>.html` whose `const GAME` is `https://dilldoe-gamefiles2.pages.dev/ports/<name>/`.
+3. Add a card to `games.html`.
+
+No catalog entry is needed. The build ships the port to `dilldoe-gamefiles2`, writes the forwarding rules on the game-files origin, and the project's own file count never touches either budget. The build refuses a port without an `index.html` for its wrapper to open, and a test keeps every wrapper embedding the port from `dilldoe-gamefiles2`.
+
+## 8. Rules the build enforces
+
+- A card without `.game-title`, or a card whose `href` is not `games/*.html`, is invisible to the guide generator.
+- Zero cards fails the build.
+- Non-game links (like Submit) need `data-not-game="true"` to stay out of the count.
+- Pages that embed `/ports/` are isolated automatically; there is no list to maintain by hand.
+- Absolute `.vercel.app` URLs in `games/*.html` are rewritten, so do not rely on them staying absolute.
+- Card anchors must read `href="games/…" class="game-card">` in that exact order. Anything inserted between the class and `>` (like `data-not-game` on Submit) skips the guide generator.
+- Hand-built port names must be `[a-z0-9-]+`, regular directories, no symlinks.
+- Pages limits that the build checks before publishing: 20,000 files per project, 25 MiB per file, 100 `_headers` rules, 2,000 static redirects.

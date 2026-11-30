@@ -21,6 +21,8 @@ The site has no advertising placements or AdSense scripts. `privacy.html` descri
 
 Game start pages use the Frutiger Aero theme in `assets/game-guide.css` with `assets/frutiger-aero-ocean.webp`. The glass window, green Play button, and information panels adapt to phones.
 
+The full reference for the library cards, the guide pages, the game wrappers and the three publishing origins is in [README-games.md](README-games.md).
+
 ## Webblox
 
 `games/Webblox.html` embeds `/blox/`, Roblox's official browser client (WebClientApp) hosted with [webblox](https://github.com/x8rr/webblox-built). The files in `blox/` are webblox's host page plus the unmodified [epoxy-transport](https://github.com/MercuryWorkshop/epoxy-transport) 3.0.1 bundle (AGPL-3.0). DillDoe's changes:
