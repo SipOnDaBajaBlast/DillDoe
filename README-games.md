@@ -63,7 +63,7 @@ The three results of the loop are `#gameCount` ("107 Games Available" — 108 ca
 
 1. It scans the HTML for every `<a href="games/<Name>.html" class="game-card">…</a>` and pulls out the file and the `.game-title` inside it. The match is exact, so a card with extra attributes between the class and `>` — the Submit page's `data-not-game` — is left alone and gets no guide page.
 2. It stops the build if no cards were found. That is deliberate: an empty guide catalog means something broke higher up, and publishing a library without guides is worse than failing.
-3. It writes one guide page per card at `/game/<Slug>.html`, where the slug is the wrapper's file name without `.html` (`games/SuperMarioGalaxy.html` → `/game/SuperMarioGalaxy.html`).
+3. It writes one guide page per parsed card at `/game/<Slug>.html`, where the slug is the wrapper's file name without `.html` (`games/SuperMarioGalaxy.html` → `/game/SuperMarioGalaxy.html`). That is 107 guides for the 108 cards: Submit is the one card without a guide.
 4. It rewrites that card's `href` in the deployed library from `games/<Name>.html` to `/game/<Slug>.html`, so clicking a cover opens the guide first. **BloonsTD6 is the one exception** — its card keeps pointing straight at the game page.
 5. It writes `sitemap.xml` and `robots.txt` listing `/`, `/games`, `/privacy.html` and every guide page.
 
@@ -97,10 +97,11 @@ const GAME = 'https://dilldoe-gamefiles2.pages.dev/ports/rocket-league/'
 
 The build transforms every `games/*.html` before publishing it:
 
-- **Host rewrite.** Any `https://*.vercel.app` URL listed in `cloudflare/lib/embed-hosts.json` becomes `/ports/<catalog-name>/`, and `/halo-mobile/` becomes `/ports/halo-mobile/`. That keeps old external hosts out of the deployed HTML and puts the files back under this site.
-- **Download guard.** `/assets/game-download-guard.js?v=1` is inserted into `<head>`. It wraps the page's own `fetch` for `/ports/` and `/__game-download/` requests: a request that fails is retried only after a 30-second backoff instead of hammering a failing origin, and a binary request (`.wasm`, `.pck`, `.iso`, `.data`, `/api/game`) that comes back as an HTML page throws a clear error instead of failing deep inside the engine.
+- **Host rewrite.** A `https://*.vercel.app` URL listed in `cloudflare/lib/embed-hosts.json` becomes `/ports/<catalog-name>/` when the host maps to a catalog game, and `/halo-mobile/` becomes `/ports/halo-mobile/`. Any other external host keeps its absolute URL. This keeps the old hosts out of the deployed HTML and puts the files back under this site.
+- **Download guard.** `/assets/game-download-guard.js?v=1` is inserted into `<head>`. It wraps the page's own `fetch` for `/ports/` and `/__game-download/` requests: a request that fails is retried only after a 30-second backoff instead of hammering a failing origin, and a binary request (`.wasm`, `.pck`, `.iso`, `.bin`, `.data`, `/api/game`, `/data/file`, `/data/batch`) that comes back as an HTML page throws a clear error instead of failing deep inside the engine.
 - **Player gate.** `/assets/player-gate.js?v=4` is inserted before `</body>`, on every page except `players-admin.html` and the `blox/` engine pages.
 - **Cross-origin isolation.** A wrapper that embeds `/ports/` is added to `catalog.mainIsolation`, and any `<iframe>` without an `allow` attribute is given `allow="cross-origin-isolated; fullscreen; autoplay; gamepad" allowfullscreen`.
+- **Isolation opt-out.** A wrapper keeps isolation off with `<meta name="cross-origin-isolation" content="unneeded">`. Ten pages use it today (CatGoesFishing, Cuphead, DeathNote, EggsForBart, FNF, GambleWithYourFriends, HappyWheels, LasVegas, MarioKart64, SallyFace) because they load art or audio that would fail the CORP check.
 
 `finalize-build.mjs` then turns `mainIsolation` into `_headers` rules for `/games/<Name>*`:
 
@@ -120,11 +121,11 @@ The same site is published from three Pages projects, and the split is decided e
 
 | Project | Holds | Notes |
 | --- | --- | --- |
-| `dilldoe-games.pages.dev` | The website: HTML, CSS, JS, thumbnails, and most game files | ~17,110 files today |
+| `dilldoe-games.pages.dev` | The website: HTML, CSS, JS, thumbnails, and most game files | 17,110 game files today; about 18,000 files in the project, so roughly 2,000 free slots |
 | `dilldoe-gamefiles.pages.dev` | Catalog game *data*: `.json`, `.xml`, `.wgsl`, `.meta`, a few whole data directories, and audio/font files the main origin could not fit | ~16,843 files today, `Access-Control-Allow-Origin: *` |
 | `dilldoe-gamefiles2.pages.dev` | The 11 hand-built ports (`extra-game-ports/`), 3,878 files | Deployed before the other two |
 
-The extra ports' 3,878 files used to sit inside the game-files budget. Now that they have their own project, that budget is spent on purpose: the plan reinvests about 870 of the freed slots in moving more audio and font files off the main origin (1,708 files across 17 games, up from 839 across 15). That is why the game-files project shows roughly 3,150 free slots instead of 4,000 while the main origin gains about 2,890 — the room is real, it is just spread across both origins instead of piling up in one.
+The extra ports' 3,878 files used to sit inside the game-files budget. Now that they have their own project, that budget is spent on purpose: the plan reinvests about 870 of the freed slots in moving more audio and font files off the main origin (1,708 files across 17 games, up from 839 across 15). That is why the game-files project shows roughly 3,150 free slots instead of 4,000 while the main origin gains about 870, from roughly 1,100 free slots to roughly 2,000 — the room is real, it is just spread across both origins instead of piling up in one.
 
 Three mechanisms move requests between them:
 
@@ -138,7 +139,7 @@ Function routes take precedence over `_redirects` in Pages, so nothing under a W
 
 **A new catalog game** (game files stored in this repository):
 
-1. Put its files under `public/ports/<name>/`.
+1. Put its files under `cloudflare/public/ports/<name>/`.
 2. Add its entry to `cloudflare/lib/game-catalog.json` (the build reads that file to count and place every file).
 3. Add a wrapper at `games/<Name>.html` with an `<iframe id="game">` pointing at `/ports/<name>/`.
 4. Add a card to `games.html` with a thumbnail in `assets/game-thumbnails/`.
@@ -160,7 +161,8 @@ No catalog entry is needed. The build ships the port to `dilldoe-gamefiles2`, wr
 - Zero cards fails the build.
 - Non-game links (like Submit) need `data-not-game="true"` to stay out of the count.
 - Pages that embed `/ports/` are isolated automatically; there is no list to maintain by hand.
-- Absolute `.vercel.app` URLs in `games/*.html` are rewritten, so do not rely on them staying absolute.
+- A wrapper opts back out with `<meta name="cross-origin-isolation" content="unneeded">`, which is how the ten third-party-art pages keep isolation off.
+- Absolute `.vercel.app` URLs in `games/*.html` are rewritten only for hosts in `embed-hosts.json` that map to a catalog game; any other host keeps its absolute URL.
 - Card anchors must read `href="games/…" class="game-card">` in that exact order. Anything inserted between the class and `>` (like `data-not-game` on Submit) skips the guide generator.
 - Hand-built port names must be `[a-z0-9-]+`, regular directories, no symlinks.
-- Pages limits that the build checks before publishing: 20,000 files per project, 25 MiB per file, 100 `_headers` rules, 2,000 static redirects.
+- Pages limits in play: 20,000 files per project and 25 MiB per file (the build checks both), 100 `_headers` rules (checked) and 2,000 static redirects (not checked by the build).
