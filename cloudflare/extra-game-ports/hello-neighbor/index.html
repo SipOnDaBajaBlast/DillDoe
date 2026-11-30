@@ -15,8 +15,8 @@
   #fps { position: fixed; left: 8px; top: 6px; font: 600 13px ui-monospace, Consolas, monospace; color: #e8e8e8; background: #000a;
          padding: 2px 6px; border-radius: 4px; pointer-events: none; display: none; }
 
-  /* One card for every wait: the data download, the code download, the engine start and every map the
-     game loads (New Game included). It never takes a click - the game is behind it. */
+  /* One card for every wait: the data download, the code download, the engine start, and a game that
+     takes a click and then stops drawing. It never takes a click - the game is behind it. */
   #boot { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 30;
           width: min(600px, calc(100vw - 24px)); box-sizing: border-box; padding: 13px 15px 12px;
           font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #dcdcdc;
@@ -27,6 +27,7 @@
   #boot .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   #boot-title { font-weight: 600; font-size: 14px; color: #f4f4f4; }
   #boot-pct { font: 600 12px ui-monospace, Consolas, monospace; color: #9fb6d6; }
+  #boot-pct:empty { display: none; }
   #boot .bar { position: relative; height: 5px; margin: 8px 0 9px; border-radius: 999px; background: #ffffff1c; overflow: hidden; }
   #boot-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: #7fb2ff; transition: width .25s ease; }
   #boot.indet #boot-fill { width: 35%; border-radius: 3px;
@@ -46,7 +47,7 @@
 <div id="fps"></div>
 <div id="credit">Ported by ThatMilkdud</div>
 <div id="boot" hidden>
-  <div class="head"><span id="boot-title">Loading Hello Neighbor</span><span id="boot-pct"></span></div>
+  <div class="head"><span id="boot-title" aria-live="polite">Loading Hello Neighbor</span><span id="boot-pct"></span></div>
   <div class="bar" id="boot-bar" role="progressbar" aria-label="Loading progress" aria-valuemin="0" aria-valuemax="100"><span id="boot-fill"></span></div>
   <div class="detail" id="boot-detail">Preparing…</div>
   <div class="meta" id="boot-meta"></div>
@@ -121,7 +122,7 @@
       if (!samples.length || samples[samples.length - 1][1] !== done) samples.push([now, done]);
       while (samples.length > 2 && now - samples[0][0] > 60000) samples.shift();
       const elapsed = (now - startedAt) / 1000;
-      if (elapsed < 6 || !done) return 0;
+      if (elapsed < 3 || !done) return 0;
       const [t0, b0] = samples[0];
       const span = Math.max(1, Math.min((now - t0) / 1000, elapsed));
       return Math.max(0, (done - b0) / span);
@@ -167,6 +168,10 @@
         bits.push(clock(elapsed) + " so far");
       } else if (kind === "compile") {
         bits.push("compiling " + clock(elapsed));
+      } else if (kind === "click") {
+        // this card may be frozen on screen by a wedged engine, so nothing on it can look like a
+        // running clock that has stopped
+        bits.push("no new frame since your click");
       } else if (kind === "stall") {
         bits.push(clock(stallFor() / 1000) + " without a frame");
         const read = reads() - stallBytes;
@@ -206,7 +211,8 @@
     function engineLine(text) {
       const raw = String(text == null ? "" : text).trim();
       if (!raw) return;
-      line = raw.slice(0, 170);
+      // the runtime's own chatter is not what the game is doing
+      if (!/^\[(hitch|load|eh|rt|mem|thread)\]/.test(raw)) line = raw.slice(0, 150);
       const fatal = FATAL.exec(raw);
       if (fatal && fatal[1] !== "CurlHttpManager.cpp") {
         fail("The game's engine hit an internal error in " + fatal[1] + " at line " + fatal[2] + ".", "The game crashed",
@@ -235,10 +241,32 @@
       if (!kind && !document.hidden && now - frameAt > 4000) {
         stallBytes = reads();
         begin("stall", "The game has stopped drawing", {
-          hint: "The engine took the screen and stopped drawing new frames, so the picture stays as it was. If it does not come back, reload the page.",
+          hint: "The engine took the screen and stopped drawing new frames, so the picture stays as it was and this step has no progress to show. Reloading starts over from the download, and this build usually stops here again.",
         });
       }
     }, 500);
+
+    // A click can start a level load that wedges the engine before it draws again, and a page whose
+    // main thread is busy can never paint after that. Arm the card on the click itself - the one
+    // moment that can still paint - and drop it as soon as a new frame proves the game is fine.
+    const frames = () => (window.Module && Module.uewPresents) | 0;
+    let clickHold = 0, clickSettle = 0;
+    document.getElementById("canvas").addEventListener("pointerdown", () => {
+      if (!frames() || kind) return;
+      begin("click", "Waiting for the game", {
+        detail: "your click went to the game and it has not drawn a new frame since",
+        hint: "If the picture stays black, the engine stopped drawing while it works and this step has no progress to report. Reloading starts over from the download.",
+      });
+      // the engine keeps drawing for about a second after a click that wedges it, so look again
+      // once that has passed: frames still coming means an ordinary click and the card goes away
+      clearTimeout(clickHold); clearTimeout(clickSettle);
+      clickHold = setTimeout(() => {
+        const before = frames();
+        clickSettle = setTimeout(() => {
+          if (kind === "click" && !document.hidden && frames() > before) end();
+        }, 400);
+      }, 2200);
+    }, true);
 
     return {
       begin, end, fail, engineLine,
