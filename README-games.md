@@ -95,11 +95,11 @@ For a hand-built port that lives on its own project, the wrapper holds an absolu
 const GAME = 'https://dilldoe-gamefiles2.pages.dev/ports/rocket-league/'
 ```
 
-The build transforms every `games/*.html` before publishing it:
+The build transforms every published page; these are the parts that matter for a game page:
 
 - **Host rewrite.** A `https://*.vercel.app` URL listed in `cloudflare/lib/embed-hosts.json` becomes `/ports/<catalog-name>/` when the host maps to a catalog game, and `/halo-mobile/` becomes `/ports/halo-mobile/`. Any other external host keeps its absolute URL. This keeps the old hosts out of the deployed HTML and puts the files back under this site.
 - **Download guard.** `/assets/game-download-guard.js?v=1` is inserted into `<head>`. It wraps the page's own `fetch` for `/ports/` and `/__game-download/` requests: a request that fails is retried only after a 30-second backoff instead of hammering a failing origin, and a binary request (`.wasm`, `.pck`, `.iso`, `.bin`, `.data`, `/api/game`, `/data/file`, `/data/batch`) that comes back as an HTML page throws a clear error instead of failing deep inside the engine.
-- **Player gate.** `/assets/player-gate.js?v=4` is inserted before `</body>`, on every page except `players-admin.html` and the `blox/` engine pages.
+- **Player gate.** Whether or not the page is a game, `/assets/player-gate.js?v=4` is inserted before `</body>` — everywhere except `players-admin.html` and the `blox/` engine pages.
 - **Cross-origin isolation.** A wrapper that embeds `/ports/` is added to `catalog.mainIsolation`, and any `<iframe>` without an `allow` attribute is given `allow="cross-origin-isolated; fullscreen; autoplay; gamepad" allowfullscreen`.
 - **Isolation opt-out.** A wrapper keeps isolation off with `<meta name="cross-origin-isolation" content="unneeded">`. Ten pages use it today (CatGoesFishing, Cuphead, DeathNote, EggsForBart, FNF, GambleWithYourFriends, HappyWheels, LasVegas, MarioKart64, SallyFace).
 
@@ -164,7 +164,7 @@ No catalog entry is needed. The build ships the port to `dilldoe-gamefiles2`, wr
 - Zero cards fails the build, and so does a card whose `games/<Name>.html` page is missing.
 - Non-game links (like Submit) need `data-not-game="true"` to stay out of the count.
 - Pages that embed `/ports/` are isolated automatically; there is no list to maintain by hand.
-- A wrapper opts back out with `<meta name="cross-origin-isolation" content="unneeded">`, which is how the ten third-party-art pages keep isolation off.
+- A wrapper opts back out with `<meta name="cross-origin-isolation" content="unneeded">`; ten game pages do, and the reason is per page, not recorded.
 - Absolute `.vercel.app` URLs in `games/*.html` are rewritten only for hosts in `embed-hosts.json` that map to a catalog game; any other host keeps its absolute URL.
 - Card anchors must read `href="games/…" class="game-card">` in that exact order. Anything inserted between the class and `>` (like `data-not-game` on Submit) skips the guide generator.
 - Hand-built port names must be `[a-z0-9-]+`, regular directories, no symlinks.
