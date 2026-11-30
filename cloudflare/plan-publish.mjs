@@ -10,7 +10,9 @@ let changedGameFiles=false;
 try{
  // the workflow runs this from cloudflare/, so ask git for the repository root before matching the root-relative path
  const root=execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim();
- const changed=execFileSync('git',['diff','--name-only','HEAD^','HEAD','--','cloudflare/public/ports/'],{encoding:'utf8',cwd:root});
+ // The hand-built ports in cloudflare/extra-game-ports/ publish from dist-games2, which only a full
+ // build produces, so a change there has to select the full build as well.
+ const changed=execFileSync('git',['diff','--name-only','HEAD^','HEAD','--','cloudflare/public/ports/','cloudflare/extra-game-ports/'],{encoding:'utf8',cwd:root});
  changedGameFiles=changed.trim().length>0;
 }catch{
  // A shallow checkout without a parent cannot prove that assets are unchanged.
