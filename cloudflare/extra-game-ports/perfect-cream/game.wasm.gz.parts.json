@@ -1,0 +1,15 @@
+{
+ "size": 33521878,
+ "version": "9b3836b8631eb782",
+ "gz": true,
+ "parts": [
+  {
+   "name": "parts/game.wasm.0",
+   "size": 17000000
+  },
+  {
+   "name": "parts/game.wasm.1",
+   "size": 16521878
+  }
+ ]
+}

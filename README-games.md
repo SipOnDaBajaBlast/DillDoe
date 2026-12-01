@@ -26,7 +26,7 @@ Every card in `games.html` is one anchor. The smallest complete example:
 Each part matters:
 
 - **`href="games/<Name>.html"`** — the source of truth. The guide generator reads exactly this attribute. If it is not a `games/*.html` link, the generator never sees the card and no guide page exists for it.
-- **`.img-wrapper` + `<img>`** — the cover. The `src` points at `/assets/game-thumbnails/<slug>.jpg` (79 of them today), and `alt` repeats the title. Images are `loading="eager"` because the grid is the page, and `decoding="async"` so a big cover never blocks the first paint.
+- **`.img-wrapper` + `<img>`** — the cover. The `src` points at `/assets/game-thumbnails/<slug>.jpg` (80 of them today), and `alt` repeats the title. Images are `loading="eager"` because the grid is the page, and `decoding="async"` so a big cover never blocks the first paint.
 - **`.game-title`** — the only text the rest of the site trusts. The search reads it, and the guide generator refuses a card that has none.
 - **`class="game-card"`** — what the search loop and the guide generator select on. Without it, a card is invisible to both.
 
@@ -55,7 +55,7 @@ cards.forEach(card => {
 
 It matches titles only, not categories or descriptions, and it hides cards rather than re-rendering the grid, so nothing is ever rebuilt from data. It runs on `input`, once on load, and from a `MutationObserver` on the grid — which is why the count is correct even if something inserts a card later.
 
-The three results of the loop are `#gameCount` ("107 Games Available" — 108 cards minus the Submit page), `#searchCount` ("• 4 matching" while searching) and `#noResults`, which only appears when a query matches nothing.
+The three results of the loop are `#gameCount` ("108 Games Available" — 109 cards minus the Submit page), `#searchCount` ("• 4 matching" while searching) and `#noResults`, which only appears when a query matches nothing.
 
 ## 3. What the build does to the library
 
@@ -63,7 +63,7 @@ The three results of the loop are `#gameCount` ("107 Games Available" — 108 ca
 
 1. It scans the HTML for every `<a href="games/<Name>.html" class="game-card">…</a>` and pulls out the file and the `.game-title` inside it. The match is exact, so a card with extra attributes between the class and `>` — the Submit page's `data-not-game` — is left alone and gets no guide page.
 2. It stops the build if no cards were found. That is deliberate: an empty guide catalog means something broke higher up, and publishing a library without guides is worse than failing.
-3. It writes one guide page per parsed card at `/game/<Slug>.html`, where the slug is the wrapper's file name without `.html` (`games/SuperMarioGalaxy.html` → `/game/SuperMarioGalaxy.html`). That is 107 guides for the 108 cards: Submit is the one card without a guide.
+3. It writes one guide page per parsed card at `/game/<Slug>.html`, where the slug is the wrapper's file name without `.html` (`games/SuperMarioGalaxy.html` → `/game/SuperMarioGalaxy.html`). That is 108 guides for the 109 cards: Submit is the one card without a guide.
 4. It rewrites that card's `href` in the deployed library from `games/<Name>.html` to `/game/<Slug>.html`, so clicking a cover opens the guide first. **BloonsTD6 is the one exception** — its card keeps pointing straight at the game page.
 5. It writes `sitemap.xml` and `robots.txt` listing `/`, `/games`, `/privacy.html` and every guide page.
 
@@ -123,9 +123,9 @@ The same site is published from three Pages projects, and the split is decided e
 | --- | --- | --- |
 | `dilldoe-games.pages.dev` | The website: HTML, CSS, JS, thumbnails, and most game files | 17,110 catalog game files plus 336 repo-stored port files and about 870 site files: roughly 18,300 in the project, so about 1,700 free slots |
 | `dilldoe-gamefiles.pages.dev` | Catalog game *data*: `.json`, `.xml`, `.wgsl`, `.meta`, a few whole data directories, and audio/font files the main origin could not fit | ~16,843 files today, `Access-Control-Allow-Origin: *` |
-| `dilldoe-gamefiles2.pages.dev` | The 11 hand-built ports (`extra-game-ports/`), 3,878 files | Deployed before the other two |
+| `dilldoe-gamefiles2.pages.dev` | The 12 hand-built ports (`extra-game-ports/`), 3,898 files | Deployed before the other two |
 
-The extra ports' 3,878 files used to sit inside the game-files budget. Now that they have their own project, that budget is spent on purpose: the plan reinvests about 870 of the freed slots in moving more audio and font files off the main origin (1,708 files across 17 games, up from 839 across 15). That is why the game-files project shows roughly 3,150 free slots instead of 4,000 while the main origin gains about 870, from roughly 800 free slots to roughly 1,700 — the room is real, it is just spread across both origins instead of piling up in one.
+The extra ports' 3,898 files used to sit inside the game-files budget. Now that they have their own project, that budget is spent on purpose: the plan reinvests about 870 of the freed slots in moving more audio and font files off the main origin (1,708 files across 17 games, up from 839 across 15). That is why the game-files project shows roughly 3,150 free slots instead of 4,000 while the main origin gains about 870, from roughly 800 free slots to roughly 1,700 — the room is real, it is just spread across both origins instead of piling up in one.
 
 Three mechanisms move requests between them:
 
@@ -152,11 +152,13 @@ The plan then budgets it: the main origin must stay at or below 19,000 files (a 
 
 **A hand-built port on its own project.**
 
-1. Put the files in `cloudflare/extra-game-ports/<name>/` — the name must match `[a-z0-9-]+`, the directory may not contain symlinks, and it needs an `index.html` for the wrapper to open.
+1. Put the files in `cloudflare/extra-game-ports/<name>/` — the name must match `[a-z0-9-]+`, the directory may not contain symlinks, and it needs an `index.html` for the wrapper to open. Keep every file under 25 MiB; split bigger ones into parts with a `<name>.parts.json` manifest (see above).
 2. Add a wrapper `games/<Name>.html` whose `const GAME` is `https://dilldoe-gamefiles2.pages.dev/ports/<name>/`.
 3. Add a card to `games.html`.
 
 No catalog entry is needed. The build ships the port to `dilldoe-gamefiles2`, writes the forwarding rules on the game-files origin, and the port's file count never touches either budget. A unit test keeps every wrapper embedding its port from that origin, and the live check fails if a port stops forwarding or loses its isolation headers.
+
+Pages still caps a single file at 25 MiB. A port with a larger file ships it as numbered part files plus a `<name>.parts.json` manifest listing each part and its size, and its own loader fetches the parts and assembles them in browser storage. Perfect Cream is the first port that needs this: its engine and guest image ship as compressed part manifests and its game data as five plain parts (8 in all), and `assets_store.js` writes them to the browser's private file system, inflates the compressed ones and deletes the compressed copy. The game data stays uncompressed because it is already packed, and inflating it would cost more time than the download it saves.
 
 ## 8. Rules the build enforces
 

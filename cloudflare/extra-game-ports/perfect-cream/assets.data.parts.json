@@ -1,0 +1,27 @@
+{
+ "size": 85824162,
+ "version": "a1e8e7b87cf4e2dd",
+ "gz": false,
+ "parts": [
+  {
+   "name": "parts/assets.data.0",
+   "size": 20000000
+  },
+  {
+   "name": "parts/assets.data.1",
+   "size": 20000000
+  },
+  {
+   "name": "parts/assets.data.2",
+   "size": 20000000
+  },
+  {
+   "name": "parts/assets.data.3",
+   "size": 20000000
+  },
+  {
+   "name": "parts/assets.data.4",
+   "size": 5824162
+  }
+ ]
+}

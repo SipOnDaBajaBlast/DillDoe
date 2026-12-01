@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#120d1c">
+  <title>Perfect Cream · DillDoe</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #120d1c; }
+    #stage { position: fixed; inset: 0; background: #120d1c; }
+    iframe { width: 100%; height: 100%; border: 0; display: block; }
+    /* Below the port's own sound and log buttons, which sit in the top-right corner. */
+    #options { position: fixed; z-index: 5; top: 62px; right: 10px; display: flex; gap: 8px; align-items: center; }
+    #options a, #options button { border: 1px solid #ffffff66; border-radius: 8px; padding: 8px 12px; color: white; background: #101722dd; font: 14px system-ui,sans-serif; text-decoration: none; cursor: pointer; }
+    #note { position: fixed; z-index: 4; left: 12px; bottom: 40px; max-width: 34em; margin: 0; padding: 8px 12px; border-radius: 8px; background: #101722cc; color: #d5dbe6; font: 13px/1.4 system-ui,sans-serif; }
+  </style>
+</head>
+<body>
+  <main id="stage" aria-label="Perfect Cream game"><iframe id="game" title="Perfect Cream" allow="cross-origin-isolated; fullscreen; autoplay; gamepad" allowfullscreen></iframe></main>
+  <p id="note" role="status">The first visit downloads about 137 MB of game files and keeps them in this browser, so leave the tab open until the bar finishes; later visits reuse them. Close the subscription offer with its X to reach the game. A current Chrome, Edge, Firefox or Safari with WebGL 2 works best.</p>
+  <nav id="options" aria-label="Game options">
+    <a href="/games">Game library</a><a id="separate" href="#" target="_blank" rel="noopener">Open separately</a><button id="fullscreen" type="button">Fullscreen</button>
+  </nav>
+  <script>
+    // The port stores its downloads in the browser's own file system, so it needs a browser with
+    // WebAssembly threads (the page is served cross-origin isolated) and about 300 MB of free storage.
+    const GAME = 'https://dilldoe-gamefiles2.pages.dev/ports/perfect-cream/';
+    const frame = document.getElementById('game'), separate = document.getElementById('separate');
+    frame.src = separate.href = GAME;
+    document.getElementById('fullscreen').addEventListener('click', () => document.getElementById('stage').requestFullscreen?.());
+    setTimeout(() => document.getElementById('note')?.remove(), 30000);
+  </script>
+</body>
+</html>
