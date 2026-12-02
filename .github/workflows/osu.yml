@@ -97,9 +97,12 @@ jobs:
 
       - name: Install the WebAssembly workload
         if: steps.cache.outputs.cache-hit != 'true'
+        # Run inside the checkout so global.json selects SDK 10.0.404; at the workspace root the runner's
+        # newest SDK would win and the workload would be installed for the wrong one.
+        working-directory: osu-src
         run: |
           set -euo pipefail
-          dotnet --info
+          dotnet --version
           dotnet workload install wasm-tools
           dotnet workload list
 
