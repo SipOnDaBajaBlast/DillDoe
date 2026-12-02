@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1a12">
+  <title>Pokémon Emerald</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #0b1a12; }
+    #game { width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <div id="game"></div>
+  <script>
+    EJS_player = '#game';
+    EJS_core = 'gba';
+    EJS_gameUrl = 'rom.gba';
+    EJS_gameName = 'Pokemon Emerald';
+    EJS_pathtodata = 'data/';
+    EJS_language = 'en-US';
+    EJS_color = '#12b866';
+    EJS_backgroundColor = '#0b1a12';
+    EJS_defaultOptions = { 'save-state-location': 'browser', webgl2Enabled: 'enabled' };
+  </script>
+  <script src="data/loader.js"></script>
+</body>
+</html>
