@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07130a">
+  <title>PvZ Fusion · DillDoe</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #07130a; }
+    #stage { position: fixed; inset: 0; background: #07130a; }
+    iframe { width: 100%; height: 100%; border: 0; display: block; }
+    #options { position: fixed; z-index: 5; top: 10px; right: 10px; display: flex; gap: 8px; }
+    #options a, #options button { border: 1px solid #ffffff66; border-radius: 8px; padding: 8px 12px; color: white; background: #101722dd; font: 14px system-ui,sans-serif; text-decoration: none; cursor: pointer; }
+    #note { position: fixed; z-index: 4; left: 12px; bottom: 12px; max-width: 34em; margin: 0; padding: 8px 12px; border-radius: 8px; background: #101722cc; color: #d5dbe6; font: 13px/1.4 system-ui,sans-serif; }
+    #stage:fullscreen iframe { width: 100vw; height: 100vh; }
+  </style>
+</head>
+<body>
+  <main id="stage" aria-label="PvZ Fusion game">
+    <iframe src="https://dilldoe-pvz-fusion.pages.dev/" title="PvZ Fusion" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
+  </main>
+  <p id="note" role="status">PvZ Fusion is a Unity fan game: the first visit downloads about 217 MB in twelve pieces and joins them in the browser, so leave the tab open until the bar finishes. Later visits reuse the browser cache. Click the game once it loads, and use Fullscreen for more room.</p>
+  <nav id="options" aria-label="Game options">
+    <a href="/games">Game library</a>
+    <a href="https://dilldoe-pvz-fusion.pages.dev/" target="_blank" rel="noopener">Open game separately</a>
+    <button id="fullscreen" type="button">Fullscreen</button>
+  </nav>
+  <script>
+    document.getElementById('fullscreen').addEventListener('click', () => document.getElementById('stage').requestFullscreen?.());
+    setTimeout(() => document.getElementById('note')?.remove(), 30000);
+  </script>
+</body>
+</html>
