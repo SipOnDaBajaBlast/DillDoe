@@ -1,0 +1,192 @@
+name: Update Pokemon Emerald
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [App]
+    paths:
+      - '.github/workflows/pokemon.yml'
+      - 'cloudflare/pokemon-emerald/index.html'
+      - 'cloudflare/pokemon-emerald/rom.gba'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: pokemon-emerald-production
+  cancel-in-progress: false
+
+env:
+  EJS_VERSION: '4.2.3'
+  PAGES_PROJECT: dilldoe-pokemon
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+      - name: Look for the ROM
+        id: rom
+        run: |
+          if [ -f cloudflare/pokemon-emerald/rom.gba ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "ROM found: $(stat -c%s cloudflare/pokemon-emerald/rom.gba) bytes."
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "cloudflare/pokemon-emerald/rom.gba is not in the repository yet, so there is nothing to publish."
+          fi
+      - name: Assemble the emulator site
+        if: steps.rom.outputs.present == 'true'
+        run: |
+          set -euo pipefail
+          root=dist-pokemon
+          # EmulatorJS is mirrored from its pinned release rather than vendored, so no binaries live in the repository.
+          for file in loader.js emulator.min.js emulator.min.css version.json cores/mgba-wasm.data cores/mgba-legacy-wasm.data cores/reports/mgba.json localization/en-US.json compression/extract7z.js; do
+            mkdir -p "$root/data/$(dirname "$file")"
+            curl -fsSL --retry 3 -o "$root/data/$file" "https://cdn.emulatorjs.org/$EJS_VERSION/data/$file"
+          done
+          cp cloudflare/pokemon-emerald/index.html "$root/index.html"
+          cp cloudflare/pokemon-emerald/rom.gba "$root/rom.gba"
+          size=$(stat -c%s "$root/rom.gba")
+          echo "ROM: $size bytes."
+          if [ "$size" -gt $((25 * 1024 * 1024)) ]; then
+            echo "The ROM is over the 25 MiB Pages file limit."
+            exit 1
+          fi
+          printf '%s\n' \
+            '/*' \
+            '  Cross-Origin-Resource-Policy: cross-origin' \
+            '  X-Content-Type-Options: nosniff' \
+            '  Permissions-Policy: fullscreen=(self), gamepad=(self)' \
+            '' \
+            '/index.html' \
+            '  Cache-Control: no-cache' \
+            '' \
+            '/data/*' \
+            '  Cache-Control: public, max-age=31536000, immutable' \
+            '' \
+            '/rom.gba' \
+            '  Cache-Control: public, max-age=3600' \
+            '' > "$root/_headers"
+          du -sh "$root"
+      - uses: actions/setup-node@v4
+        if: steps.rom.outputs.present == 'true'
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: cloudflare/package-lock.json
+      - name: Install deploy tooling
+        if: steps.rom.outputs.present == 'true'
+        working-directory: cloudflare
+        run: npm ci
+      - name: Ensure the Pages project exists
+        if: steps.rom.outputs.present == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          const account = '7d0845823ccbb7316078275c24c2658c';
+          const base = `https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects`;
+          const headers = {Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`, 'Content-Type': 'application/json'};
+          const name = 'dilldoe-pokemon';
+          const current = await fetch(`${base}/${name}`, {headers, signal: AbortSignal.timeout(30000)});
+          const existing = await current.json();
+          if (current.ok && existing.success) console.log(`${name} is available.`);
+          else if (current.status === 404 || existing.errors?.some(error => error.code === 8000007)) {
+            const created = await fetch(base, {method: 'POST', headers, body: JSON.stringify({name, production_branch: 'main'}), signal: AbortSignal.timeout(30000)});
+            const result = await created.json();
+            if (!created.ok || !result.success) throw new Error('Cloudflare project creation failed: ' + JSON.stringify(result.errors));
+            console.log(`Created ${name}.pages.dev.`);
+          } else throw new Error('Cloudflare project check failed: ' + JSON.stringify(created.errors));
+          NODE
+      - name: Publish Pokemon Emerald
+        id: deploy
+        if: steps.rom.outputs.present == 'true'
+        working-directory: cloudflare
+        run: npx wrangler pages deploy ../dist-pokemon --project-name dilldoe-pokemon --branch main --commit-hash "$GITHUB_SHA"
+        env:
+          CLOUDFLARE_ACCOUNT_ID: 7d0845823ccbb7316078275c24c2658c
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+      - name: Check the published game
+        if: steps.rom.outputs.present == 'true'
+        run: |
+          set -euo pipefail
+          code=000
+          for attempt in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -m 30 https://dilldoe-pokemon.pages.dev/)
+            [ "$code" = "200" ] && break
+            sleep 10
+          done
+          echo "Game origin responded $code."
+          [ "$code" = "200" ]
+          curl -fsS -o /dev/null -m 120 https://dilldoe-pokemon.pages.dev/rom.gba
+          echo "The ROM serves from the game origin."
+      - name: Register the game in the library
+        if: steps.rom.outputs.present == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const fs = require('node:fs');
+
+          const libraryPath = 'games.html';
+          let library = fs.readFileSync(libraryPath, 'utf8');
+          if (library.includes('PokemonEmerald.html')) {
+            console.log('games.html already lists the game.');
+          } else {
+            const anchor = library.indexOf('PvZFusion.html');
+            const cardEnd = anchor === -1 ? -1 : library.indexOf('</a>', anchor);
+            if (cardEnd === -1) throw new Error('Could not find the PvZ Fusion card to place the new card after.');
+            const card = [
+              '',
+              '        <!-- POKEMON EMERALD -->',
+              '        <a href="games/PokemonEmerald.html" class="game-card">',
+              '            <div class="img-wrapper">',
+              '                <img loading="lazy" decoding="async" src="/assets/game-thumbnails/pokemon-emerald.svg" alt="Pokémon Emerald">',
+              '            </div>',
+              '            <div class="game-title">Pokémon Emerald</div>',
+              '        </a>'
+            ].join('\n');
+            const at = cardEnd + '</a>'.length;
+            library = library.slice(0, at) + card + library.slice(at);
+            fs.writeFileSync(libraryPath, library);
+            console.log('Added the Pokemon Emerald card.');
+          }
+
+          const guidePath = 'vercel/game-guides.mjs';
+          let guide = fs.readFileSync(guidePath, 'utf8');
+          if (guide.includes("'PokemonEmerald':")) {
+            console.log('The guide already has the game.');
+          } else {
+            const marker = guide.indexOf("  'PvZFusion':");
+            if (marker === -1) throw new Error('Could not find the PvZ Fusion guide entry.');
+            const entry = "  'PokemonEmerald': ['Role-playing', 'Play Pokémon Emerald, the original Game Boy Advance adventure, in a browser emulator hosted by DillDoe. The first visit downloads about 19 MB of emulator files and the game, and later visits reuse them.', 'Click START GAME so the browser turns on sound and hands over the keyboard: the arrow keys are the D-pad, Z is A, X is B, and Enter is Start. Open the emulator menu for save states and control mapping. Saves stay in this browser, so keep site data for this page to keep them.'],";
+            const afterEntry = guide.indexOf('\n', marker) + 1;
+            guide = guide.slice(0, afterEntry) + entry + '\n' + guide.slice(afterEntry);
+            fs.writeFileSync(guidePath, guide);
+            console.log('Added the Pokemon Emerald guide entry.');
+          }
+          NODE
+          if git diff --quiet -- games.html vercel/game-guides.mjs; then
+            echo "Nothing to commit in the library."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add games.html vercel/game-guides.mjs
+          git commit -m 'Add the Pokemon Emerald card and guide note'
+          git push
+          # A push made with GITHUB_TOKEN does not start other workflows, so ask for the site rebuild directly.
+          curl -fsS -X POST \
+            -H "authorization: Bearer $GITHUB_TOKEN" \
+            -H 'accept: application/vnd.github+json' \
+            -H 'content-type: application/json' \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/cloudflare.yml/dispatches" \
+            -d '{"ref":"App"}'
+          echo "Requested a site rebuild."
