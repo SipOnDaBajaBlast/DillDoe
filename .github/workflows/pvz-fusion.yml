@@ -1,0 +1,105 @@
+name: Update PvZ Fusion
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [App]
+    paths:
+      - '.github/workflows/pvz-fusion.yml'
+      - 'pvz-fusion-pin.txt'
+      - 'cloudflare/pvz-fusion/index.html'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pvz-fusion-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: cloudflare/package-lock.json
+      - name: Read pinned revision
+        id: pin
+        run: echo "sha=$(tr -d '[:space:]' < pvz-fusion-pin.txt)" >> "$GITHUB_OUTPUT"
+      - name: Download PvZ Fusion
+        run: |
+          curl -fsSL --retry 3 -o /tmp/pvz-fusion.tar.gz "https://codeload.github.com/AlexBoops/pvzfusion/tar.gz/${{ steps.pin.outputs.sha }}"
+          mkdir -p dist-pvz-fusion
+          tar -xzf /tmp/pvz-fusion.tar.gz -C dist-pvz-fusion --strip-components=1
+      - name: Prepare static site
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const root = 'dist-pvz-fusion';
+          const build = path.join(root, 'Build');
+          // The upstream page points at build.data and build.wasm, which the repository cannot hold in one file, so
+          // DillDoe's own page joins the numbered parts in the browser instead.
+          fs.rmSync(path.join(root, 'index.html'), {force: true});
+          fs.rmSync(path.join(build, '.gitattributes'), {force: true});
+          fs.copyFileSync(path.join('cloudflare', 'pvz-fusion', 'index.html'), path.join(root, 'index.html'));
+          const parts = fs.readdirSync(build).filter(name => /\.part\d+$/.test(name));
+          const expect = {data: 10, wasm: 2};
+          for (const [kind, count] of Object.entries(expect)) {
+            const found = parts.filter(name => name.startsWith('build.' + kind + '.part')).length;
+            if (found !== count) throw new Error(`Expected ${count} ${kind} parts, found ${found}`);
+          }
+          for (const name of parts) {
+            const size = fs.statSync(path.join(build, name)).size;
+            if (size > 25 * 1024 * 1024) throw new Error(`${name} is over the Pages file limit`);
+          }
+          fs.writeFileSync(path.join(root, '_headers'), [
+            '/*',
+            '  Cross-Origin-Resource-Policy: cross-origin',
+            '  X-Content-Type-Options: nosniff',
+            '  Permissions-Policy: fullscreen=(self), gamepad=(self)',
+            '',
+            '/index.html',
+            '  Cache-Control: no-cache',
+            '',
+            '/Build/*',
+            '  Cache-Control: public, max-age=31536000, immutable',
+            ''
+          ].join('\n'));
+          console.log(`PvZ Fusion: ${parts.length} build parts ready.`);
+          NODE
+      - name: Install deploy tooling
+        working-directory: cloudflare
+        run: npm ci
+      - name: Ensure Pages project exists
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          const account = '7d0845823ccbb7316078275c24c2658c';
+          const base = `https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects`;
+          const headers = {Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`, 'Content-Type': 'application/json'};
+          const name = 'dilldoe-pvz-fusion';
+          const current = await fetch(`${base}/${name}`, {headers, signal: AbortSignal.timeout(30000)});
+          const existing = await current.json();
+          if (current.ok && existing.success) console.log(`${name} is available.`);
+          else if (current.status === 404 || existing.errors?.some(error => error.code === 8000007)) {
+            const created = await fetch(base, {method: 'POST', headers, body: JSON.stringify({name, production_branch: 'main'}), signal: AbortSignal.timeout(30000)});
+            const result = await created.json();
+            if (!created.ok || !result.success) throw new Error('Cloudflare project creation failed: ' + JSON.stringify(result.errors));
+            console.log(`Created ${name}.pages.dev.`);
+          } else throw new Error('Cloudflare project check failed: ' + JSON.stringify(existing.errors));
+          NODE
+      - name: Publish PvZ Fusion
+        working-directory: cloudflare
+        run: npx wrangler pages deploy ../dist-pvz-fusion --project-name dilldoe-pvz-fusion --branch main --commit-hash "$GITHUB_SHA"
+        env:
+          CLOUDFLARE_ACCOUNT_ID: 7d0845823ccbb7316078275c24c2658c
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
