@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1a0c">
+<title>PvZ Fusion</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#07130a;overflow:hidden;font:14px system-ui,sans-serif;color:#dfe7df}
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #unity-canvas{width:100%;height:100%;display:block;background:#000;outline:0;touch-action:none}
+  #loader{position:fixed;inset:auto 0 0 0;padding:14px 18px;background:linear-gradient(transparent,#000000cc);font-size:13px}
+  #loader.done{display:none}
+  #bar{height:6px;margin-top:8px;border-radius:3px;background:#ffffff26;overflow:hidden}
+  #bar i{display:block;height:100%;width:0;background:#4ade80;transition:width .15s}
+  #status{display:flex;justify-content:space-between;gap:12px}
+  #error{position:fixed;inset:0;display:none;place-content:center;padding:24px;background:#07130a;color:#fecaca;white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace}
+</style>
+</head>
+<body>
+<main id="stage"><canvas id="unity-canvas" tabindex="-1"></canvas></main>
+<div id="loader" role="status">
+  <div id="status"><span id="label">Loading PvZ Fusion…</span><span id="pct">0%</span></div>
+  <div id="bar"><i id="fill"></i></div>
+</div>
+<pre id="error"></pre>
+<script>
+  // The Unity build ships as numbered parts because Pages rejects any file over 25 MiB. The page joins them into
+  // single blobs first, so the engine still sees exactly one build.data and one build.wasm.
+  const DATA_PARTS = 10, WASM_PARTS = 2;
+  const label = document.getElementById('label'), pct = document.getElementById('pct'), fill = document.getElementById('fill');
+  const loader = document.getElementById('loader'), errorBox = document.getElementById('error'), canvas = document.getElementById('unity-canvas');
+  function progress(fraction, text) {
+    const value = Math.max(0, Math.min(1, fraction));
+    fill.style.width = (value * 100).toFixed(1) + '%';
+    pct.textContent = Math.round(value * 100) + '%';
+    if (text) label.textContent = text;
+  }
+  function fail(message) {
+    loader.classList.add('done');
+    errorBox.style.display = 'grid';
+    errorBox.textContent = 'PvZ Fusion could not start.\n\n' + message + '\n\nReload the page to try again; the downloaded pieces are kept in the browser cache.';
+  }
+  async function join(name, count, type, base, weight) {
+    const chunks = [];
+    for (let index = 1; index <= count; index++) {
+      const response = await fetch('Build/' + name + '.part' + index);
+      if (!response.ok) throw new Error(name + '.part' + index + ' returned ' + response.status);
+      chunks.push(await response.arrayBuffer());
+      progress(base + weight * (index / count), 'Downloading game files…');
+    }
+    return new Blob(chunks, {type});
+  }
+  function script(url) {
+    return new Promise((resolve, reject) => {
+      const element = document.createElement('script');
+      element.src = url;
+      element.onload = resolve;
+      element.onerror = () => reject(new Error(url + ' failed to load'));
+      document.body.appendChild(element);
+    });
+  }
+  (async () => {
+    try {
+      const data = await join('build.data', DATA_PARTS, 'application/octet-stream', 0, 0.8);
+      const wasm = await join('build.wasm', WASM_PARTS, 'application/wasm', 0.8, 0.15);
+      progress(0.95, 'Starting…');
+      await script('Build/build.loader.js');
+      window.unityInstance = await createUnityInstance(canvas, {
+        dataUrl: URL.createObjectURL(data),
+        codeUrl: URL.createObjectURL(wasm),
+        frameworkUrl: 'Build/build.framework.js',
+        streamingAssetsUrl: 'StreamingAssets',
+        companyName: 'LanPiaoPiao',
+        productName: 'PlantsVsZombiesRH',
+        productVersion: '1.0'
+      }, value => progress(0.95 + value * 0.05, 'Starting…'));
+      loader.classList.add('done');
+    } catch (error) { fail(error.message || String(error)); }
+  })();
+</script>
+</body>
+</html>
