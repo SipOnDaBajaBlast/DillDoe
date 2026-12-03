@@ -1,0 +1,623 @@
+/* ============================================================================
+   SITE-WIDE THEMES
+   The theme is picked on the library page (games.html), saved in localStorage
+   as 'dilldoe-theme' and re-applied by assets/site-theme.js before first paint
+   on every page that links this file. Frutiger Aero is the default and keeps
+   the hand-written page styles untouched, so everything here starts from
+   :not([data-theme="frutiger"]).
+   ========================================================================= */
+
+html[data-theme]:not([data-theme="frutiger"]) {
+    --st-body-bg: #101318;
+    --st-body-color: #ffffff;
+    --st-body-font: 'Trebuchet MS', 'Segoe UI', 'Lucida Grande', Tahoma, sans-serif;
+    --st-text-shadow: none;
+    --st-panel-bg: #16181d;
+    --st-panel-border: 1px solid #2c3038;
+    --st-panel-radius: 14px;
+    --st-panel-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    --st-panel-backdrop: none;
+    --st-titlebar-bg: #1d2027;
+    --st-titlebar-border: 1px solid #2c3038;
+    --st-titlebar-text: #ffffff;
+    --st-titlebar-text-shadow: none;
+    --st-content-bg: transparent;
+    --st-title-font: 'Trebuchet MS', 'Segoe UI', sans-serif;
+    --st-title-size: 3.5rem;
+    --st-title-spacing: normal;
+    --st-title-transform: uppercase;
+    --st-title-bg: none;
+    --st-title-clip: border-box;
+    --st-title-fill: #ffffff;
+    --st-title-filter: none;
+    --st-title-shadow: none;
+    --st-title-stroke: 0;
+    --st-title-display: block;
+    --st-title-padding: 0;
+    --st-title-radius: 0;
+    --st-subtitle-color: #b8c0cc;
+    --st-subtitle-shadow: none;
+    --st-btn-bg: #ffffff;
+    --st-btn-color: #111111;
+    --st-btn-border: 2px solid #ffffff;
+    --st-btn-radius: 50px;
+    --st-btn-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    --st-btn-text-shadow: none;
+    --st-btn-gloss: none;
+    --st-btn-hover-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    --st-btn-hover-transform: translateY(-4px) scale(1.04);
+    --st-btn2-bg: #ffffff;
+    --st-btn2-color: #111111;
+    --st-btn2-border: 2px solid #ffffff;
+    --st-btn2-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    --st-back-bg: transparent;
+    --st-back-color: #ffffff;
+    --st-back-border: 2px solid #ffffff;
+    --st-back-shadow: none;
+    --st-accent: #ffffff;
+    --st-statusbar-bg: #0c0f14;
+    --st-statusbar-border: 1px solid #2c3038;
+    --st-statusbar-color: #9aa3b0;
+    --st-privacy-bg: #16181d;
+    --st-privacy-color: #cfd5dd;
+    --st-loader-bg: radial-gradient(circle at center, #16181d 0%, #000000 100%);
+    --st-loader-box-bg: #101318;
+    --st-loader-box-border: 2px solid #2c3038;
+    --st-loader-box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+    --st-loader-color: #ffffff;
+}
+
+/* ------------------------------- PINK & GREEN ------------------------------ */
+
+html[data-theme="pink"] {
+    --st-body-bg: radial-gradient(125% 90% at 12% 0%, rgba(255, 214, 236, 0.95) 0%, rgba(255, 244, 250, 0.55) 45%, rgba(214, 250, 228, 0.92) 100%),
+                   linear-gradient(180deg, #ffe9f4 0%, #dcf7e8 100%);
+    --st-body-color: #3b172a;
+    --st-text-shadow: none;
+    --st-panel-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 214, 234, 0.58) 100%);
+    --st-panel-border: 2px solid rgba(255, 255, 255, 0.95);
+    --st-panel-radius: 18px;
+    --st-panel-shadow: 0 12px 36px rgba(255, 100, 170, 0.35), inset 0 2px 5px rgba(255, 255, 255, 0.95);
+    --st-panel-backdrop: blur(16px);
+    --st-titlebar-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 226, 240, 0.8) 45%, rgba(255, 182, 216, 0.85) 50%, rgba(255, 208, 231, 0.9) 100%);
+    --st-titlebar-border: 1px solid rgba(255, 255, 255, 0.95);
+    --st-titlebar-text: #3d1428;
+    --st-titlebar-text-shadow: 0 1px 1px rgba(255, 255, 255, 0.85);
+    --st-content-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 235, 245, 0.18) 100%);
+    --st-title-size: clamp(1.9rem, 7vw, 3.2rem);
+    --st-title-bg: linear-gradient(180deg, #ffffff 0%, #ffd6eb 35%, #ff5ba8 65%, #25a851 100%);
+    --st-title-clip: text;
+    --st-title-fill: transparent;
+    --st-title-filter: drop-shadow(0 3px 6px rgba(180, 30, 100, 0.4)) drop-shadow(0 1px 0 #ffffff);
+    --st-title-shadow: none;
+    --st-subtitle-color: #c0266f;
+    --st-subtitle-shadow: 0 1px 3px rgba(255, 255, 255, 0.9);
+    --st-btn-bg: linear-gradient(180deg, #ffffff 0%, #ffe3f1 45%, #ff9ecd 50%, #ff52a4 85%, #d9237c 100%);
+    --st-btn-color: #ffffff;
+    --st-btn-border: 2px solid rgba(255, 255, 255, 0.95);
+    --st-btn-radius: 50px;
+    --st-btn-shadow: 0 10px 25px rgba(200, 60, 120, 0.4), inset 0 2px 4px #ffffff, inset 0 -2px 6px rgba(0, 0, 0, 0.2);
+    --st-btn-text-shadow: 0 1px 2px rgba(90, 10, 50, 0.7);
+    --st-btn-gloss: block;
+    --st-btn-hover-shadow: 0 15px 32px rgba(255, 80, 160, 0.6), inset 0 2px 6px #ffffff;
+    --st-btn2-bg: linear-gradient(180deg, #ffffff 0%, #dcffe9 45%, #7ce7a8 50%, #26b45f 85%, #128845 100%);
+    --st-btn2-color: #ffffff;
+    --st-btn2-border: 2px solid rgba(255, 255, 255, 0.95);
+    --st-btn2-shadow: 0 10px 25px rgba(40, 160, 90, 0.35), inset 0 2px 4px #ffffff, inset 0 -2px 6px rgba(0, 0, 0, 0.2);
+    --st-back-bg: linear-gradient(180deg, #ffffff 0%, #ffe3f1 45%, #ff9ecd 50%, #ff52a4 85%, #d9237c 100%);
+    --st-back-color: #ffffff;
+    --st-back-border: 2px solid rgba(255, 255, 255, 0.95);
+    --st-back-shadow: 0 10px 25px rgba(200, 60, 120, 0.4), inset 0 2px 4px #ffffff;
+    --st-accent: #d9237c;
+    --st-statusbar-bg: rgba(255, 255, 255, 0.6);
+    --st-statusbar-border: 1px solid rgba(255, 255, 255, 0.9);
+    --st-statusbar-color: #6b1d46;
+    --st-privacy-bg: rgba(255, 255, 255, 0.88);
+    --st-privacy-color: #6b1d46;
+    --st-loader-bg: radial-gradient(circle at center, #ffe6f2 0%, #ffc2e0 60%, #9fe9c4 100%);
+    --st-loader-box-bg: rgba(255, 255, 255, 0.65);
+    --st-loader-box-border: 2px solid rgba(255, 255, 255, 0.95);
+    --st-loader-box-shadow: 0 15px 40px rgba(255, 90, 160, 0.4), inset 0 2px 6px #ffffff;
+    --st-loader-color: #b51f76;
+}
+
+/* ---------------------------------- PS2 ----------------------------------- */
+
+html[data-theme="ps2"] {
+    --st-body-bg: linear-gradient(rgba(2, 6, 18, 0.4), rgba(2, 6, 18, 0.72)),
+                   url('/assets/ps2-boot-background.png') center / cover no-repeat fixed;
+    --st-body-color: #e5ecff;
+    --st-body-font: Tahoma, Verdana, sans-serif;
+    --st-text-shadow: none;
+    --st-panel-bg: linear-gradient(110deg, rgba(4, 9, 23, 0.93) 0%, rgba(19, 58, 128, 0.87) 100%);
+    --st-panel-border: 1px solid #779cd4;
+    --st-panel-radius: 0;
+    --st-panel-shadow: 6px 6px 0 rgba(2, 6, 22, 0.67), 0 0 30px rgba(23, 105, 183, 0.2);
+    --st-panel-backdrop: blur(6px);
+    --st-titlebar-bg: linear-gradient(180deg, #263e6e 0%, #0c142c 100%);
+    --st-titlebar-border: 1px solid #8199bd;
+    --st-titlebar-text: #f3f6ff;
+    --st-titlebar-text-shadow: none;
+    --st-content-bg: linear-gradient(180deg, rgba(8, 14, 30, 0.55) 0%, rgba(2, 5, 12, 0.78) 100%);
+    --st-title-font: Tahoma, Verdana, sans-serif;
+    --st-title-size: clamp(1.8rem, 6.6vw, 3.1rem);
+    --st-title-spacing: 0.13em;
+    --st-title-bg: none;
+    --st-title-clip: border-box;
+    --st-title-fill: #eef5ff;
+    --st-title-filter: none;
+    --st-title-shadow: 0 0 16px rgba(112, 169, 255, 0.53);
+    --st-subtitle-color: #9fb9e6;
+    --st-subtitle-shadow: none;
+    --st-btn-bg: linear-gradient(180deg, #263e6e 0%, #0c142c 100%);
+    --st-btn-color: #f3f6ff;
+    --st-btn-border: 1px solid #8199bd;
+    --st-btn-radius: 2px;
+    --st-btn-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);
+    --st-btn-text-shadow: none;
+    --st-btn-gloss: none;
+    --st-btn-hover-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4), 0 0 22px rgba(129, 172, 255, 0.55);
+    --st-btn-hover-transform: translateY(-2px);
+    --st-btn2-bg: linear-gradient(180deg, #1b2c50 0%, #081022 100%);
+    --st-btn2-color: #f3f6ff;
+    --st-btn2-border: 1px solid #8199bd;
+    --st-btn2-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);
+    --st-back-bg: linear-gradient(180deg, #263e6e 0%, #0c142c 100%);
+    --st-back-color: #f3f6ff;
+    --st-back-border: 1px solid #8199bd;
+    --st-back-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);
+    --st-accent: #a9caff;
+    --st-statusbar-bg: rgba(5, 11, 26, 0.85);
+    --st-statusbar-border: 1px solid #3d5a8c;
+    --st-statusbar-color: #c3d5f4;
+    --st-privacy-bg: rgba(6, 12, 28, 0.85);
+    --st-privacy-color: #c3d5f4;
+    --st-loader-bg: radial-gradient(circle at center, #0a1730 0%, #02050e 100%);
+    --st-loader-box-bg: linear-gradient(110deg, rgba(4, 9, 23, 0.95) 0%, rgba(19, 58, 128, 0.9) 100%);
+    --st-loader-box-border: 1px solid #779cd4;
+    --st-loader-box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.5), 0 0 30px rgba(23, 105, 183, 0.25);
+    --st-loader-color: #dbe8ff;
+}
+
+/* ------------------------------- XBOX 360 --------------------------------- */
+
+html[data-theme="dark"] {
+    --st-body-bg: radial-gradient(120% 92% at 8% -4%, rgba(124, 255, 26, 0.32) 0%, rgba(58, 168, 0, 0.16) 24%, rgba(0, 0, 0, 0) 56%),
+                   radial-gradient(70% 52% at 102% -6%, rgba(124, 255, 26, 0.13) 0%, rgba(0, 0, 0, 0) 62%),
+                   radial-gradient(85% 70% at 94% 104%, rgba(57, 255, 20, 0.15) 0%, rgba(0, 0, 0, 0) 60%),
+                   linear-gradient(180deg, #000000 0%, #020402 44%, #000000 100%);
+    --st-body-color: #e6ffd6;
+    --st-panel-bg: linear-gradient(180deg, rgba(19, 32, 10, 0.96) 0%, rgba(4, 9, 2, 0.98) 46%, #000000 100%);
+    --st-panel-border: 1px solid rgba(124, 255, 26, 0.5);
+    --st-panel-radius: 3px;
+    --st-panel-shadow: 0 0 0 1px #000000, 0 0 28px rgba(124, 255, 26, 0.24), 0 18px 40px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(200, 255, 150, 0.22);
+    --st-titlebar-bg: linear-gradient(180deg, #13200a 0%, #040902 46%, #000000 100%);
+    --st-titlebar-border: 1px solid rgba(124, 255, 26, 0.4);
+    --st-titlebar-text: #e9ffd8;
+    --st-content-bg: linear-gradient(180deg, rgba(10, 18, 6, 0.6) 0%, rgba(0, 0, 0, 0.7) 100%);
+    --st-title-bg: linear-gradient(180deg, #ffffff 0%, #eaffd0 16%, #b6ff5c 42%, #63d600 64%, #1f6b00 100%);
+    --st-title-clip: text;
+    --st-title-fill: transparent;
+    --st-title-spacing: 0.12em;
+    --st-title-filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.95)) drop-shadow(0 0 24px rgba(124, 255, 26, 0.55));
+    --st-title-size: clamp(1.8rem, 6.8vw, 3.1rem);
+    --st-subtitle-color: #a6ff3d;
+    --st-btn-bg: linear-gradient(180deg, #1b2c10 0%, #0c1607 48%, #030703 100%);
+    --st-btn-color: #e9ffd8;
+    --st-btn-border: 1px solid rgba(124, 255, 26, 0.45);
+    --st-btn-radius: 3px;
+    --st-btn-shadow: 0 4px 14px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(200, 255, 150, 0.2);
+    --st-btn-text-shadow: 0 0 10px rgba(124, 255, 26, 0.35);
+    --st-btn-hover-shadow: 0 6px 20px rgba(0, 0, 0, 0.85), 0 0 26px rgba(124, 255, 26, 0.5), inset 0 1px 0 rgba(220, 255, 180, 0.35);
+    --st-btn-hover-transform: translateY(-3px) scale(1.02);
+    --st-btn2-bg: linear-gradient(180deg, #8cff1a 0%, #4dbb00 100%);
+    --st-btn2-color: #051003;
+    --st-btn2-border: 1px solid #d9ffb0;
+    --st-btn2-shadow: 0 0 18px rgba(124, 255, 26, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    --st-back-bg: linear-gradient(180deg, #1b2c10 0%, #0c1607 48%, #030703 100%);
+    --st-back-color: #e9ffd8;
+    --st-back-border: 1px solid rgba(124, 255, 26, 0.45);
+    --st-back-shadow: 0 4px 14px rgba(0, 0, 0, 0.8);
+    --st-accent: #a6ff3d;
+    --st-statusbar-bg: #030703;
+    --st-statusbar-border: 1px solid rgba(124, 255, 26, 0.35);
+    --st-statusbar-color: #bfe8a6;
+    --st-privacy-bg: #0a1406;
+    --st-privacy-color: #bfe8a6;
+    --st-loader-bg: radial-gradient(circle at center, #0a1406 0%, #000000 100%);
+    --st-loader-box-bg: #0a1406;
+    --st-loader-box-border: 1px solid rgba(124, 255, 26, 0.5);
+    --st-loader-box-shadow: 0 0 30px rgba(124, 255, 26, 0.3);
+    --st-loader-color: #b6ff5c;
+}
+
+/* ---------------------------------- FLESH --------------------------------- */
+
+html[data-theme="flesh"] * {
+    cursor: url('/assets/flesh-cursor.png') 5 5, auto !important;
+}
+
+html[data-theme="flesh"] .window-titlebar { cursor: grab !important; }
+
+html[data-theme="flesh"] {
+    --st-body-bg: radial-gradient(120% 78% at 50% -14%, rgba(255, 128, 128, 0.34) 0%, rgba(210, 40, 55, 0.1) 42%, rgba(0, 0, 0, 0) 70%),
+                   radial-gradient(95% 65% at 50% 114%, rgba(52, 0, 6, 0.92) 0%, rgba(28, 0, 4, 0.35) 55%, rgba(0, 0, 0, 0) 78%),
+                   linear-gradient(180deg, rgba(46, 3, 9, 0.45) 0%, rgba(16, 1, 4, 0.78) 100%),
+                   url('/assets/flesh-skin.webp') center / cover no-repeat fixed;
+    --st-body-color: #ffdcd6;
+    --st-text-shadow: 0 1px 2px rgba(20, 0, 2, 0.65);
+    --st-panel-bg: linear-gradient(180deg, rgba(255, 205, 200, 0.18) 0%, rgba(120, 10, 18, 0.16) 46%, rgba(30, 0, 4, 0.62) 100%),
+                   url('/assets/flesh-skin.webp') center 30% / cover no-repeat;
+    --st-panel-border: 2px solid rgba(255, 163, 158, 0.75);
+    --st-panel-radius: 28px;
+    --st-panel-shadow: 0 14px 38px rgba(0, 0, 0, 0.72), 0 0 34px rgba(190, 25, 40, 0.3), inset 0 2px 10px rgba(255, 225, 220, 0.3), inset 0 -18px 34px rgba(40, 0, 5, 0.85);
+    --st-panel-backdrop: blur(8px);
+    --st-titlebar-bg: linear-gradient(180deg, rgba(255, 220, 214, 0.32) 0%, rgba(140, 20, 28, 0.55) 50%, rgba(46, 2, 7, 0.9) 100%),
+                   url('/assets/flesh-skin.webp') center / cover no-repeat;
+    --st-titlebar-border: 1px solid rgba(255, 150, 145, 0.55);
+    --st-titlebar-text: #fff2ee;
+    --st-titlebar-text-shadow: 0 1px 2px rgba(40, 0, 3, 0.9);
+    --st-content-bg: linear-gradient(180deg, rgba(255, 190, 182, 0.1) 0%, rgba(24, 0, 4, 0.28) 100%);
+    --st-title-font: 'Impact', 'Haettenschweiler', 'Arial Black', 'Franklin Gothic Heavy', sans-serif;
+    --st-title-size: clamp(2rem, 7.2vw, 4rem);
+    --st-title-spacing: 0.055em;
+    --st-title-bg: url('/assets/flesh-raw-meat.webp') center 45% / 115% auto no-repeat;
+    --st-title-clip: text;
+    --st-title-fill: transparent;
+    --st-title-stroke: 1.4px rgba(255, 186, 178, 0.65);
+    --st-title-filter: contrast(1.25) saturate(1.3) drop-shadow(0 2px 0 #43060c) drop-shadow(0 7px 9px rgba(0, 0, 0, 0.85));
+    --st-title-shadow: none;
+    --st-subtitle-color: #ffb3ab;
+    --st-subtitle-shadow: 0 1px 2px rgba(30, 0, 4, 0.7);
+    --st-btn-bg: linear-gradient(180deg, #e2a09a 0%, #c06063 42%, #8d2830 66%, #581016 100%);
+    --st-btn-color: #fff2ee;
+    --st-btn-border: 1.5px solid rgba(255, 205, 196, 0.85);
+    --st-btn-radius: 22px;
+    --st-btn-shadow: inset 0 2px 3px rgba(255, 232, 224, 0.65), inset 0 -4px 8px rgba(50, 0, 5, 0.7), 0 5px 14px rgba(0, 0, 0, 0.58), 0 0 16px rgba(200, 50, 60, 0.3);
+    --st-btn-text-shadow: 0 1px 2px rgba(40, 0, 3, 0.9);
+    --st-btn-hover-shadow: inset 0 2px 4px rgba(255, 240, 235, 0.75), inset 0 -4px 8px rgba(60, 0, 6, 0.65), 0 8px 22px rgba(0, 0, 0, 0.6), 0 0 26px rgba(255, 70, 80, 0.45);
+    --st-btn2-bg: linear-gradient(180deg, #d08884 0%, #a8484d 46%, #6f1a22 100%);
+    --st-btn2-color: #fff2ee;
+    --st-btn2-border: 1.5px solid rgba(255, 205, 196, 0.75);
+    --st-btn2-shadow: inset 0 2px 3px rgba(255, 232, 224, 0.5), 0 5px 14px rgba(0, 0, 0, 0.6);
+    --st-back-bg: linear-gradient(180deg, #c07a76 0%, #96454a 46%, #5f141b 100%);
+    --st-back-color: #fff2ee;
+    --st-back-border: 1.5px solid rgba(255, 195, 186, 0.7);
+    --st-back-shadow: 0 5px 14px rgba(0, 0, 0, 0.6);
+    --st-accent: #ff9c94;
+    --st-statusbar-bg: rgba(40, 4, 8, 0.7);
+    --st-statusbar-border: 1px solid rgba(255, 150, 145, 0.35);
+    --st-statusbar-color: #ffd9d2;
+    --st-privacy-bg: rgba(40, 4, 8, 0.78);
+    --st-privacy-color: #ffd9d2;
+    --st-loader-bg: radial-gradient(circle at center, #3a0509 0%, #120103 100%);
+    --st-loader-box-bg: linear-gradient(180deg, rgba(255, 205, 200, 0.18) 0%, rgba(70, 6, 12, 0.7) 100%),
+                   url('/assets/flesh-skin.webp') center / cover no-repeat;
+    --st-loader-box-border: 2px solid rgba(255, 163, 158, 0.7);
+    --st-loader-box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), 0 0 30px rgba(190, 25, 40, 0.35);
+    --st-loader-color: #ffd9d3;
+}
+
+/* --------------------------------- THE HUB -------------------------------- */
+
+html[data-theme="hub"] {
+    --st-body-bg: linear-gradient(180deg, #000000 0%, #0c0c0c 100%);
+    --st-body-color: #ffffff;
+    --st-text-shadow: none;
+    --st-panel-bg: #1a1a1a;
+    --st-panel-border: 1px solid #2b2b2b;
+    --st-panel-radius: 4px;
+    --st-panel-shadow: 0 12px 30px rgba(0, 0, 0, 0.9);
+    --st-titlebar-bg: #000000;
+    --st-titlebar-border: 3px solid #ff9000;
+    --st-titlebar-text: #ffffff;
+    --st-content-bg: #000000;
+    --st-title-font: 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+    --st-title-size: clamp(1.6rem, 6vw, 2.8rem);
+    --st-title-spacing: -0.055em;
+    --st-title-transform: lowercase;
+    --st-title-bg: #ff9000;
+    --st-title-clip: border-box;
+    --st-title-fill: #000000;
+    --st-title-filter: none;
+    --st-title-shadow: none;
+    --st-title-display: inline-block;
+    --st-title-padding: 0.08em 0.34em 0.12em;
+    --st-title-radius: 8px;
+    --st-subtitle-color: #ff9000;
+    --st-subtitle-shadow: none;
+    --st-btn-bg: #ff9000;
+    --st-btn-color: #000000;
+    --st-btn-border: 1.5px solid #ff9000;
+    --st-btn-radius: 4px;
+    --st-btn-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
+    --st-btn-text-shadow: none;
+    --st-btn-hover-shadow: 0 6px 18px rgba(0, 0, 0, 0.8), 0 0 20px rgba(255, 144, 0, 0.45);
+    --st-btn-hover-transform: translateY(-3px) scale(1.02);
+    --st-btn2-bg: #ffffff;
+    --st-btn2-color: #000000;
+    --st-btn2-border: 1.5px solid #ffffff;
+    --st-btn2-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
+    --st-back-bg: #ff9000;
+    --st-back-color: #000000;
+    --st-back-border: 1.5px solid #ff9000;
+    --st-back-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
+    --st-accent: #ff9000;
+    --st-statusbar-bg: #000000;
+    --st-statusbar-border: 3px solid #ff9000;
+    --st-statusbar-color: #ff9000;
+    --st-privacy-bg: #1a1a1a;
+    --st-privacy-color: #ff9000;
+    --st-loader-bg: #000000;
+    --st-loader-box-bg: #1a1a1a;
+    --st-loader-box-border: 2px solid #ff9000;
+    --st-loader-box-shadow: 0 0 40px rgba(255, 144, 0, 0.25);
+    --st-loader-color: #ff9000;
+}
+
+/* ------------------------------- WEEZER BLUE ------------------------------ */
+
+html[data-theme="weezer"] * {
+    cursor: url('/assets/rivers-cursor.png') 12 2, auto !important;
+}
+
+html[data-theme="weezer"] .window-titlebar { cursor: grab !important; }
+
+html[data-theme="weezer"] {
+    --st-body-bg: #189bcc;
+    --st-body-color: #ffffff;
+    --st-text-shadow: none;
+    --st-panel-bg: #ffffff;
+    --st-panel-border: 0;
+    --st-panel-radius: 0;
+    --st-panel-shadow: none;
+    --st-titlebar-bg: #189bcc;
+    --st-titlebar-border: 3px solid #ffffff;
+    --st-titlebar-text: #ffffff;
+    --st-titlebar-text-shadow: none;
+    --st-content-bg: #ffffff;
+    --st-title-font: Rockwell, 'Roboto Slab', 'Courier New', Georgia, serif;
+    --st-title-size: clamp(1.7rem, 6vw, 2.6rem);
+    --st-title-spacing: 0.08em;
+    --st-title-bg: none;
+    --st-title-clip: border-box;
+    --st-title-fill: #189bcc;
+    --st-title-filter: none;
+    --st-title-shadow: none;
+    --st-subtitle-color: #4b93ad;
+    --st-subtitle-shadow: none;
+    --st-btn-bg: #ffffff;
+    --st-btn-color: #0d6e95;
+    --st-btn-border: 2px solid #189bcc;
+    --st-btn-radius: 0;
+    --st-btn-shadow: none;
+    --st-btn-text-shadow: none;
+    --st-btn-gloss: none;
+    --st-btn-hover-shadow: none;
+    --st-btn-hover-transform: none;
+    --st-btn2-bg: #189bcc;
+    --st-btn2-color: #ffffff;
+    --st-btn2-border: 2px solid #189bcc;
+    --st-btn2-shadow: none;
+    --st-back-bg: transparent;
+    --st-back-color: #0d6e95;
+    --st-back-border: 2px solid #189bcc;
+    --st-back-shadow: none;
+    --st-accent: #0d6e95;
+    --st-statusbar-bg: #189bcc;
+    --st-statusbar-border: 3px solid #ffffff;
+    --st-statusbar-color: #ffffff;
+    --st-privacy-bg: #ffffff;
+    --st-privacy-color: #0d6e95;
+    --st-loader-bg: #189bcc;
+    --st-loader-box-bg: #ffffff;
+    --st-loader-box-border: 2px solid #ffffff;
+    --st-loader-box-shadow: none;
+    --st-loader-color: #0d6e95;
+}
+
+/* --------------------------------- MODERN --------------------------------- */
+
+html[data-theme="modern"] {
+    --st-body-bg: #f5f6f8;
+    --st-body-color: #111318;
+    --st-body-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --st-text-shadow: none;
+    --st-panel-bg: #ffffff;
+    --st-panel-border: 1px solid #e7e9ee;
+    --st-panel-radius: 14px;
+    --st-panel-shadow: 0 8px 24px rgba(17, 19, 24, 0.08);
+    --st-titlebar-bg: #ffffff;
+    --st-titlebar-border: 1px solid #e9ebef;
+    --st-titlebar-text: #111318;
+    --st-titlebar-text-shadow: none;
+    --st-content-bg: #ffffff;
+    --st-title-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --st-title-size: clamp(1.4rem, 5vw, 2rem);
+    --st-title-spacing: 0.02em;
+    --st-title-bg: none;
+    --st-title-clip: border-box;
+    --st-title-fill: #111318;
+    --st-title-filter: none;
+    --st-title-shadow: none;
+    --st-subtitle-color: #6b7280;
+    --st-subtitle-shadow: none;
+    --st-btn-bg: #111318;
+    --st-btn-color: #ffffff;
+    --st-btn-border: 1px solid #111318;
+    --st-btn-radius: 10px;
+    --st-btn-shadow: none;
+    --st-btn-text-shadow: none;
+    --st-btn-gloss: none;
+    --st-btn-hover-shadow: 0 6px 18px rgba(17, 19, 24, 0.18);
+    --st-btn-hover-transform: none;
+    --st-btn2-bg: #ffffff;
+    --st-btn2-color: #111318;
+    --st-btn2-border: 1px solid #e4e6eb;
+    --st-btn2-shadow: none;
+    --st-back-bg: #ffffff;
+    --st-back-color: #111318;
+    --st-back-border: 1px solid #e4e6eb;
+    --st-back-shadow: none;
+    --st-accent: #111318;
+    --st-statusbar-bg: #ffffff;
+    --st-statusbar-border: 1px solid #e9ebef;
+    --st-statusbar-color: #6b7280;
+    --st-privacy-bg: #ffffff;
+    --st-privacy-color: #111318;
+    --st-loader-bg: #f5f6f8;
+    --st-loader-box-bg: #ffffff;
+    --st-loader-box-border: 1px solid #e7e9ee;
+    --st-loader-box-shadow: 0 8px 24px rgba(17, 19, 24, 0.08);
+    --st-loader-color: #111318;
+}
+
+/* ------------------------- SHARED PAGE STRUCTURE -------------------------- */
+
+html[data-theme]:not([data-theme="frutiger"]) body {
+    background: var(--st-body-bg);
+    background-attachment: fixed;
+    color: var(--st-body-color);
+    font-family: var(--st-body-font);
+    text-shadow: var(--st-text-shadow);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .aero-window {
+    background: var(--st-panel-bg);
+    border: var(--st-panel-border);
+    border-radius: var(--st-panel-radius);
+    box-shadow: var(--st-panel-shadow);
+    -webkit-backdrop-filter: var(--st-panel-backdrop);
+    backdrop-filter: var(--st-panel-backdrop);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .window-titlebar {
+    background: var(--st-titlebar-bg);
+    border-bottom: var(--st-titlebar-border);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .window-title-text {
+    color: var(--st-titlebar-text);
+    text-shadow: var(--st-titlebar-text-shadow);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .window-content {
+    background: var(--st-content-bg);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .metal-title {
+    display: var(--st-title-display);
+    font-family: var(--st-title-font);
+    font-size: var(--st-title-size);
+    letter-spacing: var(--st-title-spacing);
+    text-transform: var(--st-title-transform);
+    padding: var(--st-title-padding);
+    border-radius: var(--st-title-radius);
+    background: var(--st-title-bg);
+    background-clip: var(--st-title-clip);
+    -webkit-background-clip: var(--st-title-clip);
+    color: var(--st-title-fill);
+    -webkit-text-fill-color: var(--st-title-fill);
+    -webkit-text-stroke: var(--st-title-stroke);
+    filter: var(--st-title-filter);
+    text-shadow: var(--st-title-shadow);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .subtitle {
+    color: var(--st-subtitle-color);
+    text-shadow: var(--st-subtitle-shadow);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .start-btn,
+html[data-theme]:not([data-theme="frutiger"]) .tool-btn {
+    background: var(--st-btn-bg);
+    color: var(--st-btn-color);
+    border: var(--st-btn-border);
+    border-radius: var(--st-btn-radius);
+    box-shadow: var(--st-btn-shadow);
+    text-shadow: var(--st-btn-text-shadow);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .start-btn::before,
+html[data-theme]:not([data-theme="frutiger"]) .tool-btn::before {
+    display: var(--st-btn-gloss);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .tools-btn {
+    background: var(--st-btn2-bg);
+    color: var(--st-btn2-color);
+    border: var(--st-btn2-border);
+    box-shadow: var(--st-btn2-shadow);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .back-btn {
+    background: var(--st-back-bg);
+    color: var(--st-back-color);
+    border: var(--st-back-border);
+    box-shadow: var(--st-back-shadow);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .start-btn:hover,
+html[data-theme]:not([data-theme="frutiger"]) .tool-btn:hover,
+html[data-theme]:not([data-theme="frutiger"]) .tools-btn:hover,
+html[data-theme]:not([data-theme="frutiger"]) .back-btn:hover {
+    box-shadow: var(--st-btn-hover-shadow);
+    transform: var(--st-btn-hover-transform);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .window-statusbar {
+    background: var(--st-statusbar-bg);
+    border-top: var(--st-statusbar-border);
+    color: var(--st-statusbar-color);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .homepage-privacy {
+    background: var(--st-privacy-bg);
+    color: var(--st-privacy-color);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) #loader-wrapper {
+    background: var(--st-loader-bg);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .loader-box {
+    background: var(--st-loader-box-bg);
+    border: var(--st-loader-box-border);
+    box-shadow: var(--st-loader-box-shadow);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .loader-text {
+    color: var(--st-loader-color);
+    text-shadow: none;
+}
+
+html[data-theme]:not([data-theme="frutiger"]) :focus-visible {
+    outline: 2px solid var(--st-accent);
+    outline-offset: 3px;
+}
+
+/* The bubble canvas, grass, water tint and cats are Frutiger Aero decoration. */
+html[data-theme]:not([data-theme="frutiger"]) .water-overlay,
+html[data-theme]:not([data-theme="frutiger"]) .grass-bottom,
+html[data-theme]:not([data-theme="frutiger"]) .bubble,
+html[data-theme]:not([data-theme="frutiger"]) .bg-cat {
+    display: none;
+}
+
+/* ------------------------------- PRIVACY PAGE ----------------------------- */
+
+html[data-theme]:not([data-theme="frutiger"]) body > main {
+    background: var(--st-panel-bg);
+    border: var(--st-panel-border);
+    border-radius: var(--st-panel-radius);
+    box-shadow: var(--st-panel-shadow);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) body > main h1,
+html[data-theme]:not([data-theme="frutiger"]) body > main h2 {
+    color: var(--st-body-color);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) body > main a {
+    color: var(--st-accent);
+}

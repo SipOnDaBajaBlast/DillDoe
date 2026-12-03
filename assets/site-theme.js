@@ -1,0 +1,22 @@
+// Site-wide theme: the library page saves the choice in localStorage, and this
+// file runs synchronously in <head> so every page paints with it already set.
+(function () {
+    var THEMES = ['frutiger', 'pink', 'ps2', 'dark', 'flesh', 'hub', 'weezer', 'modern'];
+    var THEME_KEY = 'dilldoe-theme';
+
+    function apply(theme) {
+        if (THEMES.indexOf(theme) === -1) return;
+        document.documentElement.setAttribute('data-theme', theme);
+    }
+
+    try {
+        apply(localStorage.getItem(THEME_KEY));
+    } catch (error) {
+        // Storage may be blocked; the Frutiger Aero default still works.
+    }
+
+    // Keep open tabs in step when the theme is changed on the library page.
+    window.addEventListener('storage', function (event) {
+        if (event.key === THEME_KEY) apply(event.newValue);
+    });
+})();
