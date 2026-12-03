@@ -1802,6 +1802,7 @@
     <!-- LIBRARY MUSIC -->
     <audio id="musicDefault" src="sycxphant%20-%20Nirvana%20-%20Something%20In%20The%20Way%20slowed%20x%20reverb.m4a" loop preload="auto"></audio>
     <audio id="musicWeezer" src="Weezer%20-%20Across%20The%20Sea.mp3" loop preload="auto"></audio>
+    <audio id="musicFrutiger" src="%D8%B2%DB%8C%DA%A9%20-%20Frutiger%20Aero.m4a" loop preload="auto"></audio>
 
     <script>
         // Count actual game cards automatically, including cards added later.
@@ -1868,15 +1869,17 @@
         }, { passive: true });
 
         // --- LIBRARY MUSIC ---
-        // Nirvana for every theme; Weezer's "Across The Sea" while the Weezer Blue theme is active.
+        // Frutiger Aero and Weezer Blue have their own tracks; every other theme gets Nirvana.
         const defaultMusic = document.getElementById('musicDefault');
         const weezerMusic = document.getElementById('musicWeezer');
+        const frutigerMusic = document.getElementById('musicFrutiger');
+        const themeMusic = { frutiger: frutigerMusic, weezer: weezerMusic };
+        const allMusic = [defaultMusic, weezerMusic, frutigerMusic];
         const muteBtn = document.getElementById('musicMuteBtn');
         const muteIcon = document.getElementById('musicMuteIcon');
         const muteLabel = document.getElementById('musicMuteLabel');
         const MUSIC_KEY = 'dilldoe-music-muted';
-        defaultMusic.volume = 0.4;
-        weezerMusic.volume = 0.4;
+        allMusic.forEach(track => { track.volume = 0.4; });
 
         let musicMuted = false;
         try { musicMuted = localStorage.getItem(MUSIC_KEY) === '1'; } catch (error) { /* Storage is optional. */ }
@@ -1890,8 +1893,8 @@
         }
 
         function syncThemeMusic() {
-            const wanted = activeTheme === 'weezer' ? weezerMusic : defaultMusic;
-            [defaultMusic, weezerMusic].forEach(track => {
+            const wanted = themeMusic[activeTheme] || defaultMusic;
+            allMusic.forEach(track => {
                 if (track !== wanted || musicMuted) track.pause();
             });
             if (musicMuted || !wanted.paused) return;
