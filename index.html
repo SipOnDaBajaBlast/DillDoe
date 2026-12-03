@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="canonical" href="https://dilldoe-games.pages.dev/">
-    <title>I LOVE NYAN CAT &lt;3</title>
+    <title>Dill Doe | Unblocked Games</title>
     <link rel="stylesheet" href="assets/home-layout.css">
     <script src="assets/home-window.js" defer></script>
     
@@ -74,61 +74,6 @@
             background: linear-gradient(0deg, #1b8a00 0%, #3cd000 60%, rgba(60, 208, 0, 0) 100%);
             z-index: 2;
             pointer-events: none;
-        }
-
-        /* --- BACKGROUND CAT IMAGES --- */
-        .bg-cat {
-            position: absolute;
-            z-index: 3;
-            pointer-events: auto;
-            user-select: none;
-            cursor: pointer !important;
-            transition: transform 0.2s ease, filter 0.2s ease;
-        }
-
-        .bg-cat:hover {
-            filter: drop-shadow(0px 0px 15px rgba(255, 255, 255, 0.9)) brightness(1.1);
-        }
-
-        /* Dancing Kitten - Bottom Left */
-        .pet-kitten {
-            position: fixed;
-            bottom: 15px;
-            left: 25px;
-            z-index: 4;
-            width: min(180px, 15vh, 30vw);
-            aspect-ratio: 2 / 3;
-            padding: 0;
-            border: 0;
-            background: none;
-            filter: drop-shadow(0 10px 20px rgba(0, 60, 120, .4));
-            transform-origin: 50% 100%;
-            cursor: pointer !important;
-        }
-        .pet-kitten img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; }
-        .pet-kitten .jump-pose { opacity: 0; }
-        .pet-kitten:hover { filter: drop-shadow(0 10px 20px rgba(0, 60, 120, .4)) brightness(1.08); }
-        .pet-kitten.is-jumping { animation: kitten-hop .8s ease-in-out; }
-        .pet-kitten.is-jumping .rest-pose { opacity: 0; }
-        .pet-kitten.is-jumping .jump-pose { opacity: 1; }
-        .pet-kitten:focus-visible { outline: 3px solid white; outline-offset: 4px; border-radius: 12px; }
-        @keyframes kitten-hop { 0%,100% { transform: translateY(0); } 43% { transform: translateY(-65px) rotate(-5deg); } 70% { transform: translateY(-20px) rotate(3deg); } }
-        @media (prefers-reduced-motion: reduce) { .pet-kitten.is-jumping { animation: none; } }
-
-        /* Nyan Cat - Top Right */
-        .bg-cat-nyan {
-            top: 10%;
-            right: 35px;
-            width: 290px;
-            max-width: 35vw;
-            opacity: 0.95;
-            filter: drop-shadow(0px 0px 25px rgba(255, 255, 255, 0.9));
-            animation: float-cat 4s ease-in-out infinite alternate;
-        }
-
-        @keyframes float-cat {
-            0% { transform: translateY(0px) rotate(0deg); }
-            100% { transform: translateY(-18px) rotate(4deg); }
         }
 
         /* --- RISING FRUTIGER BUBBLES --- */
@@ -416,14 +361,7 @@
         <div class="bubble" style="width: 32px; height: 32px; left: 74%; animation-duration: 8s; animation-delay: 3s;"></div>
         <div class="bubble" style="width: 46px; height: 46px; left: 90%; animation-duration: 10s; animation-delay: 0.5s;"></div>
 
-        <!-- BACKGROUND CAT IMAGES -->
-        <img src="https://wallpapers.com/images/featured/nyan-cat-png-az8jeatasi3z7yda.png" alt="Nyan Cat" class="bg-cat bg-cat-nyan">
     </div>
-
-    <button class="pet-kitten" type="button" aria-label="Pet the kitten" title="Pet the kitten">
-        <img class="rest-pose" src="assets/home-kitten-rest.webp" alt="" width="1024" height="1536" decoding="async">
-        <img class="jump-pose" src="assets/home-kitten-jump.webp" alt="" width="1024" height="1536" decoding="async">
-    </button>
 
     <div class="homepage-layout">
         <!-- LOADING SCREEN -->
@@ -473,12 +411,6 @@
     </div>
     <a class="homepage-privacy" href="privacy.html">Privacy</a>
 
-    <!-- PET CAT AUDIO -->
-    <audio id="sound1" src="cleveland-brown---cleveland---ahhhhh!-made-with-Voicemod.mp3" preload="auto"></audio>
-    <audio id="sound2" src="oh-that's-nasty-cleveland-brown-made-with-Voicemod.mp3" preload="auto"></audio>
-    <audio id="sound3" src="cleveland-brown-no-no-no-no-no!-made-with-Voicemod.mp3" preload="auto"></audio>
-    <audio id="sound4" src="my-name-is-cleveland-brown-made-with-Voicemod.mp3" preload="auto"></audio>
-
     <script>
         // Loader Transition
         window.addEventListener('DOMContentLoaded', () => {
@@ -496,28 +428,6 @@
                 window.location.href = destinationUrl;
             }, 400);
         }
-    </script>
-    <script>
-        const petKitten = document.querySelector('.pet-kitten');
-        const petSounds = [
-            document.getElementById('sound1'),
-            document.getElementById('sound2'),
-            document.getElementById('sound3'),
-            document.getElementById('sound4')
-        ];
-        let kittenTimer;
-
-        petKitten.addEventListener('click', () => {
-            petKitten.classList.remove('is-jumping');
-            void petKitten.offsetWidth;
-            petKitten.classList.add('is-jumping');
-            clearTimeout(kittenTimer);
-            kittenTimer = setTimeout(() => petKitten.classList.remove('is-jumping'), 800);
-
-            const sound = petSounds[Math.floor(Math.random() * petSounds.length)];
-            sound.currentTime = 0;
-            sound.play().catch(error => console.warn('Pet sound unavailable:', error));
-        });
     </script>
 </body>
 </html>

@@ -1779,6 +1779,10 @@
     <p id="noResults" class="no-results" hidden>No games found. Try another search.</p>
     <footer class="library-privacy"><a href="/privacy.html">Privacy</a></footer>
 
+    <!-- LIBRARY MUSIC -->
+    <audio id="musicDefault" src="sycxphant%20-%20Nirvana%20-%20Something%20In%20The%20Way%20slowed%20x%20reverb.m4a" loop preload="auto"></audio>
+    <audio id="musicWeezer" src="Weezer%20-%20Across%20The%20Sea.mp3" loop preload="auto"></audio>
+
     <script>
         // Count actual game cards automatically, including cards added later.
         // Mark non-game cards with data-not-game="true".
@@ -1839,7 +1843,26 @@
                 if (AudioContextClass) audioCtx = new AudioContextClass();
             }
             if (audioCtx?.state === 'suspended') audioCtx.resume().catch(() => {});
+            // Browsers may block music until the first interaction; this is also that retry.
+            syncThemeMusic();
         }, { passive: true });
+
+        // --- LIBRARY MUSIC ---
+        // Nirvana for every theme; Weezer's "Across The Sea" while the Weezer Blue theme is active.
+        const defaultMusic = document.getElementById('musicDefault');
+        const weezerMusic = document.getElementById('musicWeezer');
+        defaultMusic.volume = 0.4;
+        weezerMusic.volume = 0.4;
+
+        function syncThemeMusic() {
+            const wanted = activeTheme === 'weezer' ? weezerMusic : defaultMusic;
+            [defaultMusic, weezerMusic].forEach(track => {
+                if (track !== wanted) track.pause();
+            });
+            if (!wanted.paused) return;
+            const attempt = wanted.play();
+            if (attempt && typeof attempt.catch === 'function') attempt.catch(() => { /* Autoplay may be blocked until a click. */ });
+        }
         document.addEventListener('mouseover', event => {
             const target = event.target.closest?.('.game-card, .back-btn');
             if (target && !target.contains(event.relatedTarget)) playAquaSound();
@@ -1910,6 +1933,7 @@
                 try { localStorage.setItem(THEME_KEY, name); } catch (error) { /* Storage is optional. */ }
                 document.dispatchEvent(new CustomEvent('dilldoe-theme-change', { detail: { theme: name } }));
             }
+            syncThemeMusic();
         }
 
         function closeThemeMenu() {
