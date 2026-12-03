@@ -533,6 +533,20 @@
 
         .theme-option.active .check { opacity: 1; }
 
+        /* Music mute toggle sits beside the theme menu. */
+        .mute-btn {
+            padding: 8px 14px;
+        }
+
+        .mute-btn[aria-pressed="true"] {
+            filter: saturate(0.6);
+        }
+
+        @media (max-width: 600px) {
+            .mute-btn { padding: 8px 12px; }
+            .mute-btn #musicMuteLabel { display: none; }
+        }
+
         /* ============================= PINK & GREEN THEME ============================= */
 
         html[data-theme="pink"] body {
@@ -949,6 +963,12 @@
                 </button>
             </div>
         </div>
+
+        <!-- MUSIC MUTE -->
+        <button type="button" class="theme-btn mute-btn" id="musicMuteBtn" aria-pressed="false" aria-label="Mute music" title="Mute music">
+            <span id="musicMuteIcon" aria-hidden="true">🔊</span>
+            <span id="musicMuteLabel">Music</span>
+        </button>
     </div>
 
     <header>        <h1 class="aero-title">GAME LIBRARY</h1>
@@ -1851,18 +1871,42 @@
         // Nirvana for every theme; Weezer's "Across The Sea" while the Weezer Blue theme is active.
         const defaultMusic = document.getElementById('musicDefault');
         const weezerMusic = document.getElementById('musicWeezer');
+        const muteBtn = document.getElementById('musicMuteBtn');
+        const muteIcon = document.getElementById('musicMuteIcon');
+        const muteLabel = document.getElementById('musicMuteLabel');
+        const MUSIC_KEY = 'dilldoe-music-muted';
         defaultMusic.volume = 0.4;
         weezerMusic.volume = 0.4;
+
+        let musicMuted = false;
+        try { musicMuted = localStorage.getItem(MUSIC_KEY) === '1'; } catch (error) { /* Storage is optional. */ }
+
+        function renderMusicMute() {
+            muteBtn.setAttribute('aria-pressed', musicMuted ? 'true' : 'false');
+            muteBtn.setAttribute('aria-label', musicMuted ? 'Unmute music' : 'Mute music');
+            muteBtn.title = musicMuted ? 'Unmute music' : 'Mute music';
+            muteIcon.textContent = musicMuted ? '🔇' : '🔊';
+            muteLabel.textContent = musicMuted ? 'Muted' : 'Music';
+        }
 
         function syncThemeMusic() {
             const wanted = activeTheme === 'weezer' ? weezerMusic : defaultMusic;
             [defaultMusic, weezerMusic].forEach(track => {
-                if (track !== wanted) track.pause();
+                if (track !== wanted || musicMuted) track.pause();
             });
-            if (!wanted.paused) return;
+            if (musicMuted || !wanted.paused) return;
             const attempt = wanted.play();
             if (attempt && typeof attempt.catch === 'function') attempt.catch(() => { /* Autoplay may be blocked until a click. */ });
         }
+
+        muteBtn.addEventListener('click', () => {
+            musicMuted = !musicMuted;
+            try { localStorage.setItem(MUSIC_KEY, musicMuted ? '1' : '0'); } catch (error) { /* Storage is optional. */ }
+            renderMusicMute();
+            syncThemeMusic();
+        });
+
+        renderMusicMute();
         document.addEventListener('mouseover', event => {
             const target = event.target.closest?.('.game-card, .back-btn');
             if (target && !target.contains(event.relatedTarget)) playAquaSound();
