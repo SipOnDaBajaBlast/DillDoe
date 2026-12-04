@@ -1,7 +1,7 @@
 // Site-wide theme: the library page saves the choice in localStorage, and this
 // file runs synchronously in <head> so every page paints with it already set.
 (function () {
-    var THEMES = ['frutiger', 'pink', 'ps2', 'dark', 'flesh', 'hub', 'weezer', 'modern'];
+    var THEMES = ['frutiger', 'pink', 'ps2', 'dark', 'flesh', 'hub', 'weezer', 'modern', 'cardboard'];
     var THEME_KEY = 'dilldoe-theme';
 
     function apply(theme) {

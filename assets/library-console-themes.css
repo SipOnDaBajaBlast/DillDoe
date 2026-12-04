@@ -890,3 +890,223 @@ html[data-theme="modern"] .theme-option.active .check { color: #ffffff; }
 
 html[data-theme="modern"] .no-results { color: #6b7280; }
 html[data-theme="modern"] :focus-visible { outline: 2px solid #111318; outline-offset: 3px; }
+
+/* ============================== CARDBOARD THEME ==============================
+   Dirt, rust, corrugated metal, old fabric and junk. Sharp corners, stencil
+   lettering and hard offset shadows instead of glass.                      */
+
+html[data-theme="cardboard"] { scrollbar-color: #6f6049 #0c0a08; }
+
+html[data-theme="cardboard"] .bg-meme-container,
+html[data-theme="cardboard"] #bubbleCanvas,
+html[data-theme="cardboard"] .xbox-watermark { display: none; }
+
+html[data-theme="cardboard"] body {
+  color: #d9c8a4;
+  font-family: 'Trebuchet MS', 'Lucida Console', monospace;
+  text-shadow: 0 1px 0 #000;
+  background:
+    radial-gradient(65% 45% at 16% 4%, rgba(150, 88, 40, .32), transparent 70%),
+    radial-gradient(55% 45% at 88% 88%, rgba(86, 100, 92, .22), transparent 72%),
+    radial-gradient(40% 30% at 62% 52%, rgba(0, 0, 0, .55), transparent 75%),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(25deg, rgba(0, 0, 0, .35) 0 1px, transparent 1px 13px),
+    linear-gradient(180deg, #1d1811 0%, #12100c 45%, #0a0907 100%);
+  background-attachment: fixed;
+}
+
+html[data-theme="cardboard"] header {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .07) 0 2px, rgba(0, 0, 0, .3) 2px 5px, transparent 5px 10px),
+    linear-gradient(180deg, #4a4136 0%, #2f2820 52%, #1a1611 100%);
+  border: 3px solid #6f6049;
+  border-radius: 0;
+  box-shadow: 9px 9px 0 rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .08);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-theme="cardboard"] header::before { background: none; }
+
+html[data-theme="cardboard"] .aero-title {
+  background: none;
+  color: #d9c8a4;
+  -webkit-text-fill-color: #d9c8a4;
+  filter: none;
+  font-family: 'Impact', 'Haettenschweiler', 'Arial Narrow', 'Arial Black', sans-serif;
+  font-weight: 900;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  text-shadow: 3px 3px 0 #000, 7px 7px 0 rgba(0, 0, 0, .55);
+  transform: skewX(-5deg) rotate(-1deg);
+}
+
+html[data-theme="cardboard"] .back-btn,
+html[data-theme="cardboard"] .theme-btn,
+html[data-theme="cardboard"] .library-privacy a {
+  color: #e6d8ba;
+  background: linear-gradient(180deg, #6b6252 0%, #3a332a 45%, #221d17 100%);
+  border: 2px solid #8a7a5e;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .12);
+  text-shadow: 1px 1px 0 #000;
+  font-family: 'Impact', 'Haettenschweiler', 'Arial Narrow', 'Arial Black', sans-serif;
+  font-weight: 400;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+html[data-theme="cardboard"] .back-btn:hover,
+html[data-theme="cardboard"] .theme-btn:hover,
+html[data-theme="cardboard"] .library-privacy a:hover {
+  border-color: #b35b2e;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, .85), 0 0 22px rgba(179, 91, 46, .35);
+  transform: translate(-2px, -2px);
+}
+
+html[data-theme="cardboard"] .search-bar {
+  color: #e6d8ba;
+  background: #0d0b09;
+  border: 2px solid #6f6049;
+  border-radius: 0;
+  box-shadow: inset 3px 3px 0 rgba(0, 0, 0, .75), inset 0 0 22px rgba(0, 0, 0, .6);
+  text-shadow: none;
+}
+
+html[data-theme="cardboard"] .search-bar::placeholder {
+  color: #8a7a5e;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+html[data-theme="cardboard"] .search-bar:focus {
+  border-color: #b35b2e;
+  box-shadow: inset 3px 3px 0 rgba(0, 0, 0, .75), 0 0 0 2px rgba(179, 91, 46, .35);
+}
+
+html[data-theme="cardboard"] .library-count {
+  color: #d9c8a4;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .06) 0 2px, rgba(0, 0, 0, .28) 2px 5px, transparent 5px 10px),
+    linear-gradient(180deg, #3a332a 0%, #221d17 55%, #14110d 100%);
+  border: 2px solid #6f6049;
+  border-radius: 0;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .08);
+  font-family: 'Impact', 'Haettenschweiler', 'Arial Narrow', 'Arial Black', sans-serif;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 #000;
+}
+
+html[data-theme="cardboard"] .count-orb {
+  color: #e08a4e;
+  text-shadow: 0 0 12px rgba(179, 91, 46, .8);
+}
+
+html[data-theme="cardboard"] .games-grid {
+  gap: 22px;
+}
+
+html[data-theme="cardboard"] .game-card {
+  color: #d9c8a4;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 2px, rgba(0, 0, 0, .26) 2px 5px, transparent 5px 10px),
+    linear-gradient(160deg, #3a332a 0%, #241f18 60%, #15120e 100%);
+  border: 2px solid #6f6049;
+  border-radius: 0;
+  box-shadow: 7px 7px 0 rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .07);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-theme="cardboard"] .game-card::before { display: none; }
+
+html[data-theme="cardboard"] .game-card:hover,
+html[data-theme="cardboard"] .game-card:focus-visible {
+  background: linear-gradient(160deg, #4a3f32 0%, #2b241c 60%, #171310 100%);
+  border-color: #b35b2e;
+  box-shadow: 9px 9px 0 rgba(0, 0, 0, .75), 0 0 22px rgba(179, 91, 46, .28);
+  transform: translate(-2px, -2px);
+}
+
+html[data-theme="cardboard"] .img-wrapper {
+  border: 1px solid #5a4c39;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .8);
+}
+
+html[data-theme="cardboard"] .img-wrapper::after { display: none; }
+
+html[data-theme="cardboard"] .game-card img {
+  filter: contrast(1.08) saturate(.85) sepia(.12);
+}
+
+html[data-theme="cardboard"] .game-card:hover img {
+  transform: scale(1.04);
+  filter: contrast(1.14) saturate(.95) sepia(.12);
+}
+
+html[data-theme="cardboard"] .game-title,
+html[data-theme="cardboard"] .game-card:hover .game-title {
+  color: #d9c8a4;
+  font-family: 'Impact', 'Haettenschweiler', 'Arial Narrow', 'Arial Black', sans-serif;
+  font-weight: 400;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 #000;
+}
+
+html[data-theme="cardboard"] .game-card:hover .game-title { color: #e08a4e; }
+
+html[data-theme="cardboard"] .theme-swatch {
+  background: linear-gradient(135deg, #d9c8a4 0%, #8a4a2b 38%, #3a332a 68%, #0c0a08 100%);
+  border: 2px solid #6f6049;
+  border-radius: 0;
+  box-shadow: 0 0 0 1px #000;
+}
+
+html[data-theme="cardboard"] .theme-dropdown {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 2px, rgba(0, 0, 0, .26) 2px 5px, transparent 5px 10px),
+    linear-gradient(180deg, #2b241d 0%, #16120e 100%);
+  border: 2px solid #6f6049;
+  border-radius: 0;
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .08);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-theme="cardboard"] .theme-option {
+  color: #d9c8a4;
+  border: 2px solid transparent;
+  border-radius: 0;
+  font-family: 'Trebuchet MS', 'Lucida Console', monospace;
+  letter-spacing: 0;
+  text-transform: none;
+  text-shadow: 1px 1px 0 #000;
+}
+
+html[data-theme="cardboard"] .theme-option small { opacity: .65; }
+
+html[data-theme="cardboard"] .theme-option:hover {
+  background: #3a332a;
+  border-color: #8a7a5e;
+  transform: none;
+}
+
+html[data-theme="cardboard"] .theme-option.active {
+  color: #f3e7cc;
+  background: #8a4a2b;
+  border-color: #b35b2e;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .4);
+}
+
+html[data-theme="cardboard"] .theme-option .check { color: #e08a4e; }
+html[data-theme="cardboard"] .theme-option.active .check { color: #f3e7cc; }
+
+html[data-theme="cardboard"] .no-results { color: #bfae8e; }
+html[data-theme="cardboard"] :focus-visible { outline: 2px solid #b35b2e; outline-offset: 3px; }
+
+@media (max-width: 640px) {
+  html[data-theme="cardboard"] body { background-attachment: scroll; }
+}

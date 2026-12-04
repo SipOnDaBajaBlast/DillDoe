@@ -11,7 +11,7 @@
         (function () {
             try {
                 var saved = localStorage.getItem('dilldoe-theme');
-                if (saved === 'frutiger' || saved === 'pink' || saved === 'ps2' || saved === 'dark' || saved === 'flesh' || saved === 'hub' || saved === 'weezer' || saved === 'modern') {
+                if (saved === 'frutiger' || saved === 'pink' || saved === 'ps2' || saved === 'dark' || saved === 'flesh' || saved === 'hub' || saved === 'weezer' || saved === 'modern' || saved === 'cardboard') {
                     document.documentElement.setAttribute('data-theme', saved);
                 }
             } catch (error) { /* Storage may be blocked; the default theme still works. */ }
@@ -959,6 +959,11 @@
                 <button type="button" class="theme-option" role="menuitemradio" data-theme-option="modern" aria-checked="false">
                     <span class="dot" style="background: #111318;" aria-hidden="true"></span>
                     <span class="meta">Modern<small>Light, quiet and clean</small></span>
+                    <span class="check" aria-hidden="true">✔</span>
+                </button>
+                <button type="button" class="theme-option" role="menuitemradio" data-theme-option="cardboard" aria-checked="false">
+                    <span class="dot" style="background: linear-gradient(135deg, #d9c8a4 0%, #8a4a2b 38%, #3a332a 68%, #0c0a08 100%);" aria-hidden="true"></span>
+                    <span class="meta">Cardboard<small>Rust, scrap metal and old boxes</small></span>
                     <span class="check" aria-hidden="true">✔</span>
                 </button>
             </div>
@@ -1949,6 +1954,10 @@
             modern: {
                 label: 'Modern',
                 bubbles: { highlight: '255, 255, 255', mid: '200, 204, 210', edge: '30, 32, 38' }
+            },
+            cardboard: {
+                label: 'Cardboard',
+                bubbles: { highlight: '216, 201, 168', mid: '138, 74, 43', edge: '12, 10, 8' }
             }
         };
         const DEFAULT_THEME = 'frutiger';

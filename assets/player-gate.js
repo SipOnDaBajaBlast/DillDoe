@@ -488,6 +488,60 @@
       --pg-chip-color: #111318;
     }
 
+    /* Cardboard */
+    html[data-theme="cardboard"] .dd-player-gate {
+      --pg-gate-bg: radial-gradient(65% 45% at 16% 4%, rgba(150, 88, 40, 0.32), transparent 70%),
+                    radial-gradient(55% 45% at 88% 88%, rgba(86, 100, 92, 0.22), transparent 72%),
+                    repeating-linear-gradient(25deg, rgba(0, 0, 0, 0.35) 0 1px, transparent 1px 13px),
+                    linear-gradient(180deg, #1d1811 0%, #0a0907 100%);
+      --pg-gate-color: #d9c8a4;
+      --pg-gate-font: 16px/1.5 'Trebuchet MS', 'Lucida Console', monospace;
+      --pg-deco: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 9px);
+      --pg-card-bg: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 2px, rgba(0, 0, 0, 0.3) 2px 5px, rgba(0, 0, 0, 0) 5px 10px),
+                    linear-gradient(160deg, #4a4136 0%, #2f2820 55%, #1a1611 100%);
+      --pg-card-border: 3px solid #6f6049;
+      --pg-card-radius: 0;
+      --pg-card-shadow: 9px 9px 0 rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(0, 0, 0, 0.55);
+      --pg-title-color: #d9c8a4;
+      --pg-title-shadow: 1px 1px 0 #000;
+      --pg-orb-bg: radial-gradient(ellipse at 35% 12%, #e2d3b1, #b35b2e 40%, #4a2413 74%, #120c07);
+      --pg-dot-bg: linear-gradient(#b5a07a, #3a332a);
+      --pg-content-bg: linear-gradient(180deg, rgba(28, 23, 17, 0.6) 0%, rgba(10, 8, 6, 0.8) 100%);
+      --pg-content-border: 2px solid #4a4134;
+      --pg-content-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55);
+      --pg-h1-color: #e2d3b1;
+      --pg-h1-shadow: 3px 3px 0 #000;
+      --pg-h1-size: clamp(1.6rem, 5.6vw, 2.3rem);
+      --pg-h1-font: 'Impact', 'Haettenschweiler', 'Arial Narrow', sans-serif;
+      --pg-h1-transform: uppercase;
+      --pg-h1-spacing: 0.04em;
+      --pg-text-color: #bfae8e;
+      --pg-note-bg: #241a0d;
+      --pg-note-border: 2px solid #b35b2e;
+      --pg-note-color: #e8c08c;
+      --pg-ban-bg: #1a1611;
+      --pg-ban-border: 2px solid #6f6049;
+      --pg-ban-color: #d9c8a4;
+      --pg-label-color: #c07a45;
+      --pg-label-shadow: 1px 1px 0 #000;
+      --pg-input-bg: #0d0b09;
+      --pg-input-border: 2px solid #6f6049;
+      --pg-input-color: #e6d8ba;
+      --pg-focus: #b35b2e;
+      --pg-btn-bg: linear-gradient(180deg, #a75c33 0%, #7a3f22 55%, #4a2413 100%);
+      --pg-btn-color: #f3e7cc;
+      --pg-btn-border: 2px solid #c07a45;
+      --pg-btn-radius: 0;
+      --pg-btn-shadow: 4px 4px 0 rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --pg-btn-text-shadow: 1px 1px 0 #000;
+      --pg-btn-hover-filter: brightness(1.12);
+      --pg-error-color: #e08a4e;
+      --pg-hint-color: #a89a7d;
+      --pg-chip-bg: #1a1611;
+      --pg-chip-border: 2px solid #6f6049;
+      --pg-chip-color: #d9c8a4;
+    }
+
     @media (max-width: 520px) {
       .dd-player-gate { padding: 12px; }
       .dd-player-content { padding: 18px 16px 20px; }
@@ -538,7 +592,7 @@
   const banCopy = gate.querySelector('.dd-player-ban');
   const defaultTitle = title.textContent;
   const defaultIntro = intro.textContent;
-  const PLAYER_THEMES = new Set(['frutiger', 'pink', 'ps2', 'dark', 'flesh', 'hub', 'weezer', 'modern']);
+  const PLAYER_THEMES = new Set(['frutiger', 'pink', 'ps2', 'dark', 'flesh', 'hub', 'weezer', 'modern', 'cardboard']);
   const THEME_KEY = 'dilldoe-theme';
   let playerReady = false;
   let reportedTheme = '';
