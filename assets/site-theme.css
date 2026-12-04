@@ -5,9 +5,13 @@
    on every page that links this file. Frutiger Aero is the default and keeps
    the hand-written page styles untouched, so everything here starts from
    :not([data-theme="frutiger"]).
+
+   The fallback block below is wrapped in :where() on purpose. It used to be
+   `html[data-theme]:not(...)`, which out-specified every `html[data-theme=
+   "pink"]` block, so every non-Aero theme fell back to the same dark palette.
    ========================================================================= */
 
-html[data-theme]:not([data-theme="frutiger"]) {
+html:where([data-theme]:not([data-theme="frutiger"])) {
     --st-body-bg: #101318;
     --st-body-color: #ffffff;
     --st-body-font: 'Trebuchet MS', 'Segoe UI', 'Lucida Grande', Tahoma, sans-serif;
@@ -65,6 +69,10 @@ html[data-theme]:not([data-theme="frutiger"]) {
     --st-loader-box-border: 2px solid #2c3038;
     --st-loader-box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
     --st-loader-color: #ffffff;
+    --st-selection-bg: #ffffff;
+    --st-selection-color: #101318;
+    --st-scroll-track: #0b0d11;
+    --st-scroll-thumb: #3a4048;
 }
 
 /* ------------------------------- PINK & GREEN ------------------------------ */
@@ -85,10 +93,10 @@ html[data-theme="pink"] {
     --st-titlebar-text-shadow: 0 1px 1px rgba(255, 255, 255, 0.85);
     --st-content-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 235, 245, 0.18) 100%);
     --st-title-size: clamp(1.9rem, 7vw, 3.2rem);
-    --st-title-bg: linear-gradient(180deg, #ffffff 0%, #ffd6eb 35%, #ff5ba8 65%, #25a851 100%);
+    --st-title-bg: linear-gradient(180deg, #ff8cc4 0%, #ff4f9f 40%, #d9237c 70%, #25a851 100%);
     --st-title-clip: text;
     --st-title-fill: transparent;
-    --st-title-filter: drop-shadow(0 3px 6px rgba(180, 30, 100, 0.4)) drop-shadow(0 1px 0 #ffffff);
+    --st-title-filter: drop-shadow(0 1px 0 #ffffff) drop-shadow(0 4px 8px rgba(150, 20, 85, 0.45));
     --st-title-shadow: none;
     --st-subtitle-color: #c0266f;
     --st-subtitle-shadow: 0 1px 3px rgba(255, 255, 255, 0.9);
@@ -119,12 +127,17 @@ html[data-theme="pink"] {
     --st-loader-box-border: 2px solid rgba(255, 255, 255, 0.95);
     --st-loader-box-shadow: 0 15px 40px rgba(255, 90, 160, 0.4), inset 0 2px 6px #ffffff;
     --st-loader-color: #b51f76;
+    --st-selection-bg: #ff52a4;
+    --st-selection-color: #ffffff;
+    --st-scroll-track: #ffe9f4;
+    --st-scroll-thumb: #ff8ec5;
 }
 
 /* ---------------------------------- PS2 ----------------------------------- */
 
 html[data-theme="ps2"] {
     --st-body-bg: linear-gradient(rgba(2, 6, 18, 0.4), rgba(2, 6, 18, 0.72)),
+                   repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, rgba(0, 0, 0, 0) 1px 3px),
                    url('/assets/ps2-boot-background.png') center / cover no-repeat fixed;
     --st-body-color: #e5ecff;
     --st-body-font: Tahoma, Verdana, sans-serif;
@@ -177,6 +190,10 @@ html[data-theme="ps2"] {
     --st-loader-box-border: 1px solid #779cd4;
     --st-loader-box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.5), 0 0 30px rgba(23, 105, 183, 0.25);
     --st-loader-color: #dbe8ff;
+    --st-selection-bg: #244a87;
+    --st-selection-color: #ffffff;
+    --st-scroll-track: #02050e;
+    --st-scroll-thumb: #779cd4;
 }
 
 /* ------------------------------- XBOX 360 --------------------------------- */
@@ -229,6 +246,10 @@ html[data-theme="dark"] {
     --st-loader-box-border: 1px solid rgba(124, 255, 26, 0.5);
     --st-loader-box-shadow: 0 0 30px rgba(124, 255, 26, 0.3);
     --st-loader-color: #b6ff5c;
+    --st-selection-bg: #7cff1a;
+    --st-selection-color: #000000;
+    --st-scroll-track: #000000;
+    --st-scroll-thumb: #2e6b00;
 }
 
 /* ---------------------------------- FLESH --------------------------------- */
@@ -296,12 +317,17 @@ html[data-theme="flesh"] {
     --st-loader-box-border: 2px solid rgba(255, 163, 158, 0.7);
     --st-loader-box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), 0 0 30px rgba(190, 25, 40, 0.35);
     --st-loader-color: #ffd9d3;
+    --st-selection-bg: #8d2830;
+    --st-selection-color: #fff2ee;
+    --st-scroll-track: #1b0204;
+    --st-scroll-thumb: #8d2830;
 }
 
 /* --------------------------------- THE HUB -------------------------------- */
 
 html[data-theme="hub"] {
-    --st-body-bg: linear-gradient(180deg, #000000 0%, #0c0c0c 100%);
+    --st-body-bg: radial-gradient(120% 70% at 50% -12%, rgba(255, 144, 0, 0.22) 0%, rgba(255, 144, 0, 0) 62%),
+                   linear-gradient(180deg, #000000 0%, #0c0c0c 100%);
     --st-body-color: #ffffff;
     --st-text-shadow: none;
     --st-panel-bg: #1a1a1a;
@@ -353,6 +379,10 @@ html[data-theme="hub"] {
     --st-loader-box-border: 2px solid #ff9000;
     --st-loader-box-shadow: 0 0 40px rgba(255, 144, 0, 0.25);
     --st-loader-color: #ff9000;
+    --st-selection-bg: #ff9000;
+    --st-selection-color: #000000;
+    --st-scroll-track: #000000;
+    --st-scroll-thumb: #ff9000;
 }
 
 /* ------------------------------- WEEZER BLUE ------------------------------ */
@@ -414,6 +444,10 @@ html[data-theme="weezer"] {
     --st-loader-box-border: 2px solid #ffffff;
     --st-loader-box-shadow: none;
     --st-loader-color: #0d6e95;
+    --st-selection-bg: #0d6e95;
+    --st-selection-color: #ffffff;
+    --st-scroll-track: #189bcc;
+    --st-scroll-thumb: #ffffff;
 }
 
 /* --------------------------------- MODERN --------------------------------- */
@@ -470,6 +504,10 @@ html[data-theme="modern"] {
     --st-loader-box-border: 1px solid #e7e9ee;
     --st-loader-box-shadow: 0 8px 24px rgba(17, 19, 24, 0.08);
     --st-loader-color: #111318;
+    --st-selection-bg: #111318;
+    --st-selection-color: #ffffff;
+    --st-scroll-track: #eceef2;
+    --st-scroll-thumb: #b9bfca;
 }
 
 /* ------------------------- SHARED PAGE STRUCTURE -------------------------- */
@@ -480,6 +518,30 @@ html[data-theme]:not([data-theme="frutiger"]) body {
     color: var(--st-body-color);
     font-family: var(--st-body-font);
     text-shadow: var(--st-text-shadow);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) ::selection {
+    background: var(--st-selection-bg);
+    color: var(--st-selection-color);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) {
+    scrollbar-color: var(--st-scroll-thumb) var(--st-scroll-track);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) ::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+}
+
+html[data-theme]:not([data-theme="frutiger"]) ::-webkit-scrollbar-track {
+    background: var(--st-scroll-track);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) ::-webkit-scrollbar-thumb {
+    background: var(--st-scroll-thumb);
+    border: 3px solid var(--st-scroll-track);
+    border-radius: 8px;
 }
 
 html[data-theme]:not([data-theme="frutiger"]) .aero-window {
@@ -503,6 +565,7 @@ html[data-theme]:not([data-theme="frutiger"]) .window-title-text {
 
 html[data-theme]:not([data-theme="frutiger"]) .window-content {
     background: var(--st-content-bg);
+    color: var(--st-body-color);
 }
 
 html[data-theme]:not([data-theme="frutiger"]) .metal-title {
@@ -620,4 +683,24 @@ html[data-theme]:not([data-theme="frutiger"]) body > main h2 {
 
 html[data-theme]:not([data-theme="frutiger"]) body > main a {
     color: var(--st-accent);
+}
+
+/* ------------------------------- GAME PAGES ------------------------------- */
+
+/* Every game wrapper (games/*.html) shares this little options bar. */
+html[data-theme]:not([data-theme="frutiger"]) #options a,
+html[data-theme]:not([data-theme="frutiger"]) #options button {
+    background: var(--st-btn-bg);
+    color: var(--st-btn-color);
+    border: var(--st-btn-border);
+    border-radius: var(--st-btn-radius);
+    box-shadow: var(--st-btn-shadow);
+    text-shadow: var(--st-btn-text-shadow);
+    font-family: var(--st-body-font);
+    cursor: pointer;
+}
+
+html[data-theme]:not([data-theme="frutiger"]) #options a:hover,
+html[data-theme]:not([data-theme="frutiger"]) #options button:hover {
+    box-shadow: var(--st-btn-hover-shadow);
 }
