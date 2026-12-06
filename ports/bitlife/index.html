@@ -13,6 +13,11 @@
      and the guest learns the real pixel size through arecomp_resize. */
   #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000}
   canvas{display:block;width:16px;height:9px;background:#000;outline:0}   /* fitCanvas() sets the real box */
+  #ar-loader{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:6;background:#000;transition:opacity .6s}
+  #ar-loader.done{opacity:0;pointer-events:none}
+  #ar-loader-bar{width:min(340px,70vw);height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+  #ar-loader-fill{width:0%;height:100%;border-radius:6px;background:linear-gradient(90deg,#00796b,#8fd6c8);transition:width .25s}
+  #ar-loader-pct{font:600 14px/1 system-ui,sans-serif;color:rgba(255,255,255,.55);letter-spacing:.04em}
   #stage{position:relative}
   .ar-view{position:absolute;border:0;z-index:4;display:none}
   .ar-alert{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);z-index:5}
@@ -67,6 +72,7 @@
 <div id="wrap">
   <div id="stage">
     <canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+    <div id="ar-loader"><div id="ar-loader-bar"><div id="ar-loader-fill"></div></div><div id="ar-loader-pct">Loading 0%</div></div>
   </div>
   <pre id="log"></pre>
   <script>/* the log panel is hidden; add ?log=1 to the URL to show it */ if (!/[?&]log=1/.test(location.search)) document.getElementById('log').style.display = 'none';</script>
@@ -1032,6 +1038,7 @@
      * coordinates, which puts every touch off target). Report the real pixel size once the module is up. */
     onRuntimeInitialized: function () {
       fitCanvas(); arecompAudioStart(); arecompAudioSelfTest();
+      var ld = document.getElementById('ar-loader'); if (ld) ld.classList.add('done');
       /* the part Blobs were only needed to instantiate the wasm and to fill the virtual filesystem: let them go,
        * roughly 754 MB of blob storage. Safe here: both the module and the data files are already in memory. */
       var parts = Module.__parts;
@@ -1144,6 +1151,16 @@
  * and only then inject index.js. onRuntimeInitialized revokes them once the wasm and data files are in memory. */
 (function () {
   var SETS = null;
+  var loaderEl = document.getElementById('ar-loader');
+  var loaderFill = document.getElementById('ar-loader-fill');
+  var loaderPct = document.getElementById('ar-loader-pct');
+  var totalParts = 0, loadedParts = 0;
+  function updateLoader() {
+    if (!totalParts) return;
+    var pct = Math.min(Math.round(loadedParts / totalParts * 100), 100);
+    loaderFill.style.width = pct + '%';
+    loaderPct.textContent = 'Loading ' + pct + '%';
+  }
   /* parts.json is the single source for the split (check_playable.py validates the same file). A parts-only
    * deployment without it cannot know the counts, so it refuses to guess. */
   async function loadManifest() {
@@ -1157,6 +1174,7 @@
                size: Number(e.size), ver: String(e.md5 || '').slice(0, 12),
                type: key === 'wasm' ? 'application/wasm' : 'application/octet-stream' };
     });
+    totalParts = SETS[0].count + SETS[1].count;
     addLog('[parts] manifest: ' + SETS[0].count + ' wasm + ' + SETS[1].count + ' data parts');
   }
   function fail(what) {
@@ -1183,6 +1201,7 @@
       var want = i < set.count ? set.chunk : set.size - set.chunk * (set.count - 1);
       if (blob.size !== want) throw new Error(url + ': ' + blob.size + ' B, expected ' + want + ' B');
       blobs.push(blob);
+      loadedParts++; updateLoader();
       document.title = 'androidrecomp \u00b7 loading ' + set.key + ' ' + i + '/' + set.count;
       if (i === 1 || i === set.count || i % 5 === 0)
         addLog('[parts] ' + set.base + '.part' + i + ' (' + i + '/' + set.count + ')');
@@ -1205,6 +1224,7 @@
       var hasParts = (await fetch('parts.json', { method: 'HEAD', cache: 'no-store' }).catch(function () { return {}; })).ok;
       if (!hasParts && await haveMonoliths()) {
         addLog('[parts] monolithic index.wasm / index.data found; using them');
+        loaderFill.style.width = '100%'; loaderPct.textContent = 'Starting engine…';
         Module.__parts = null;
         loadIndex();
         return;
@@ -1222,6 +1242,7 @@
       }
       Module.__parts = { wasm: urls[0], data: urls[1] };   /* one owner; onRuntimeInitialized revokes + clears it */
       addLog('[parts] ready (' + SETS[0].count + ' wasm + ' + SETS[1].count + ' data parts); starting engine');
+      loaderFill.style.width = '100%'; loaderPct.textContent = 'Starting engine\u2026';
       document.title = 'androidrecomp \u00b7 starting';
       loadIndex();
     } catch (e) {
