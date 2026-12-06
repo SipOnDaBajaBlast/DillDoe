@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#000000" />
+    <title>Google Docs</title>
+    <link rel="icon" href="https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico" type="image/x-icon" />
+    <link rel="shortcut icon" href="https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico" type="image/x-icon" />
+
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        background: #000000;
+        color: #ffffff;
+        overflow: hidden;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+
+      #unity-container {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        background: #000000;
+      }
+
+      #unity-canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        outline: none;
+        background: #000000;
+      }
+
+      #unity-loading-bar {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: #000000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        transition: opacity 0.4s ease;
+      }
+
+      #unity-loading-bar.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      #loading-card {
+        min-width: 320px;
+        max-width: 86vw;
+        padding: 18px 22px 20px;
+        background: rgba(13, 13, 15, 0.96);
+        border: 1px solid #27272a;
+        border-radius: 12px;
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85);
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+      }
+
+      #unity-title {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
+        color: #f472b6;
+      }
+
+      #loading-status {
+        font-size: 14px;
+        font-weight: 600;
+        color: #f4f4f5;
+      }
+
+      #unity-progress-bar-empty {
+        width: 100%;
+        height: 7px;
+        margin-top: 12px;
+        background: #27272a;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      #unity-progress-bar-full {
+        width: 0%;
+        height: 100%;
+        background: #f472b6;
+        transition: width 0.16s ease;
+      }
+
+      #loading-sub {
+        margin-top: 8px;
+        font-size: 11px;
+        color: #71717a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      #unity-warning {
+        position: fixed;
+        left: 50%;
+        top: 12px;
+        transform: translateX(-50%);
+        z-index: 300;
+        display: none;
+        max-width: 90vw;
+        border-radius: 8px;
+        overflow: hidden;
+        font-size: 12px;
+      }
+
+      #hud-bar {
+        position: fixed !important;
+        top: 12px !important;
+        right: 12px !important;
+        display: flex !important;
+        gap: 8px !important;
+        z-index: 2147483647 !important;
+        opacity: 0.65;
+        transition: opacity 0.2s ease;
+        pointer-events: auto !important;
+      }
+
+      #hud-bar:hover {
+        opacity: 1;
+      }
+
+      .hud-btn {
+        background: rgba(18, 18, 22, 0.92) !important;
+        color: #fff !important;
+        border: 1px solid rgba(244, 114, 182, 0.75) !important;
+        border-radius: 6px !important;
+        padding: 6px 12px !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.5px !important;
+        cursor: pointer !important;
+        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .hud-btn:hover {
+        background: #f472b6 !important;
+        color: #111 !important;
+        border-color: #f472b6 !important;
+      }
+    </style>
+
+    <script>
+      (function () {
+        const DOCS_TITLE = "Google Docs";
+        const DOCS_ICON = "https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico";
+
+        function ensureCloak(doc) {
+          const d = doc || document;
+          try {
+            if (d.title !== DOCS_TITLE) d.title = DOCS_TITLE;
+            let link = d.querySelector('link[rel="icon"]');
+            if (!link) {
+              link = d.createElement("link");
+              link.rel = "icon";
+              link.href = DOCS_ICON;
+              (d.head || d.documentElement).appendChild(link);
+            } else if (link.href !== DOCS_ICON) {
+              link.href = DOCS_ICON;
+            }
+          } catch (e) {}
+        }
+
+        function ensureHud() {
+          if (!document.body) return;
+          let hud = document.getElementById("hud-bar");
+          if (!hud) {
+            hud = document.createElement("div");
+            hud.id = "hud-bar";
+            hud.innerHTML =
+              '<button class="hud-btn" id="btn-ab" onclick="openCloakedWindow()">about:blank</button>' +
+              '<button class="hud-btn" id="btn-fs" onclick="toggleFullscreen()">Fullscreen</button>';
+            document.body.appendChild(hud);
+          } else if (hud.parentNode !== document.body || document.body.lastElementChild !== hud) {
+            document.body.appendChild(hud);
+          }
+        }
+
+        ensureCloak(document);
+        window.addEventListener("DOMContentLoaded", () => {
+          ensureCloak(document);
+          ensureHud();
+        });
+        window.addEventListener("load", () => {
+          ensureCloak(document);
+          ensureHud();
+        });
+        setInterval(() => {
+          ensureCloak(document);
+          ensureHud();
+        }, 500);
+      })();
+
+      function openCloakedWindow() {
+        const btn = document.getElementById("btn-ab");
+        const win = window.open("about:blank", "_blank");
+        if (!win || win.closed) {
+          if (btn) {
+            btn.textContent = "Allow Popups!";
+            setTimeout(() => {
+              btn.textContent = "about:blank";
+            }, 3000);
+          }
+          return;
+        }
+
+        try {
+          const clone = document.documentElement.cloneNode(true);
+          clone.querySelectorAll("#hud-bar").forEach((el) => el.remove());
+          win.document.open();
+          win.document.write("<!DOCTYPE html>\n" + clone.outerHTML);
+          win.document.close();
+          win.document.title = "Google Docs";
+        } catch (e) {}
+      }
+
+      function toggleFullscreen() {
+        const target = document.documentElement;
+        if (!document.fullscreenElement) {
+          const req =
+            target.requestFullscreen ||
+            target.webkitRequestFullscreen ||
+            target.mozRequestFullScreen ||
+            target.msRequestFullscreen;
+          if (req) Promise.resolve(req.call(target)).catch(() => {});
+        } else {
+          const exit =
+            document.exitFullscreen ||
+            document.webkitExitFullscreen ||
+            document.mozCancelFullScreen ||
+            document.msExitFullscreen;
+          if (exit) Promise.resolve(exit.call(target)).catch(() => {});
+        }
+      }
+    </script>
+
+    <script>
+      (function () {
+        if (window.__ddlcPlusRouterInstalled) return;
+        window.__ddlcPlusRouterInstalled = true;
+
+        const LOCAL_BASE = "/ports/ddlc-plus/";
+        const PART_BASES = [LOCAL_BASE];
+        const FILE_BASES = [LOCAL_BASE];
+
+        const SPLIT_ENTRIES = [
+          {
+            key: "dokidokiliteratureclubplus-port.data.unityweb",
+            repoPath: "Build/DokiDokiLiteratureClubPlus-Port.data.unityweb",
+            parts: 10
+          },
+          {
+            key: "bgm-coarse.cy",
+            repoPath: "StreamingAssets/AssetBundles/WebGL/bgm-coarse.cy",
+            parts: 3
+          },
+          {
+            key: "bgm-ddlcplus-coarse.cy",
+            repoPath: "StreamingAssets/AssetBundles/WebGL/bgm-ddlcplus-coarse.cy",
+            parts: 2
+          },
+          {
+            key: "end_text.cy",
+            repoPath: "StreamingAssets/AssetBundles/WebGL/end_text.cy",
+            parts: 4
+          },
+          {
+            key: "gallery_images.cy",
+            repoPath: "StreamingAssets/AssetBundles/WebGL/gallery_images.cy",
+            parts: 8
+          },
+          {
+            key: "gallery_thumbnails.cy",
+            repoPath: "StreamingAssets/AssetBundles/WebGL/gallery_thumbnails.cy",
+            parts: 2
+          },
+          {
+            key: "gui.cy",
+            repoPath: "StreamingAssets/AssetBundles/WebGL/gui.cy",
+            parts: 8
+          },
+          {
+            key: "poem_special.cy",
+            repoPath: "StreamingAssets/AssetBundles/WebGL/poem_special.cy",
+            parts: 2
+          }
+        ];
+
+        const assembledBufferCache = new Map();
+        const assembledBlobUrlCache = new Map();
+        const assembledInflight = new Map();
+
+        const origXhrOpen = XMLHttpRequest.prototype.open;
+        const origXhrSend = XMLHttpRequest.prototype.send;
+        const origXhrSetHeader = XMLHttpRequest.prototype.setRequestHeader;
+        const origXhrOverrideMime = XMLHttpRequest.prototype.overrideMimeType;
+
+        function normalizeUrlString(input) {
+          let s = "";
+          if (typeof input === "string") s = input;
+          else if (input instanceof URL) s = input.href;
+          else if (input && typeof input.url === "string") s = input.url;
+          else s = String(input || "");
+          return s.replace(/\0/g, "").trim();
+        }
+
+        function safeDecode(str) {
+          try {
+            return decodeURIComponent(str);
+          } catch (e) {
+            return str;
+          }
+        }
+
+        function resolveRelPath(rawInput) {
+          const rawUrl = normalizeUrlString(rawInput);
+          if (!rawUrl || /^(blob:|data:)/i.test(rawUrl)) return null;
+
+          const decoded = safeDecode(rawUrl).replace(/\0/g, "").split("?")[0].split("#")[0].trim();
+
+          const repoMatch = decoded.match(/\/ddlc-plus-port(?:@main|\/main)?\/(.+)$/i);
+          if (repoMatch) return repoMatch[1].replace(/^\/+/, "");
+
+          const previewMatch = decoded.match(/https?:\/\/[^/]+\/preview\/[^/]+\/[^/]+\/(.+)$/i);
+          if (previewMatch) return previewMatch[1].replace(/^\/+/, "");
+
+          const atariMatch = decoded.match(/https?:\/\/[^/]*atari-embeds\.googleusercontent\.com\/embeds\/[^/]+\/(.+)$/i);
+          if (atariMatch) return atariMatch[1].replace(/^\/+/, "");
+
+          if (/^(https?:\/\/cdn\.jsdelivr\.net|https?:\/\/raw\.githubusercontent\.com)/i.test(decoded)) {
+            for (const b of FILE_BASES) {
+              if (decoded.startsWith(b)) return decoded.slice(b.length).replace(/^\/+/, "");
+            }
+            return null;
+          }
+
+          try {
+            if (window.location && window.location.origin && window.location.origin !== "null") {
+              const prefix = window.location.origin + "/";
+              if (decoded.startsWith(prefix)) {
+                const rel = decoded.slice(prefix.length).replace(/^\/+/, "");
+                // This copy lives in /games/, so Build/ and StreamingAssets/ arrive
+                // prefixed with that folder; the repository they are read from is not.
+                if (rel.startsWith("games/")) return rel.slice("games/".length);
+                if (rel.startsWith("ports/ddlc-plus/")) return rel.slice("ports/ddlc-plus/".length);
+                return rel;
+              }
+            }
+          } catch (e) {}
+
+          if (!/^(https?:\/\/)/i.test(decoded)) {
+            return decoded.replace(/^\.?\//, "");
+          }
+
+          return null;
+        }
+
+        function getSplitEntry(rawInput, relPath) {
+          const combined = (safeDecode(normalizeUrlString(rawInput)) + " " + (relPath || ""))
+            .replace(/\0/g, "")
+            .toLowerCase();
+
+          for (const entry of SPLIT_ENTRIES) {
+            if (combined.includes("/" + entry.key) || combined.startsWith(entry.key) || combined.endsWith(entry.key)) {
+              return entry;
+            }
+          }
+          return null;
+        }
+
+        function encodeRepoPath(relPath) {
+          return relPath
+            .replace(/\0/g, "")
+            .trim()
+            .split("/")
+            .map((seg) => encodeURIComponent(seg))
+            .join("/");
+        }
+
+        const baseFetch = window.fetch.bind(window);
+
+        async function fetchSingleFile(relPath, onChunkBytes, basesOverride) {
+          const bases = basesOverride || FILE_BASES;
+          const encoded = encodeRepoPath(relPath);
+          let lastErr;
+          for (const base of bases) {
+            const url = base + encoded;
+            try {
+              const res = await baseFetch(url, { method: "GET", mode: "cors", credentials: "omit" });
+              if (!res.ok) {
+                lastErr = new Error(`HTTP ${res.status} for ${url}`);
+                continue;
+              }
+              if (onChunkBytes && res.body) {
+                const reader = res.body.getReader();
+                const chunks = [];
+                let total = 0;
+                for (;;) {
+                  const { done, value } = await reader.read();
+                  if (done) break;
+                  chunks.push(value);
+                  total += value.byteLength;
+                  onChunkBytes(value.byteLength);
+                }
+                const out = new Uint8Array(total);
+                let offset = 0;
+                for (const c of chunks) {
+                  out.set(c, offset);
+                  offset += c.byteLength;
+                }
+                return out.buffer;
+              }
+              return await res.arrayBuffer();
+            } catch (e) {
+              lastErr = e;
+            }
+          }
+          throw lastErr || new Error("Failed to fetch " + relPath);
+        }
+
+        async function getAssembledAsset(entry, onProgress) {
+          const cacheKey = entry.repoPath.toLowerCase();
+          if (assembledBufferCache.has(cacheKey)) {
+            return {
+              buffer: assembledBufferCache.get(cacheKey),
+              blobUrl: assembledBlobUrlCache.get(cacheKey)
+            };
+          }
+          if (assembledInflight.has(cacheKey)) {
+            return assembledInflight.get(cacheKey);
+          }
+
+          const task = (async () => {
+            try {
+              let loadedBytes = 0;
+              const indices = Array.from({ length: entry.parts }, (_, i) => i + 1);
+              const buffers = await Promise.all(
+                indices.map((partIdx) =>
+                  fetchSingleFile(
+                    `${entry.repoPath}.part${partIdx}`,
+                    (delta) => {
+                      loadedBytes += delta;
+                      if (onProgress) onProgress(loadedBytes, entry.parts * 19 * 1048576);
+                    },
+                    PART_BASES
+                  )
+                )
+              );
+
+              const totalBytes = buffers.reduce((sum, b) => sum + b.byteLength, 0);
+              const merged = new Uint8Array(totalBytes);
+              let offset = 0;
+              for (const b of buffers) {
+                merged.set(new Uint8Array(b), offset);
+                offset += b.byteLength;
+              }
+
+              const buf = merged.buffer;
+              const blobUrl = URL.createObjectURL(new Blob([buf], { type: "application/octet-stream" }));
+              assembledBufferCache.set(cacheKey, buf);
+              assembledBlobUrlCache.set(cacheKey, blobUrl);
+              return { buffer: buf, blobUrl };
+            } finally {
+              assembledInflight.delete(cacheKey);
+            }
+          })();
+
+          assembledInflight.set(cacheKey, task);
+          return task;
+        }
+
+        function getAssembledBlobUrlSync(entry) {
+          const cacheKey = entry.repoPath.toLowerCase();
+          if (assembledBlobUrlCache.has(cacheKey)) {
+            return assembledBlobUrlCache.get(cacheKey);
+          }
+
+          const chunks = [];
+          let totalBytes = 0;
+
+          for (let partIdx = 1; partIdx <= entry.parts; partIdx++) {
+            const relPart = `${entry.repoPath}.part${partIdx}`;
+            const encoded = encodeRepoPath(relPart);
+            let partBytes = null;
+
+            for (const base of PART_BASES) {
+              const partXhr = new XMLHttpRequest();
+              origXhrOpen.call(partXhr, "GET", base + encoded, false);
+              origXhrOverrideMime.call(partXhr, "text/plain; charset=x-user-defined");
+              origXhrSend.call(partXhr, null);
+
+              if (partXhr.status >= 200 && partXhr.status < 300) {
+                const txt = partXhr.responseText || "";
+                const arr = new Uint8Array(txt.length);
+                for (let j = 0; j < txt.length; j++) {
+                  arr[j] = txt.charCodeAt(j) & 0xff;
+                }
+                partBytes = arr;
+                break;
+              }
+            }
+
+            if (!partBytes) {
+              throw new Error("Sync fetch failed for " + relPart);
+            }
+            chunks.push(partBytes);
+            totalBytes += partBytes.byteLength;
+          }
+
+          const merged = new Uint8Array(totalBytes);
+          let offset = 0;
+          for (const c of chunks) {
+            merged.set(c, offset);
+            offset += c.byteLength;
+          }
+
+          const buf = merged.buffer;
+          const blobUrl = URL.createObjectURL(new Blob([buf], { type: "application/octet-stream" }));
+          assembledBufferCache.set(cacheKey, buf);
+          assembledBlobUrlCache.set(cacheKey, blobUrl);
+          return blobUrl;
+        }
+
+        window.__prewarmDdlcBundles = function () {
+          ["bgm-coarse.cy", "gui.cy"].forEach((key) => {
+            const entry = SPLIT_ENTRIES.find((e) => e.key === key);
+            if (entry) getAssembledAsset(entry).catch(() => {});
+          });
+        };
+
+        // 1. Intercept fetch()
+        window.fetch = async function (input, init) {
+          const rawUrl = normalizeUrlString(input);
+          if (/^(blob:|data:)/i.test(rawUrl)) {
+            return baseFetch(rawUrl, init);
+          }
+
+          const relPath = resolveRelPath(rawUrl);
+          const splitEntry = getSplitEntry(rawUrl, relPath);
+
+          if (splitEntry) {
+            const { buffer } = await getAssembledAsset(splitEntry);
+            return new Response(buffer, {
+              status: 200,
+              statusText: "OK",
+              headers: {
+                "Content-Type": "application/octet-stream",
+                "Content-Length": String(buffer.byteLength)
+              }
+            });
+          }
+
+          if (!relPath) {
+            return baseFetch(input, init);
+          }
+
+          const buf = await fetchSingleFile(relPath);
+          return new Response(buf, {
+            status: 200,
+            statusText: "OK",
+            headers: {
+              "Content-Length": String(buf.byteLength)
+            }
+          });
+        };
+
+        // 2. Intercept XMLHttpRequest (supports split + unsplit, async + sync, with RAW_BASE -> JSDELIVR_BASE fallback)
+        XMLHttpRequest.prototype.open = function (method, url, asyncFlag, ...rest) {
+          this._ddlcMethod = (method || "GET").replace(/\0/g, "").trim().toUpperCase();
+          this._ddlcRawUrl = normalizeUrlString(url);
+          this._ddlcAsync = asyncFlag !== false;
+          this._ddlcRelPath = resolveRelPath(this._ddlcRawUrl);
+          this._ddlcSplitEntry = getSplitEntry(this._ddlcRawUrl, this._ddlcRelPath);
+          this._ddlcMimeOverride = null;
+
+          if (this._ddlcSplitEntry) {
+            return;
+          }
+
+          const targetUrl = this._ddlcRelPath ? RAW_BASE + encodeRepoPath(this._ddlcRelPath) : this._ddlcRawUrl;
+          return origXhrOpen.call(this, this._ddlcMethod, targetUrl, this._ddlcAsync, ...rest);
+        };
+
+        XMLHttpRequest.prototype.setRequestHeader = function (name, value) {
+          if (this._ddlcSplitEntry) return;
+          return origXhrSetHeader.call(this, name, value);
+        };
+
+        XMLHttpRequest.prototype.overrideMimeType = function (mime) {
+          this._ddlcMimeOverride = mime;
+          if (this._ddlcSplitEntry) return;
+          return origXhrOverrideMime.call(this, mime);
+        };
+
+        XMLHttpRequest.prototype.send = function (body) {
+          if (this._ddlcSplitEntry) {
+            const xhr = this;
+            const entry = this._ddlcSplitEntry;
+            const method = this._ddlcMethod === "HEAD" ? "GET" : this._ddlcMethod;
+
+            if (!this._ddlcAsync) {
+              const blobUrl = getAssembledBlobUrlSync(entry);
+              origXhrOpen.call(xhr, method, blobUrl, false);
+              if (xhr._ddlcMimeOverride) {
+                origXhrOverrideMime.call(xhr, xhr._ddlcMimeOverride);
+              }
+              return origXhrSend.call(xhr, null);
+            }
+
+            const subEl = document.getElementById("loading-sub");
+            if (subEl && document.getElementById("unity-loading-bar")) {
+              subEl.textContent = "Downloading " + entry.repoPath.split("/").pop() + "…";
+            }
+
+            getAssembledAsset(entry, (loaded, total) => {
+              const ev = new ProgressEvent("progress", {
+                lengthComputable: true,
+                loaded,
+                total
+              });
+              if (typeof xhr.onprogress === "function") xhr.onprogress(ev);
+              xhr.dispatchEvent(ev);
+            })
+              .then(({ blobUrl }) => {
+                origXhrOpen.call(xhr, method, blobUrl, true);
+                if (xhr._ddlcMimeOverride) {
+                  origXhrOverrideMime.call(xhr, xhr._ddlcMimeOverride);
+                }
+                origXhrSend.call(xhr, null);
+              })
+              .catch(() => {
+                origXhrOpen.call(xhr, method, RAW_BASE + encodeRepoPath(entry.repoPath) + ".missing", true);
+                origXhrSend.call(xhr, null);
+              });
+            return;
+          }
+
+          // Unsplit synchronous XHR fallback: if RAW_BASE fails, retry JSDELIVR_BASE
+          if (!this._ddlcAsync && this._ddlcRelPath) {
+            origXhrSend.call(this, body);
+            if (this.status < 200 || this.status >= 300) {
+              const fallbackUrl = JSDELIVR_BASE + encodeRepoPath(this._ddlcRelPath);
+              origXhrOpen.call(this, this._ddlcMethod, fallbackUrl, false);
+              if (this._ddlcMimeOverride) {
+                origXhrOverrideMime.call(this, this._ddlcMimeOverride);
+              }
+              origXhrSend.call(this, body);
+            }
+            return;
+          }
+
+          return origXhrSend.call(this, body);
+        };
+
+        // Web Audio Auto-Unlock
+        const audioCtxs = [];
+        const OrigAudioContext = window.AudioContext || window.webkitAudioContext;
+        if (OrigAudioContext) {
+          const PatchedAudioContext = function (opts) {
+            const ctx = new OrigAudioContext(opts);
+            audioCtxs.push(ctx);
+            return ctx;
+          };
+          PatchedAudioContext.prototype = OrigAudioContext.prototype;
+          window.AudioContext = PatchedAudioContext;
+          if (window.webkitAudioContext) window.webkitAudioContext = PatchedAudioContext;
+
+          const resumeAll = () => {
+            audioCtxs.forEach((c) => {
+              if (c && c.state === "suspended") c.resume().catch(() => {});
+            });
+          };
+          window.addEventListener("pointerdown", resumeAll, { passive: true });
+          window.addEventListener("keydown", resumeAll, { passive: true });
+        }
+      })();
+    </script>
+  </head>
+
+  <body>
+    <div id="hud-bar">
+      <a class="hud-btn" id="btn-back" href="/games">&#8592; Library</a>
+      <button class="hud-btn" id="btn-ab" onclick="openCloakedWindow()">about:blank</button>
+      <button class="hud-btn" id="btn-fs" onclick="toggleFullscreen()">Fullscreen</button>
+    </div>
+
+    <div id="unity-container">
+      <canvas id="unity-canvas" width="1280" height="720" tabindex="-1"></canvas>
+      <div id="unity-loading-bar">
+        <div id="loading-card">
+          <span id="unity-title">Doki Doki Literature Club Plus</span>
+          <div id="loading-status">Loading… 0%</div>
+          <div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div>
+          <div id="loading-sub">Downloading the game files…</div>
+        </div>
+      </div>
+      <div id="unity-warning"></div>
+    </div>
+
+    <script>
+      const MAX_DPR = 1.25;
+      const canvas = document.querySelector("#unity-canvas");
+      const loadingBar = document.querySelector("#unity-loading-bar");
+      const loadingStatus = document.querySelector("#loading-status");
+      const loadingSub = document.querySelector("#loading-sub");
+      const progressBarFull = document.querySelector("#unity-progress-bar-full");
+      const warningBanner = document.querySelector("#unity-warning");
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+        const w = Math.max(640, Math.round((window.innerWidth || 1280) * dpr));
+        const h = Math.max(360, Math.round((window.innerHeight || 720) * dpr));
+        canvas.width = w;
+        canvas.height = h;
+      }
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+
+      function unityShowBanner(msg, type) {
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? "block" : "none";
+        }
+        const div = document.createElement("div");
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type === "error") {
+          div.style.cssText = "background: #ef4444; color: #fff; padding: 10px 14px; font-weight: 600;";
+        } else {
+          if (type === "warning") {
+            div.style.cssText = "background: #facc15; color: #111; padding: 10px 14px; font-weight: 600;";
+          }
+          setTimeout(() => {
+            if (div.parentNode) warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      const buildUrl = "Build";
+      const config = {
+        arguments: [],
+        dataUrl: buildUrl + "/DokiDokiLiteratureClubPlus-Port.data.unityweb",
+        frameworkUrl: buildUrl + "/DokiDokiLiteratureClubPlus-Port.framework.js.unityweb",
+        codeUrl: buildUrl + "/DokiDokiLiteratureClubPlus-Port.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "Team Salvato",
+        productName: "Doki Doki Literature Club Plus",
+        productVersion: "0.1.2417881",
+        showBanner: unityShowBanner,
+        matchWebGLToCanvasSize: false,
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, MAX_DPR)
+      };
+
+      (async function bootDdlcPlus() {
+        const BASES = ["/ports/ddlc-plus/"];
+
+        let loaderCode = null;
+        let lastErr = null;
+        for (const base of BASES) {
+          try {
+            const res = await fetch(base + "Build/DokiDokiLiteratureClubPlus-Port.loader.js");
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            loaderCode = await res.text();
+            break;
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+
+        if (!loaderCode) {
+          loadingStatus.textContent = "Failed to load loader";
+          loadingSub.textContent = (lastErr && lastErr.message) || "Network error";
+          return;
+        }
+
+        const blobUrl = URL.createObjectURL(
+          new Blob([loaderCode + "\n//# sourceURL=DokiDokiLiteratureClubPlus-Port.loader.js"], {
+            type: "application/javascript"
+          })
+        );
+
+        const script = document.createElement("script");
+        script.src = blobUrl;
+        script.onload = () => {
+          URL.revokeObjectURL(blobUrl);
+          loadingSub.textContent = "Downloading 10 data chunks and WASM…";
+          if (typeof window.__prewarmDdlcBundles === "function") {
+            window.__prewarmDdlcBundles();
+          }
+          createUnityInstance(canvas, config, (progress) => {
+            const pct = Math.min(100, Math.round(progress * 100));
+            progressBarFull.style.width = pct + "%";
+            loadingStatus.textContent = `Loading… ${pct}%`;
+            if (pct >= 90) {
+              loadingSub.textContent = "Decompressing & initializing engine…";
+            }
+          })
+            .then((unityInstance) => {
+              window.unityInstance = unityInstance;
+              loadingBar.classList.add("hidden");
+              setTimeout(() => {
+                loadingBar.style.display = "none";
+              }, 450);
+              canvas.focus();
+            })
+            .catch((message) => {
+              loadingStatus.textContent = "Startup Error";
+              loadingSub.textContent = String(message);
+              unityShowBanner(String(message), "error");
+            });
+        };
+        document.body.appendChild(script);
+      })();
+    </script>
+  </body>
+</html>

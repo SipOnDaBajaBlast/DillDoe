@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="cross-origin-isolation" content="unneeded">
+<title>Human Fall Flat · DillDoe</title>
+<meta name="description" content="Play Human Fall Flat in your browser on DillDoe.">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;font:16px Arial,sans-serif;color:#fff;background:linear-gradient(150deg,#1b2733,#080b17)}
+  header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem;background:#0008}
+  a{color:#bceaff}
+  main{max-width:1280px;margin:1rem auto;padding:0 1rem}
+  h1{font-size:clamp(2rem,6vw,4rem);margin:.5rem 0}
+  button{cursor:pointer;background:#e5bb43;color:#161620;border:0;border-radius:.65rem;padding:.8rem 1.3rem;font-size:1rem;font-weight:700}
+  #stage{display:none;position:relative;width:100%;aspect-ratio:16/9;background:#000;border:2px solid #ffffff4d;border-radius:.6rem;overflow:hidden}
+  #stage:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;border:0;border-radius:0}
+  #stage iframe{width:100%;height:100%;border:0}
+  p{line-height:1.5;max-width:70ch}
+  #fullscreen[hidden],#loader[hidden]{display:none}
+  #loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#080b17;padding:20px}
+  #loader-card{width:min(440px,100%);background:#111826;border:1px solid #243048;border-radius:14px;padding:20px 22px}
+  #loader-title{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#e5bb43}
+  #loader-status{margin-top:9px;font-size:15px;font-weight:700}
+  #loader-track{margin-top:13px;height:8px;border-radius:999px;background:#1e2839;overflow:hidden}
+  #loader-fill{height:100%;width:8%;background:linear-gradient(90deg,#e5bb43,#8ad0ff);transition:width .5s ease}
+  #loader-sub{margin-top:9px;font-size:12px;color:#93a3bd}
+</style>
+</head>
+<body>
+<header><a href="/games">← Game Library</a><strong>Human Fall Flat</strong><button id="fullscreen" type="button" hidden>Fullscreen</button></header>
+<main>
+  <section id="intro">
+    <h1>Human Fall Flat</h1>
+    <p>The first visit downloads several gigabytes of level files and keeps them in the browser, so give it a few minutes and some free disk space. The game's own loading screen shows the download as it happens.</p>
+    <button id="play" type="button">Play game</button>
+  </section>
+  <div id="stage" aria-label="Human Fall Flat game">
+    <div id="loader">
+      <div id="loader-card">
+        <div id="loader-title">Human Fall Flat</div>
+        <div id="loader-status">Starting the game…</div>
+        <div id="loader-track"><div id="loader-fill"></div></div>
+        <div id="loader-sub">Connecting to the level download…</div>
+      </div>
+    </div>
+  </div>
+  <p id="status" role="status"></p>
+</main>
+<script>
+  (function () {
+    var stage = document.getElementById('stage');
+    var loader = document.getElementById('loader');
+    var fill = document.getElementById('loader-fill');
+    var status = document.getElementById('loader-status');
+    var sub = document.getElementById('loader-sub');
+    var note = document.getElementById('status');
+    var steps = [
+      [22, 'Loading the game page…', 'Fetching the port from its host…'],
+      [48, 'Downloading game files…', 'The game screen shows the exact progress.'],
+      [71, 'Preparing the engine…', 'The first visit takes the longest.'],
+      [88, 'Almost ready…', 'Levels keep downloading in the background.']
+    ];
+    var step = 0;
+    var ticker = null;
+
+    document.getElementById('fullscreen').onclick = function () { stage.requestFullscreen(); };
+    document.getElementById('play').onclick = function () {
+      var frame = document.createElement('iframe');
+      frame.src = 'https://down1oads.github.io/HumanFallFlat-WebPort/';
+      frame.title = 'Human Fall Flat';
+      frame.allow = 'fullscreen; autoplay; gamepad; cross-origin-isolated';
+      frame.allowFullscreen = true;
+      frame.onload = function () {
+        clearInterval(ticker);
+        fill.style.width = '100%';
+        status.textContent = 'Game page ready';
+        note.textContent = 'The game is downloading its level files. Its loading screen shows the progress, and the Skip button starts playing sooner.';
+        setTimeout(function () { loader.hidden = true; }, 600);
+      };
+      frame.onerror = function () {
+        clearInterval(ticker);
+        status.textContent = 'The game could not load';
+        sub.textContent = 'Check your connection and try again.';
+      };
+      stage.appendChild(frame);
+      stage.style.display = 'block';
+      document.getElementById('intro').hidden = true;
+      document.getElementById('fullscreen').hidden = false;
+      ticker = setInterval(function () {
+        var next = steps[step++];
+        if (!next) { clearInterval(ticker); return; }
+        fill.style.width = next[0] + '%';
+        status.textContent = next[1];
+        sub.textContent = next[2];
+      }, 3500);
+      frame.focus();
+    };
+  })();
+</script>
+</body>
+</html>
