@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- threads need cross-origin isolation; this adds the COOP/COEP headers on hosts that cannot (see the file) -->
-<script src="coi-serviceworker.js"></script>
+<!-- coi-serviceworker removed: Cloudflare Pages serves COOP/COEP headers -->
 <script>
   /* Pages served from a host listed here get the content packs (assets/) and the relay for the game's network
    * requests and in-game web pages (androidrecomp/relay) from that Cloudflare Pages site. Anywhere else
