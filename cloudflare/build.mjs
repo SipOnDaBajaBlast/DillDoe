@@ -17,7 +17,7 @@ const publicRoot=path.join(project,'public');
 if(path.resolve(output)!==path.resolve(project,'dist')||path.dirname(output)!==project)throw new Error('Unsafe build directory');
 function addAds(html){
  if(html.includes('/assets/ads.js'))return html;
- const script='<script src="/assets/ads.js" defer></script>';
+ const script='<script src="/assets/ads.js?v=2" defer></script>';
  return /<\/body\s*>/i.test(html)?html.replace(/<\/body\s*>/i,script+'</body>'):html+script;
 }
 function addPlayerGate(html){
