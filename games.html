@@ -1816,6 +1816,120 @@
     <p id="noResults" class="no-results" hidden>No games found. Try another search.</p>
     <footer class="library-privacy"><a href="/privacy.html">Privacy</a></footer>
 
+    <!-- WIN98 AD WINDOW -->
+    <div id="win98-ad" class="win98-window">
+        <div class="win98-titlebar" id="win98-titlebar">
+            <span class="win98-titlebar-icon">📢</span>
+            <span class="win98-titlebar-text">Advertisement</span>
+            <div class="win98-titlebar-buttons">
+                <button class="win98-btn win98-minimize" title="Minimize" onclick="document.getElementById('win98-ad-body').hidden=!document.getElementById('win98-ad-body').hidden">_</button>
+                <button class="win98-btn win98-close" title="Close" onclick="document.getElementById('win98-ad').style.display='none'">×</button>
+            </div>
+        </div>
+        <div class="win98-body" id="win98-ad-body">
+            <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/6da1f3a49b8cb6e893544d180f21b9f2"></script>
+            <div id="container-6da1f3a49b8cb6e893544d180f21b9f2"></div>
+        </div>
+    </div>
+    <style>
+        .win98-window {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            width: 340px;
+            background: #c0c0c0;
+            border-top: 2px solid #fff;
+            border-left: 2px solid #fff;
+            border-right: 2px solid #404040;
+            border-bottom: 2px solid #404040;
+            box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080, 4px 4px 10px rgba(0,0,0,.35);
+            font-family: 'MS Sans Serif', 'Microsoft Sans Serif', Tahoma, Geneva, sans-serif;
+            user-select: none;
+        }
+        .win98-titlebar {
+            background: linear-gradient(90deg, #000080, #1084d0);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            padding: 2px 3px;
+            gap: 4px;
+            cursor: grab;
+            height: 22px;
+        }
+        .win98-titlebar:active { cursor: grabbing; }
+        .win98-titlebar-icon { font-size: 12px; line-height: 1; }
+        .win98-titlebar-text { flex: 1; font-size: 12px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .win98-titlebar-buttons { display: flex; gap: 2px; }
+        .win98-btn {
+            width: 16px; height: 14px; font-size: 10px; line-height: 1;
+            background: #c0c0c0; color: #000; border: none; padding: 0;
+            border-top: 1px solid #fff; border-left: 1px solid #fff;
+            border-right: 1px solid #404040; border-bottom: 1px solid #404040;
+            box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            font-family: inherit; font-weight: 700;
+        }
+        .win98-btn:active {
+            border-top: 1px solid #404040; border-left: 1px solid #404040;
+            border-right: 1px solid #fff; border-bottom: 1px solid #fff;
+            box-shadow: inset 1px 1px 0 #808080;
+        }
+        .win98-body {
+            padding: 6px;
+            background: #c0c0c0;
+            border-top: 1px solid #808080;
+            min-height: 60px;
+            overflow: hidden;
+        }
+        @media (max-width: 500px) {
+            .win98-window { width: calc(100vw - 20px); right: 10px; bottom: 10px; }
+        }
+    </style>
+    <script>
+        (function() {
+            const win = document.getElementById('win98-ad');
+            const bar = document.getElementById('win98-titlebar');
+            let dragging = false, ox, oy;
+            bar.addEventListener('mousedown', function(e) {
+                if (e.target.closest('.win98-btn')) return;
+                dragging = true;
+                const rect = win.getBoundingClientRect();
+                ox = e.clientX - rect.left;
+                oy = e.clientY - rect.top;
+                win.style.right = 'auto';
+                win.style.bottom = 'auto';
+                win.style.left = rect.left + 'px';
+                win.style.top = rect.top + 'px';
+            });
+            document.addEventListener('mousemove', function(e) {
+                if (!dragging) return;
+                win.style.left = Math.max(0, Math.min(window.innerWidth - 50, e.clientX - ox)) + 'px';
+                win.style.top = Math.max(0, Math.min(window.innerHeight - 30, e.clientY - oy)) + 'px';
+            });
+            document.addEventListener('mouseup', function() { dragging = false; });
+            bar.addEventListener('touchstart', function(e) {
+                if (e.target.closest('.win98-btn')) return;
+                dragging = true;
+                const rect = win.getBoundingClientRect();
+                const t = e.touches[0];
+                ox = t.clientX - rect.left;
+                oy = t.clientY - rect.top;
+                win.style.right = 'auto';
+                win.style.bottom = 'auto';
+                win.style.left = rect.left + 'px';
+                win.style.top = rect.top + 'px';
+            }, {passive: true});
+            document.addEventListener('touchmove', function(e) {
+                if (!dragging) return;
+                const t = e.touches[0];
+                win.style.left = Math.max(0, Math.min(window.innerWidth - 50, t.clientX - ox)) + 'px';
+                win.style.top = Math.max(0, Math.min(window.innerHeight - 30, t.clientY - oy)) + 'px';
+            }, {passive: true});
+            document.addEventListener('touchend', function() { dragging = false; });
+        })();
+    </script>
+
     <!-- LIBRARY MUSIC -->
     <audio id="musicDefault" src="sycxphant%20-%20Nirvana%20-%20Something%20In%20The%20Way%20slowed%20x%20reverb.m4a" loop preload="auto"></audio>
     <audio id="musicWeezer" src="Weezer%20-%20Across%20The%20Sea.mp3" loop preload="auto"></audio>
