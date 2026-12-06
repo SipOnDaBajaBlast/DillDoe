@@ -409,7 +409,14 @@
         }
 
         function encodeRepoPath(relPath) {
-          return relPath
+          // Requests can arrive already percent-encoded ("label%20renpymain.cy");
+          // decode first so encoding it again cannot turn %20 into %2520 and miss
+          // bundles whose names contain spaces.
+          let decoded = String(relPath == null ? "" : relPath);
+          try {
+            decoded = decodeURIComponent(decoded);
+          } catch (e) {}
+          return decoded
             .replace(/\0/g, "")
             .trim()
             .split("/")
@@ -425,34 +432,42 @@
           let lastErr;
           for (const base of bases) {
             const url = base + encoded;
-            try {
-              const res = await baseFetch(url, { method: "GET", mode: "cors", credentials: "omit" });
-              if (!res.ok) {
-                lastErr = new Error(`HTTP ${res.status} for ${url}`);
-                continue;
-              }
-              if (onChunkBytes && res.body) {
-                const reader = res.body.getReader();
-                const chunks = [];
-                let total = 0;
-                for (;;) {
-                  const { done, value } = await reader.read();
-                  if (done) break;
-                  chunks.push(value);
-                  total += value.byteLength;
-                  onChunkBytes(value.byteLength);
+            for (let attempt = 1; attempt <= 3; attempt++) {
+              try {
+                const res = await baseFetch(url, { method: "GET", mode: "cors", credentials: "omit" });
+                if (!res.ok) {
+                  lastErr = new Error(`HTTP ${res.status} for ${url}`);
+                  // A missing file will not appear on a retry; a dropped or
+                  // throttled transfer might, so only retry transient failures.
+                  if (res.status >= 400 && res.status < 500) break;
+                  throw lastErr;
                 }
-                const out = new Uint8Array(total);
-                let offset = 0;
-                for (const c of chunks) {
-                  out.set(c, offset);
-                  offset += c.byteLength;
+                if (onChunkBytes && res.body) {
+                  const reader = res.body.getReader();
+                  const chunks = [];
+                  let total = 0;
+                  for (;;) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    chunks.push(value);
+                    total += value.byteLength;
+                    onChunkBytes(value.byteLength);
+                  }
+                  const out = new Uint8Array(total);
+                  let offset = 0;
+                  for (const c of chunks) {
+                    out.set(c, offset);
+                    offset += c.byteLength;
+                  }
+                  return out.buffer;
                 }
-                return out.buffer;
+                return await res.arrayBuffer();
+              } catch (e) {
+                lastErr = e;
+                if (attempt < 3) {
+                  await new Promise((resolve) => setTimeout(resolve, 400 * attempt));
+                }
               }
-              return await res.arrayBuffer();
-            } catch (e) {
-              lastErr = e;
             }
           }
           throw lastErr || new Error("Failed to fetch " + relPath);
