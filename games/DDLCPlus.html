@@ -269,6 +269,8 @@
         window.__ddlcPlusRouterInstalled = true;
 
         const LOCAL_BASE = "/ports/ddlc-plus/";
+        const RAW_BASE = LOCAL_BASE;
+        const JSDELIVR_BASE = LOCAL_BASE;
         const PART_BASES = [LOCAL_BASE];
         const FILE_BASES = [LOCAL_BASE];
 
@@ -365,20 +367,29 @@
 
           try {
             if (window.location && window.location.origin && window.location.origin !== "null") {
+              // The game asks for root-relative paths such as
+              // /ports/ddlc-plus/Build/..., so compare them as absolute URLs.
+              const absolute = new URL(decoded, window.location.href).href
+                .split("?")[0]
+                .split("#")[0];
               const prefix = window.location.origin + "/";
-              if (decoded.startsWith(prefix)) {
-                const rel = decoded.slice(prefix.length).replace(/^\/+/, "");
+              if (absolute.startsWith(prefix)) {
+                const rel = absolute.slice(prefix.length).replace(/^\/+/, "");
                 // This copy lives in /games/, so Build/ and StreamingAssets/ arrive
                 // prefixed with that folder; the repository they are read from is not.
-                if (rel.startsWith("games/")) return rel.slice("games/".length);
-                if (rel.startsWith("ports/ddlc-plus/")) return rel.slice("ports/ddlc-plus/".length);
-                return rel;
+                let repoRel = rel;
+                if (rel.startsWith("games/")) repoRel = rel.slice("games/".length);
+                else if (rel.startsWith("ports/ddlc-plus/")) repoRel = rel.slice("ports/ddlc-plus/".length);
+                // Anything else on this origin (the library's own API, assets) is
+                // not part of the port and must pass through untouched.
+                return /^(Build|StreamingAssets)\//.test(repoRel) ? repoRel : null;
               }
             }
           } catch (e) {}
 
           if (!/^(https?:\/\/)/i.test(decoded)) {
-            return decoded.replace(/^\.?\//, "");
+            const rel = decoded.replace(/^\.?\//, "");
+            return /^(Build|StreamingAssets)\//.test(rel) ? rel : null;
           }
 
           return null;
