@@ -118,11 +118,11 @@ export async function migrationRouter(request,env){
   catch(error){console.error('Player registry request failed',error instanceof Error?error.message:String(error));return Response.json({error:'Player service temporarily unavailable.'},{status:503,headers:{'Cache-Control':'no-store'}});}
  }
  if(url.pathname==='/api/battlecats/proxy'){
-  // The Battle Cats relay only answers its own site's origin, so the game reaches it
-  // through this route. Only the account and clock endpoint the game calls is forwarded.
+  // The Battle Cats relay only answers its own site's origin, so the game reaches
+  // it through this route. Its own game servers (clock, account, sign-in, events) are forwarded.
   if(request.method!=='POST')return response('Method not allowed',405,{'Allow':'POST'});
   const target=url.searchParams.get('url')||'';
-  if(!/^https:\/\/nyanko-backups\.ponosgames\.com\/\S*$/.test(target))return response('Unsupported relay target',400,{'Cache-Control':'no-store'});
+  if(!/^https:\/\/(?:[a-z0-9-]+\.)*ponosgames\.com\/\S*$/.test(target))return response('Unsupported relay target',400,{'Cache-Control':'no-store'});
   const headers=new Headers({'Origin':'https://alexboops.github.io','Content-Type':request.headers.get('Content-Type')||'application/json'});
   for(const name of ['X-Proxy-Method','X-Proxy-Headers'])if(request.headers.has(name))headers.set(name,request.headers.get(name));
   try{
