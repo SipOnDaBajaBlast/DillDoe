@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200">
+  <rect width="300" height="200" fill="#1c1b22"/>
+  <rect x="80" y="25" width="60" height="85" rx="6" fill="#5ec8ff" transform="rotate(-12 110 67)"/>
+  <rect x="120" y="25" width="60" height="85" rx="6" fill="#8ee66b" transform="rotate(0 150 67)"/>
+  <rect x="160" y="25" width="60" height="85" rx="6" fill="#ff8a1f" transform="rotate(12 190 67)"/>
+  <path d="M150 55l5 12h13l-10 8 3.5 13L150 80l-11.5 8 3.5-13-10-8h13z" fill="#e5482f"/>
+  <text x="150" y="145" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="bold" fill="#fff">TCG Card Shop</text>
+  <text x="150" y="170" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#ff8a1f">Simulator</text>
+</svg>

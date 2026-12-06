@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+    <title>TCG Card Shop Simulator</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='14' y='6' width='36' height='52' rx='6' fill='%23ff8a1f'/%3E%3Crect x='20' y='12' width='24' height='40' rx='3' fill='%23fff3e4'/%3E%3Cpath d='M32 22l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L22 29h7z' fill='%23e5482f'/%3E%3C/svg%3E">
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0d0d10; }
+      #game { position: fixed; inset: 0; background: #0d0d10; }
+      #unity-canvas { display: block; width: 100%; height: 100%; background: #0d0d10; outline: none; }
+
+      /* loading screen */
+      #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+                 gap: 18px; background: radial-gradient(ellipse at center, #1c1b22 0%, #0d0d10 70%); transition: opacity .5s ease; z-index: 5; }
+      #loading.done { opacity: 0; pointer-events: none; }
+      .cards { position: relative; width: 74px; height: 96px; }
+      .cards span { position: absolute; inset: 0; border-radius: 9px; border: 3px solid #fff3e4;
+                    background: linear-gradient(160deg, #ffb347, #ff6a1f); box-shadow: 0 6px 18px rgba(0,0,0,.45);
+                    animation: fan 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
+      .cards span:nth-child(1) { animation-delay: 0s; background: linear-gradient(160deg, #5ec8ff, #2f6fe5); }
+      .cards span:nth-child(2) { animation-delay: .12s; background: linear-gradient(160deg, #8ee66b, #2e9e4f); }
+      .cards span:nth-child(3) { animation-delay: .24s; }
+      @keyframes fan { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(var(--r)); } }
+      .cards span:nth-child(1) { --r: -18deg; } .cards span:nth-child(2) { --r: 0deg; } .cards span:nth-child(3) { --r: 18deg; }
+      #bar { width: min(320px, 70vw); height: 10px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden;
+             box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+      #bar-fill { width: 0%; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #ff8a1f, #ffcf4a); transition: width .2s ease; }
+      #pct { font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif; color: rgba(255,255,255,.55); letter-spacing: .08em; }
+
+      /* custom fullscreen button */
+      #fs-btn { position: fixed; top: 14px; right: 14px; z-index: 10; width: 42px; height: 42px; border: 0; border-radius: 12px;
+                display: grid; place-items: center; cursor: pointer; color: #fff;
+                background: rgba(18,18,22,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+                box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 4px 14px rgba(0,0,0,.35);
+                opacity: .7; transition: opacity .25s ease, transform .15s ease, background .2s ease; }
+      #fs-btn:hover { opacity: 1; background: #ff8a1f; transform: scale(1.06); }
+      #fs-btn:active { transform: scale(.96); }
+      #fs-btn:focus-visible { outline: 2px solid #ffcf4a; outline-offset: 2px; }
+      #fs-btn svg { width: 22px; height: 22px; }
+      #fs-btn .exit { display: none; }
+      body.is-fs #fs-btn .enter { display: none; }
+      body.is-fs #fs-btn .exit { display: block; }
+      body.idle #fs-btn { opacity: 0; pointer-events: none; }
+      #fs-btn .tip { position: absolute; right: 50px; white-space: nowrap; padding: 6px 9px; border-radius: 8px;
+                     font: 600 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif; color: #fff; background: rgba(18,18,22,.85);
+                     opacity: 0; transform: translateX(4px); transition: opacity .15s ease, transform .15s ease; pointer-events: none; }
+      #fs-btn:hover .tip { opacity: 1; transform: none; }
+
+      #msg { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 20; display: none; max-width: 80vw;
+             font: 600 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #fff; }
+      #msg div { margin-bottom: 6px; padding: 10px 14px; border-radius: 10px; background: rgba(18,18,22,.9);
+                 box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+      #msg div.error { background: #b3261e; }
+      #msg div.warning { background: #8a6d00; }
+    </style>
+  </head>
+  <body>
+    <div id="game">
+      <canvas id="unity-canvas" tabindex="-1"></canvas>
+    </div>
+
+    <div id="loading">
+      <div class="cards"><span></span><span></span><span></span></div>
+      <div id="bar"><div id="bar-fill"></div></div>
+      <div id="pct">0%</div>
+    </div>
+
+    <button id="fs-btn" type="button" aria-label="Toggle fullscreen">
+      <svg class="enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <svg class="exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+      <span class="tip">Fullscreen</span>
+    </button>
+
+    <div id="msg"></div>
+
+    <script>
+      var canvas = document.getElementById("unity-canvas");
+      var msgBox = document.getElementById("msg");
+
+      function unityShowBanner(text, type) {
+        var div = document.createElement("div");
+        div.textContent = text;
+        if (type) div.className = type;
+        msgBox.appendChild(div);
+        msgBox.style.display = "block";
+        if (type !== "error") setTimeout(function () {
+          div.remove();
+          if (!msgBox.children.length) msgBox.style.display = "none";
+        }, 5000);
+      }
+
+      // fullscreen: the whole page goes fullscreen (not just the canvas) so this button stays usable
+      var fsBtn = document.getElementById("fs-btn");
+      var fsTip = fsBtn.querySelector(".tip");
+      function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+      function syncFs() {
+        document.body.classList.toggle("is-fs", isFs());
+        fsTip.textContent = isFs() ? "Exit fullscreen" : "Fullscreen";
+      }
+      fsBtn.addEventListener("click", function () {
+        if (isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else {
+          var el = document.documentElement;
+          (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+        }
+        canvas.focus();
+      });
+      document.addEventListener("fullscreenchange", syncFs);
+      document.addEventListener("webkitfullscreenchange", syncFs);
+
+      // hide the button while you play; it comes back when the mouse moves
+      var idleTimer;
+      function wake() {
+        if (document.pointerLockElement) return;   // playing with mouse-look: keep it hidden
+        document.body.classList.remove("idle");
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(function () { document.body.classList.add("idle"); }, 2500);
+      }
+      ["mousemove", "mousedown", "touchstart", "keydown"].forEach(function (e) { document.addEventListener(e, wake, { passive: true }); });
+      document.addEventListener("pointerlockchange", function () {
+        // mouse-look locks the cursor: hide the button then, show it again when you press Esc
+        if (document.pointerLockElement) { clearTimeout(idleTimer); document.body.classList.add("idle"); } else wake();
+      });
+      wake();
+
+      // served from a local web server (see README), the chunks sit next to docs/; online they come from GitHub
+      var RAW_BASE = (location.hostname === "localhost" || location.hostname === "127.0.0.1")
+        ? new URL("../web-data/", location.href).href
+        : "https://raw.githubusercontent.com/IordBeerus/TGC-CARD-GAME/main/web-data/";
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/WebGLBuild.loader.js";
+      var canvas = document.getElementById("unity-canvas");
+      var barFill = document.getElementById("bar-fill");
+      var pct = document.getElementById("pct");
+
+      function setProgress(fraction, label) {
+        var p = Math.max(0, Math.min(1, fraction));
+        barFill.style.width = (p * 100).toFixed(1) + "%";
+        pct.textContent = label || (Math.round(p * 100) + "%");
+      }
+      function mb(bytes) { return (bytes / 1048576).toFixed(bytes > 10485760 ? 0 : 1); }
+
+      // The build's data file is 1.22 GB, which is more than GitHub allows in one file or in a
+      // Pages site, so it lives in web-data/ as ~90 MB parts and is stitched back together here.
+      async function fetchManifest() {
+        var res = await fetch(RAW_BASE + "manifest.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("could not read the game manifest (HTTP " + res.status + ")");
+        return res.json();
+      }
+
+      async function downloadChunks(manifest) {
+        // version the URLs by content hash: a part that changed is fetched fresh, and an old
+        // cached answer (raw.githubusercontent caches 404s too) can never stick around
+        var version = (manifest.sha256 || "").slice(0, 12);
+        var parts = new Array(manifest.chunks.length);
+        var received = new Array(manifest.chunks.length).fill(0);
+        var next = 0;
+        function report() {
+          var got = 0;
+          for (var i = 0; i < received.length; i++) got += received[i];
+          setProgress(got / manifest.size, Math.round(100 * got / manifest.size) + "%  ·  " +
+                      mb(got) + " / " + mb(manifest.size) + " MB");
+        }
+        report();
+        async function worker() {
+          for (;;) {
+            var index = next++;
+            if (index >= manifest.chunks.length) return;
+            var chunk = manifest.chunks[index];
+            var url = RAW_BASE + chunk.name + (version ? "?v=" + version : "");
+            var res = await fetch(url, { cache: "default" });
+            if (!res.ok) throw new Error("could not download " + chunk.name + " (HTTP " + res.status + ")");
+            var bytes = new Uint8Array(chunk.size);
+            var offset = 0;
+            if (res.body && res.body.getReader) {
+              var reader = res.body.getReader();
+              for (;;) {
+                var step = await reader.read();
+                if (step.done) break;
+                bytes.set(step.value, offset);
+                offset += step.value.length;
+                received[index] = offset;
+                report();
+              }
+            } else {
+              bytes.set(new Uint8Array(await res.arrayBuffer()), 0);
+              offset = bytes.length;
+              received[index] = offset;
+              report();
+            }
+            if (offset !== chunk.size) {
+              throw new Error("download of " + chunk.name + " was cut short (" + offset + " of " + chunk.size + " bytes)");
+            }
+            parts[index] = bytes;
+          }
+        }
+        var workers = [];
+        for (var i = 0; i < Math.min(4, manifest.chunks.length); i++) workers.push(worker());
+        await Promise.all(workers);
+        return parts;
+      }
+
+      async function assembleDataUrl(manifest, parts) {
+        var packed = new Blob(parts);
+        var head = new Uint8Array(await packed.slice(0, 2).arrayBuffer());
+        if (head[0] === 0x1f && head[1] === 0x8b && typeof DecompressionStream === "function") {
+          setProgress(0, "Unpacking the game data…");
+          try {
+            var stream = packed.stream().pipeThrough(new DecompressionStream("gzip"));
+            var unpacked = await new Response(stream).blob();
+            return URL.createObjectURL(unpacked);
+          } catch (e) {
+            // fall through: Unity's loader can gunzip the data itself
+            setProgress(0, "Starting…");
+          }
+        }
+        return URL.createObjectURL(packed);
+      }
+
+      var config = {
+        arguments: [],
+        dataUrl: null,
+        frameworkUrl: buildUrl + "/WebGLBuild.framework.js.unityweb",
+        codeUrl: buildUrl + "/WebGLBuild.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "OPNeonGames",
+        productName: "Card Shop Simulator",
+        productVersion: "1.00",
+        showBanner: unityShowBanner,
+      };
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) canvas.className = "unity-mobile";
+
+      function startUnity() {
+        var script = document.createElement("script");
+        script.src = loaderUrl;
+        script.onload = function () {
+          createUnityInstance(canvas, config, function (progress) {
+            var p = Math.round(100 * progress);
+            barFill.style.width = p + "%";
+            pct.textContent = p === 100 ? "Starting…" : p + "%";
+          }).then(function (instance) {
+            window.unityInstance = instance;
+            var loading = document.getElementById("loading");
+            loading.classList.add("done");
+            setTimeout(function () { loading.style.display = "none"; }, 600);
+            canvas.focus();
+          }).catch(function (message) {
+            unityShowBanner(String(message), "error");
+          });
+        };
+        script.onerror = function () {
+          unityShowBanner("could not load " + loaderUrl, "error");
+        };
+        document.body.appendChild(script);
+      }
+
+      (async function () {
+        try {
+          var manifest = await fetchManifest();
+          var parts = await downloadChunks(manifest);
+          config.dataUrl = await assembleDataUrl(manifest, parts);
+          parts = null;
+          setProgress(1, "Starting…");
+          startUnity();
+        } catch (e) {
+          setProgress(0, "Failed");
+          unityShowBanner(String(e && e.message ? e.message : e), "error");
+        }
+      })();
+    </script>
+  </body>
+</html>
