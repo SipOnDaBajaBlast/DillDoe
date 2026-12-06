@@ -117,6 +117,20 @@ export async function migrationRouter(request,env){
   try{return await playerRegistry(request,env);}
   catch(error){console.error('Player registry request failed',error instanceof Error?error.message:String(error));return Response.json({error:'Player service temporarily unavailable.'},{status:503,headers:{'Cache-Control':'no-store'}});}
  }
+ if(url.pathname==='/api/battlecats/proxy'){
+  // The Battle Cats relay only answers its own site's origin, so the game reaches
+  // it through this route. Only the account and clock endpoint it calls is forwarded.
+  if(request.method!=='POST')return response('Method not allowed',405,{'Allow':'POST'});
+  const target=url.searchParams.get('url')||'';
+  if(!/^https:\/\/nyanko-backups\.ponosgames\.com\/\S*$/.test(target))return response('Unsupported relay target',400,{'Cache-Control':'no-store'});
+  const headers=new Headers({'Origin':'https://alexboops.github.io','Content-Type':request.headers.get('Content-Type')||'application/json'});
+  for(const name of ['X-Proxy-Method','X-Proxy-Headers'])if(request.headers.has(name))headers.set(name,request.headers.get(name));
+  try{
+   const upstream=await fetch('https://battlecats-d19.pages.dev/proxy?url='+encodeURIComponent(target),{method:'POST',headers,body:await request.arrayBuffer()});
+   const out=new Headers(upstream.headers);for(const name of ['Set-Cookie','Content-Encoding','Content-Length'])out.delete(name);
+   return new Response(upstream.body,{status:upstream.status,headers:out});
+  }catch(error){console.error('Battle Cats relay failed',error instanceof Error?error.message:String(error));return response('Game service temporarily unavailable. Please retry.',503,{'Cache-Control':'no-store','Retry-After':'2'});}
+ }
  if(url.pathname==='/ports/persona4/disc.iso'){
   if(!['GET','HEAD'].includes(request.method))return response('Method not allowed',405,{'Allow':'GET, HEAD'});
   const partial=request.headers.has('Range');
