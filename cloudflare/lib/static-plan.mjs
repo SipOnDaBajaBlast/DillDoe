@@ -40,6 +40,7 @@ export const specialRoutes=[
  '/ports/sms-siteisoinclude/api/*',
  '/ports/smo-webport/gamedata/*',
  '/ports/persona4/disc.iso',
+ '/__migration/health',
 ];
 export function staticRoutes(catalog){
  const routes=[...specialRoutes];

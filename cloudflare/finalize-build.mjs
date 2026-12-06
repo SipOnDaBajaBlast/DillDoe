@@ -29,7 +29,9 @@ export async function finalizeBuild(output=path.resolve('dist'),catalog,{baselin
  // No gzip variants are published on this origin, so their Content-Encoding
  // blocks only consume the 100-rule budget.
  const dropDeadCompressed=text=>text.split(/\n{2,}/).filter(block=>!['/ports/*.gz','/ports/*.wasm.gz','/ports/*.js.gz'].includes(block.split('\n')[0].trim())).join('\n\n');
- headers+='\n/__migration/health\n  Content-Type: application/json\n  Cache-Control: no-store\n\n'+dropDeadCompressed(baseline?baseline.staticHeaders:await fs.readFile(path.join(overflow,'_headers'),'utf8'));
+ // /__migration/health is handled by a Worker route now, so it needs no
+ // static header block and does not use one of Pages' 100 header rules.
+ headers+='\n'+dropDeadCompressed(baseline?baseline.staticHeaders:await fs.readFile(path.join(overflow,'_headers'),'utf8'));
  if(compressed.size)console.log('Serving '+compressed.size+' large WebAssembly runtimes through the game router.');
  if(headers.split('\n').filter(line=>line.startsWith('/')).length>100)throw new Error('Static header rule limit exceeded');
  await fs.writeFile(path.join(output,'_headers'),headers);
