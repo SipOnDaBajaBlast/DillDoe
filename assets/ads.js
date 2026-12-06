@@ -2,6 +2,7 @@
     if (window.__dilldoeAdsLoaded) return;
     window.__dilldoeAdsLoaded = true;
     if (/^\/ports\//.test(location.pathname)) return;
+    try { if (localStorage.getItem('dilldoe-ads-off') === '1') return; } catch (e) {}
     // Popunder – allow one redirect per visit, then block all further ones
     if (!sessionStorage.getItem('pu_shown')) {
         // Override window.open so the ad script can only open one tab
