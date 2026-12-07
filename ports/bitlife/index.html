@@ -1191,17 +1191,8 @@
       var url = set.base + '.part' + i + (set.ver ? '?v=' + set.ver : '');
       var timeout = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout)
         ? { signal: AbortSignal.timeout(300000) } : undefined;   /* a hung part must fail, not load forever */
-      /* a part that fails once (dropped connection, a busy server) must not throw the whole 700 MB load away */
-      var r = null, last = null;
-      for (var tryNo = 0; tryNo < 3; tryNo++) {
-        try {
-          r = await window.ddCachedFetch(url, timeout);
-          if (r.ok) break;
-          last = new Error(url + ': HTTP ' + r.status);
-        } catch (e) { r = null; last = e; }
-        await new Promise(function (ok) { setTimeout(ok, 700 * (tryNo + 1)); });
-      }
-      if (!r || !r.ok) throw last || new Error(url + ': no response');
+      var r = await window.ddCachedFetch(url, timeout);
+      if (!r.ok) throw new Error(url + ': HTTP ' + r.status);
       var blob = await r.blob();
       var want = i < set.count ? set.chunk : set.size - set.chunk * (set.count - 1);
       if (blob.size !== want) throw new Error(url + ': ' + blob.size + ' B, expected ' + want + ' B');
@@ -1235,14 +1226,15 @@
         return;
       }
       loadManifest();
-      /* one set at a time: fetching both at once kept two download streams and two half-built sets alive on top of
-       * the engine that starts next, which is more than a low-memory tab can hold */
-      var urls = [];
-      try {
-        for (var si = 0; si < SETS.length; si++) urls.push(await assemble(SETS[si]));
-      } catch (e) {
-        urls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (x) {} });
-        throw e;
+      var results = await Promise.allSettled(SETS.map(assemble));   /* both sets in parallel */
+      var bad = null, urls = [];
+      results.forEach(function (r) {
+        if (r.status === 'fulfilled') urls.push(r.value);
+        else if (!bad) bad = r.reason;
+      });
+      if (bad) {
+        urls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+        throw bad;
       }
       Module.__parts = { wasm: urls[0], data: urls[1] };   /* one owner; onRuntimeInitialized revokes + clears it */
       addLog('[parts] ready (' + SETS[0].count + ' wasm + ' + SETS[1].count + ' data parts); starting engine');

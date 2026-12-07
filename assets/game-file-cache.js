@@ -45,19 +45,16 @@
     var res = await fetchFn(url, init);
     var tag = res.headers.get('ETag');
     if (!res.ok || res.status !== 200 || !res.body || (!tag && !versioned)) return res;
-    var type = res.headers.get('Content-Type');
-    /* Read the file once and hand that one copy to both the cache and the caller. Teeing the live stream kept a
-     * second copy of every chunk in flight, and these game files are hundreds of MB, so the download plus the
-     * engine start could run the tab out of memory. */
-    var blob = await res.blob();
-    var stored = new Headers({ 'X-DD-ETag': tag || '' });
-    if (type) stored.set('Content-Type', type);
-    cache.put(abs, new Response(blob, { status: 200, headers: stored }))
+    var streams = res.body.tee();
+    var headers = new Headers({ 'X-DD-ETag': tag || '' });
+    var type = res.headers.get('Content-Type'), length = res.headers.get('Content-Length');
+    if (type) headers.set('Content-Type', type);
+    cache.put(abs, new Response(streams[1], { status: 200, headers: headers }))
       .then(function () { if (versioned) return forget(cache, abs); })
       .catch(function () { /* full or blocked storage: the game still runs from the network */ });
     var out = new Headers();
     if (type) out.set('Content-Type', type);
-    out.set('Content-Length', String(blob.size));
-    return new Response(blob, { status: 200, statusText: res.statusText, headers: out });
+    if (length && !res.headers.get('Content-Encoding')) out.set('Content-Length', length);
+    return new Response(streams[0], { status: res.status, statusText: res.statusText, headers: out });
   };
 })();
