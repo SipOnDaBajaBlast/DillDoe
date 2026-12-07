@@ -1333,6 +1333,7 @@
     <a id="dd-load-back" href="/games">&#8592; Back to the game library</a>
   </div>
 </div>
+<script src="/assets/game-file-cache.js"></script>
 <script>
 (function () {
   // index.data and index.wasm are only published as numbered parts. The port's own
@@ -1364,7 +1365,7 @@
       var pieces = [];
       for (var i = 1; i <= PARTS[name]; i++) {
         sub.textContent = name + '.part' + i + ' of ' + PARTS[name] + ' · ' + megabytes(loadedTotal) + ' downloaded';
-        var response = await baseFetch(SOURCE + name + '.part' + i);
+        var response = await window.ddCachedFetch(SOURCE + name + '.part' + i, undefined, baseFetch);
         if (!response.ok) throw new Error(name + ' part ' + i + ' failed (HTTP ' + response.status + ')');
         var reader = response.body.getReader(), chunks = [];
         for (;;) {

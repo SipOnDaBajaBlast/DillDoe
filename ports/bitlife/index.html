@@ -117,6 +117,7 @@
     </details>
   </div>
 </div>
+<script src="/assets/game-file-cache.js"></script>
 <script>
   var logEl = document.getElementById('log');
   var canvas = document.getElementById('canvas');
@@ -1190,7 +1191,7 @@
       var url = set.base + '.part' + i + (set.ver ? '?v=' + set.ver : '');
       var timeout = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout)
         ? { signal: AbortSignal.timeout(300000) } : undefined;   /* a hung part must fail, not load forever */
-      var r = await fetch(url, timeout);
+      var r = await window.ddCachedFetch(url, timeout);
       if (!r.ok) throw new Error(url + ': HTTP ' + r.status);
       var blob = await r.blob();
       var want = i < set.count ? set.chunk : set.size - set.chunk * (set.count - 1);

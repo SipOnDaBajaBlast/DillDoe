@@ -169,6 +169,7 @@
       }
     </style>
 
+    <script src="/assets/game-file-cache.js"></script>
     <script>
       (function () {
         const DOCS_TITLE = "Google Docs";
@@ -426,6 +427,39 @@
 
         const baseFetch = window.fetch.bind(window);
 
+        // Files kept by /assets/game-file-cache.js on an earlier visit, still current on the server, as blobs. Unity
+        // reads some files with synchronous XHR, which cannot wait for Cache Storage, so they are ready before it starts.
+        const GAME_CACHE = "dilldoe-game-files-v1";
+        const cachedBlobs = new Map();
+        const cachedBlobUrls = new Map();
+        const absUrl = (u) => new URL(u, location.href).href;
+        window.__ddlcCacheReady = (async () => {
+          try {
+            const cache = await caches.open(GAME_CACHE);
+            const keys = (await cache.keys()).filter((k) => k.url.indexOf(LOCAL_BASE) >= 0);
+            await Promise.all(keys.map(async (k) => {
+              const hit = await cache.match(k);
+              if (!hit) return;
+              try {
+                const head = await baseFetch(k.url, { method: "HEAD", cache: "no-store" });
+                if (head.ok && head.headers.get("ETag") !== hit.headers.get("X-DD-ETag")) {
+                  await cache.delete(k);
+                  return;
+                }
+              } catch (e) {}
+              const blob = await hit.blob();
+              cachedBlobs.set(k.url, blob);
+              cachedBlobUrls.set(k.url, URL.createObjectURL(blob));
+            }));
+          } catch (e) {}
+        })();
+        function rememberSync(url, bytes, etag) {
+          if (!etag || !window.caches) return;
+          caches.open(GAME_CACHE)
+            .then((c) => c.put(url, new Response(bytes, { headers: { "X-DD-ETag": etag } })))
+            .catch(() => {});
+        }
+
         async function fetchSingleFile(relPath, onChunkBytes, basesOverride) {
           const bases = basesOverride || FILE_BASES;
           const encoded = encodeRepoPath(relPath);
@@ -434,7 +468,10 @@
             const url = base + encoded;
             for (let attempt = 1; attempt <= 3; attempt++) {
               try {
-                const res = await baseFetch(url, { method: "GET", mode: "cors", credentials: "omit" });
+                const known = cachedBlobUrls.get(absUrl(url));
+                const res = known
+                  ? await baseFetch(known)
+                  : await window.ddCachedFetch(url, { method: "GET", mode: "cors", credentials: "omit" }, baseFetch);
                 if (!res.ok) {
                   lastErr = new Error(`HTTP ${res.status} for ${url}`);
                   // A missing file will not appear on a retry; a dropped or
@@ -536,9 +573,9 @@
           for (let partIdx = 1; partIdx <= entry.parts; partIdx++) {
             const relPart = `${entry.repoPath}.part${partIdx}`;
             const encoded = encodeRepoPath(relPart);
-            let partBytes = null;
+            let partBytes = cachedBlobs.get(absUrl(PART_BASES[0] + encoded)) || null;
 
-            for (const base of PART_BASES) {
+            for (const base of partBytes ? [] : PART_BASES) {
               const partXhr = new XMLHttpRequest();
               origXhrOpen.call(partXhr, "GET", base + encoded, false);
               origXhrOverrideMime.call(partXhr, "text/plain; charset=x-user-defined");
@@ -551,6 +588,7 @@
                   arr[j] = txt.charCodeAt(j) & 0xff;
                 }
                 partBytes = arr;
+                rememberSync(absUrl(base + encoded), arr, partXhr.getResponseHeader("ETag"));
                 break;
               }
             }
@@ -559,19 +597,9 @@
               throw new Error("Sync fetch failed for " + relPart);
             }
             chunks.push(partBytes);
-            totalBytes += partBytes.byteLength;
           }
 
-          const merged = new Uint8Array(totalBytes);
-          let offset = 0;
-          for (const c of chunks) {
-            merged.set(c, offset);
-            offset += c.byteLength;
-          }
-
-          const buf = merged.buffer;
-          const blobUrl = URL.createObjectURL(new Blob([buf], { type: "application/octet-stream" }));
-          assembledBufferCache.set(cacheKey, buf);
+          const blobUrl = URL.createObjectURL(new Blob(chunks, { type: "application/octet-stream" }));
           assembledBlobUrlCache.set(cacheKey, blobUrl);
           return blobUrl;
         }
@@ -633,17 +661,24 @@
           }
 
           const targetUrl = this._ddlcRelPath ? RAW_BASE + encodeRepoPath(this._ddlcRelPath) : this._ddlcRawUrl;
+          this._ddlcTargetUrl = targetUrl;
+          const cachedUrl = this._ddlcMethod === "GET" && cachedBlobUrls.get(absUrl(targetUrl));
+          if (cachedUrl) return origXhrOpen.call(this, "GET", cachedUrl, this._ddlcAsync, ...rest);
+          if (this._ddlcRelPath && this._ddlcAsync && this._ddlcMethod === "GET" && window.ddCachedFetch) {
+            this._ddlcDeferredUrl = targetUrl;
+            return;
+          }
           return origXhrOpen.call(this, this._ddlcMethod, targetUrl, this._ddlcAsync, ...rest);
         };
 
         XMLHttpRequest.prototype.setRequestHeader = function (name, value) {
-          if (this._ddlcSplitEntry) return;
+          if (this._ddlcSplitEntry || this._ddlcDeferredUrl) return;
           return origXhrSetHeader.call(this, name, value);
         };
 
         XMLHttpRequest.prototype.overrideMimeType = function (mime) {
           this._ddlcMimeOverride = mime;
-          if (this._ddlcSplitEntry) return;
+          if (this._ddlcSplitEntry || this._ddlcDeferredUrl) return;
           return origXhrOverrideMime.call(this, mime);
         };
 
@@ -690,6 +725,27 @@
             return;
           }
 
+          if (this._ddlcDeferredUrl) {
+            const xhr = this;
+            const target = this._ddlcDeferredUrl;
+            this._ddlcDeferredUrl = null;
+            const reopen = (url) => {
+              origXhrOpen.call(xhr, "GET", url, true);
+              if (xhr._ddlcMimeOverride) origXhrOverrideMime.call(xhr, xhr._ddlcMimeOverride);
+              origXhrSend.call(xhr, null);
+            };
+            window.ddCachedFetch(target, undefined, baseFetch)
+              .then((res) => (res.ok ? res.blob() : Promise.reject(new Error("HTTP " + res.status))))
+              .then((blob) => {
+                const url = URL.createObjectURL(blob);
+                cachedBlobs.set(absUrl(target), blob);
+                cachedBlobUrls.set(absUrl(target), url);
+                reopen(url);
+              })
+              .catch(() => reopen(target));
+            return;
+          }
+
           // Unsplit synchronous XHR fallback: if RAW_BASE fails, retry JSDELIVR_BASE
           if (!this._ddlcAsync && this._ddlcRelPath) {
             origXhrSend.call(this, body);
@@ -700,6 +756,13 @@
                 origXhrOverrideMime.call(this, this._ddlcMimeOverride);
               }
               origXhrSend.call(this, body);
+            }
+            // keep a synchronously read file for the next visit; x-user-defined text holds the raw bytes
+            if (this._ddlcMethod === "GET" && this.status === 200 && /x-user-defined/i.test(this._ddlcMimeOverride || "")) {
+              const txt = this.responseText || "";
+              const bytes = new Uint8Array(txt.length);
+              for (let j = 0; j < txt.length; j++) bytes[j] = txt.charCodeAt(j) & 0xff;
+              rememberSync(absUrl(this._ddlcTargetUrl), bytes, this.getResponseHeader("ETag"));
             }
             return;
           }
@@ -837,8 +900,9 @@
 
         const script = document.createElement("script");
         script.src = blobUrl;
-        script.onload = () => {
+        script.onload = async () => {
           URL.revokeObjectURL(blobUrl);
+          try { await window.__ddlcCacheReady; } catch (e) {}
           loadingSub.textContent = "Downloading 10 data chunks and WASM…";
           if (typeof window.__prewarmDdlcBundles === "function") {
             window.__prewarmDdlcBundles();
