@@ -784,3 +784,152 @@ html[data-theme]:not([data-theme="frutiger"]) #options a:hover,
 html[data-theme]:not([data-theme="frutiger"]) #options button:hover {
     box-shadow: var(--st-btn-hover-shadow);
 }
+
+/* ------------------------------ GAME PAGES -------------------------------- */
+/* Play pages (games/<Name>-play) and guide pages (game/<Name>) use
+   assets/game-guide.css for the Frutiger look; other themes restyle the same
+   pieces with this theme's tokens. Only the page around the game changes: the
+   game itself, inside its frame, keeps its own look. */
+
+/* The nav sits on the page background, not in a panel, so it uses the secondary button colours. */
+html[data-theme]:not([data-theme="frutiger"]) .guide-nav a {
+    background: var(--st-btn2-bg);
+    color: var(--st-btn2-color);
+    border: var(--st-btn2-border);
+    box-shadow: var(--st-btn2-shadow);
+    text-shadow: none;
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-tools button {
+    background: var(--st-back-bg);
+    color: var(--st-back-color);
+    border: var(--st-back-border);
+    box-shadow: var(--st-back-shadow);
+    text-shadow: none;
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .guide-nav a:hover,
+html[data-theme]:not([data-theme="frutiger"]) .play-tools button:hover {
+    box-shadow: var(--st-btn-hover-shadow);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .game-guide,
+html[data-theme]:not([data-theme="frutiger"]) .more-games,
+html[data-theme]:not([data-theme="frutiger"]) .dd-ad {
+    background: var(--st-panel-bg);
+    border: var(--st-panel-border);
+    border-radius: var(--st-panel-radius);
+    box-shadow: var(--st-panel-shadow);
+    -webkit-backdrop-filter: var(--st-panel-backdrop);
+    backdrop-filter: var(--st-panel-backdrop);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .guide-titlebar {
+    background: var(--st-titlebar-bg);
+    border-bottom: var(--st-titlebar-border);
+    color: var(--st-titlebar-text);
+    text-shadow: var(--st-titlebar-text-shadow);
+    font-family: var(--st-titlebar-font);
+    letter-spacing: var(--st-titlebar-spacing);
+    text-transform: var(--st-titlebar-transform);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .guide-content {
+    background: var(--st-content-bg);
+    border-color: transparent;
+    box-shadow: none;
+    color: var(--st-body-color);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .game-guide h1 {
+    font-family: var(--st-title-font);
+    letter-spacing: var(--st-title-spacing);
+    text-transform: var(--st-title-transform);
+    background: var(--st-title-bg);
+    background-clip: var(--st-title-clip);
+    -webkit-background-clip: var(--st-title-clip);
+    color: var(--st-title-fill);
+    -webkit-text-fill-color: var(--st-title-fill);
+    -webkit-text-stroke: var(--st-title-stroke);
+    filter: var(--st-title-filter);
+    text-shadow: var(--st-title-shadow);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .game-guide h2,
+html[data-theme]:not([data-theme="frutiger"]) .more-games h2 {
+    color: var(--st-body-color);
+    text-shadow: none;
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .guide-content p,
+html[data-theme]:not([data-theme="frutiger"]) .guide-note,
+html[data-theme]:not([data-theme="frutiger"]) .guide-panel li {
+    color: var(--st-subtitle-color);
+    text-shadow: var(--st-subtitle-shadow);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .game-guide a:not(.guide-play),
+html[data-theme]:not([data-theme="frutiger"]) .guide-footer a {
+    color: var(--st-accent);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .guide-category,
+html[data-theme]:not([data-theme="frutiger"]) .guide-related a {
+    background: var(--st-btn2-bg);
+    color: var(--st-btn2-color);
+    border: var(--st-btn2-border);
+    box-shadow: var(--st-btn2-shadow);
+    text-shadow: none;
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .guide-play {
+    background: var(--st-btn-bg);
+    color: var(--st-btn-color);
+    border: var(--st-btn-border);
+    border-radius: var(--st-btn-radius);
+    box-shadow: var(--st-btn-shadow);
+    text-shadow: var(--st-btn-text-shadow);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .guide-play:hover {
+    box-shadow: var(--st-btn-hover-shadow);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .guide-panel,
+html[data-theme]:not([data-theme="frutiger"]) .more-card {
+    background: var(--st-content-bg);
+    border: var(--st-panel-border);
+    box-shadow: none;
+    color: var(--st-body-color);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .more-card {
+    color: var(--st-body-color);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .dd-ad-label {
+    background: var(--st-btn2-bg);
+    color: var(--st-btn2-color);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-stage {
+    border-color: transparent;
+    box-shadow: var(--st-panel-shadow);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-stage:not(.playing) {
+    background: var(--st-titlebar-bg);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .guide-footer span {
+    background: var(--st-privacy-bg);
+    color: var(--st-privacy-color);
+    border-color: transparent;
+}
+
+/* Pink's glossy buttons are white in their top half, so white text needs a firmer outline to stay readable. */
+html[data-theme="pink"] .guide-play,
+html[data-theme="pink"] .guide-nav a,
+html[data-theme="pink"] .guide-category {
+    text-shadow: 0 1px 2px rgba(90, 10, 50, 0.95), 0 0 3px rgba(90, 10, 50, 0.85);
+}

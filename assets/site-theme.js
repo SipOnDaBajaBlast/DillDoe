@@ -3,6 +3,8 @@
 (function () {
     var THEMES = ['frutiger', 'pink', 'ps2', 'dark', 'flesh', 'hub', 'weezer', 'modern', 'cardboard'];
     var THEME_KEY = 'dilldoe-theme';
+    // A game opened inside its play page keeps its own look; the theme belongs to the page around it.
+    if (window.top !== window && /[?&]embed=1\b/.test(location.search)) return;
 
     function apply(theme) {
         if (THEMES.indexOf(theme) === -1) return;

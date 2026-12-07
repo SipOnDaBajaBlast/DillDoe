@@ -41,7 +41,7 @@ export async function buildGamePages(output) {
 <meta property="og:title" content="${escape(game.title)} | DillDoe">
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:type" content="website"><meta property="og:url" content="${publicOrigin}${guideRoute}">
-<link rel="stylesheet" href="/assets/game-guide.css?v=2">
+<link rel="stylesheet" href="/assets/game-guide.css?v=2"><link rel="stylesheet" href="/assets/site-theme.css?v=2"><script src="/assets/site-theme.js?v=2"></script>
 </head><body>
 <nav class="guide-nav" aria-label="Main navigation"><a href="/games">← Game library</a><a href="/index.html">Home</a></nav>
 <main class="game-guide">
@@ -51,7 +51,7 @@ export async function buildGamePages(output) {
 <h1>${escape(game.title)}</h1>
 <div class="guide-intro"><div><p>${escape(description)}</p>
 <a class="guide-play" href="${playPageRoute}"><span class="guide-play-icon" aria-hidden="true">▶</span><span>Play ${escape(game.title)}</span></a>
-<p class="guide-note">Opens the game directly.</p></div>
+<p class="guide-note">Opens the game player.</p></div>
 </div>
 <div class="guide-details"><section class="guide-panel guide-panel-wide"><h2>Getting started</h2>
 <ol class="guide-instructions"><li>Choose Play to open the game. The first load can take longer while game files download.</li><li>Use the game’s title screen or settings to check its keyboard, touch, or controller support.</li><li>For more room, use the game’s fullscreen control when available. Use your browser’s Back button to return here.</li></ol>
@@ -71,7 +71,7 @@ export async function buildGamePages(output) {
         urls.push(guideRoute);
     }
     // A card whose artwork cannot load shows the game's initial in the same frame instead of a broken image.
-    const cardFallback = `<style>.game-card .img-wrapper.dd-thumb-missing{display:grid;place-items:center;background:linear-gradient(135deg,#7fd0f5,#1d6fa5)}.game-card .img-wrapper.dd-thumb-missing::after{content:attr(data-initial);font:bold 2.6rem/1 'Trebuchet MS',sans-serif;color:#fff;text-shadow:0 2px 6px #0006}</style><script>document.addEventListener('error',function(e){var img=e.target,box=img&&img.closest&&img.closest('.game-card .img-wrapper');if(!box||img.tagName!=='IMG')return;var t=(box.parentNode.querySelector('.game-title')||{}).textContent||'?';box.setAttribute('data-initial',(t.replace(/^\\W+/,'').charAt(0)||'?').toUpperCase());box.classList.add('dd-thumb-missing');img.remove();},true);</script>`;
+    const cardFallback = `<style>.game-card .img-wrapper.dd-thumb-missing{display:grid;place-items:center;background:linear-gradient(135deg,#7fd0f5,#1d6fa5)}.game-card .img-wrapper.dd-thumb-missing::before{content:attr(data-initial);position:static;font:bold 2.6rem/1 'Trebuchet MS',sans-serif;color:#fff;text-shadow:0 2px 6px #0006}</style><script>document.addEventListener('error',function(e){var img=e.target,box=img&&img.closest&&img.closest('.game-card .img-wrapper');if(!box||img.tagName!=='IMG')return;var t=(box.parentNode.querySelector('.game-title')||{}).textContent||'?';box.setAttribute('data-initial',(t.replace(/^\\W+/,'').charAt(0)||'?').toUpperCase());box.classList.add('dd-thumb-missing');img.remove();},true);</script>`;
     if (!library.includes('dd-thumb-missing')) library = library.replace(/<\/head\s*>/i, cardFallback + '</head>');
     await fs.writeFile(libraryPath, library);
     await fs.writeFile(path.join(output, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map(url => `  <url><loc>${escape(publicOrigin + url)}</loc></url>`).join('\n') + '\n</urlset>\n');
@@ -94,7 +94,7 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
 <title>Play ${title} | DillDoe</title>
 <meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${publicOrigin}${guideRoute}">
-<link rel="stylesheet" href="/assets/game-guide.css?v=2">
+<link rel="stylesheet" href="/assets/game-guide.css?v=2"><link rel="stylesheet" href="/assets/site-theme.css?v=2"><script src="/assets/site-theme.js?v=2"></script>
 </head><body class="play-page">
 <nav class="guide-nav" aria-label="Main navigation"><a href="/games">← Game library</a><a href="/index.html">Home</a><a href="${guideRoute}">Tips &amp; help</a></nav>
 <aside class="dd-ad dd-ad-waiting" data-ad="/ads/banner.html" aria-label="Advertisement"><span class="dd-ad-label">Advertisement</span></aside>

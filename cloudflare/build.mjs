@@ -26,7 +26,7 @@ function addPlayerGate(html){
 // its own hand-tuned per-theme styles, and players-admin is admin-only.
 function addSiteTheme(html){
  if(html.includes('/assets/site-theme.css'))return html;
- const tags='<link rel="stylesheet" href="/assets/site-theme.css"><script src="/assets/site-theme.js"></script>';
+ const tags='<link rel="stylesheet" href="/assets/site-theme.css?v=2"><script src="/assets/site-theme.js?v=2"></script>';
  return /<\/head\s*>/i.test(html)?html.replace(/<\/head\s*>/i,tags+'</head>'):tags+html;
 }
 await fs.rm(output,{recursive:true,force:true});
