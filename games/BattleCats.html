@@ -285,8 +285,9 @@
    * from here: the relay puts a bridge script in each page that reports loads / link clicks and runs eval, back and
    * reload for us (postMessage, messages carry arwv:1). */
   var RELAY = String(window.ARECOMP_RELAY || '').replace(/\/+$/, ''), RELAY_ORIGIN = location.origin;
-  try { if (RELAY) RELAY_ORIGIN = new URL(RELAY).origin; } catch (e) { RELAY = ''; }
-  var RELAY_X = RELAY_ORIGIN !== location.origin;
+  /* The game's web pages come through this site (the relay answers them only for its own site; see
+   * migration-router), so their frames are same-origin with this page and are read directly. */
+  var RELAY_X = false;
   function toFrame(v, m) { m.arwv = 1; try { v.el.contentWindow.postMessage(m, RELAY_ORIGIN); } catch (e) {} }
   window.addEventListener('message', function (e) {
     var d = e.data; if (!RELAY_X || e.origin !== RELAY_ORIGIN || !d || d.arwv !== 1) return;
@@ -313,7 +314,7 @@
     if (!Module._arecomp_http_event) return;
     Module._arecomp_http_event(kind, h, code, s === null ? 0 : toC(s), 0, 0, 0, flag);
   }
-  function toProxy(u) { var m = /^https?:\/\/([^\/?#]+)(.*)$/i.exec(u); return m ? RELAY + '/wv/' + m[1].toLowerCase() + (m[2] || '/') : null; }
+  function toProxy(u) { var m = /^https?:\/\/([^\/?#]+)(.*)$/i.exec(u); return m ? '/api/battlecats/wv/' + m[1].toLowerCase() + (m[2] || '/') : null; }
   /* the game's extra request headers for a page (setWebViewUrl's String[], JSON) ride along as the arh= query
    * parameter; the server that fetches the page (serve_game.py /wv, relay.js) removes it and sends them */
   function withHeaders(p, hj) {
@@ -322,10 +323,10 @@
     return p + (p.indexOf('?') < 0 ? '?' : '&') + 'arh=' + encodeURIComponent(hj) + tail;
   }
   function fromProxy(u) {
+    var mark = '/api/battlecats/wv/';
     try { var x = new URL(u, location.href);
-      if (x.origin === RELAY_ORIGIN && x.pathname.indexOf('/wv-api/') === 0) return decodeURI(x.pathname.slice(8)) + x.search + x.hash;
-      if (x.origin === RELAY_ORIGIN && x.pathname.indexOf('/wv/') === 0) {
-      var r = x.pathname.slice(4), k = r.indexOf('/'); return 'https://' + (k < 0 ? r : r.slice(0, k)) + (k < 0 ? '/' : r.slice(k)) + x.search + x.hash; } } catch (e) {}
+      if (x.origin === RELAY_ORIGIN && x.pathname.indexOf(mark) === 0) {
+      var r = x.pathname.slice(mark.length), k = r.indexOf('/'); return 'https://' + (k < 0 ? r : r.slice(0, k)) + (k < 0 ? '/' : r.slice(k)) + x.search + x.hash; } } catch (e) {}
     return u;
   }
   function viewPlace(v) {

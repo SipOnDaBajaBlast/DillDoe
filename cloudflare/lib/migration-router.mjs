@@ -131,6 +131,20 @@ export async function migrationRouter(request,env){
    return new Response(upstream.body,{status:upstream.status,headers:out});
   }catch(error){console.error('Battle Cats relay failed',error instanceof Error?error.message:String(error));return response('Game service temporarily unavailable. Please retry.',503,{'Cache-Control':'no-store','Retry-After':'2'});}
  }
+ if(url.pathname.startsWith('/api/battlecats/wv/')){
+  // In-game web pages (licence, news) come from the game's relay, which answers only requests carrying its own
+  // site's origin. They are fetched here and handed back from this site, so the game's frames stay same-origin
+  // with the page that hosts them. Only the game's own domains are fetched, so this is not an open proxy.
+  if(!['GET','HEAD'].includes(request.method))return response('Method not allowed',405,{'Allow':'GET, HEAD'});
+  const rest=url.pathname.slice('/api/battlecats/wv/'.length),host=rest.split('/')[0];
+  if(!/^(?:[a-z0-9-]+\.)*ponosgames\.com$/.test(host))return response('Unsupported web page host',400,{'Cache-Control':'no-store'});
+  try{
+   const upstream=await fetch('https://battlecats-d19.pages.dev/wv/'+rest+url.search,{headers:{'Origin':'https://alexboops.github.io'}});
+   const headers=new Headers({'Cache-Control':'no-store'});
+   const type=upstream.headers.get('Content-Type');if(type)headers.set('Content-Type',type);
+   return new Response(request.method==='HEAD'?null:upstream.body,{status:upstream.status,headers});
+  }catch(error){console.error('Battle Cats web page failed',rest,error instanceof Error?error.message:String(error));return response('Game page temporarily unavailable. Please retry.',503,{'Cache-Control':'no-store','Retry-After':'2'});}
+ }
  if(url.pathname==='/ports/persona4/disc.iso'){
   if(!['GET','HEAD'].includes(request.method))return response('Method not allowed',405,{'Allow':'GET, HEAD'});
   const partial=request.headers.has('Range');
