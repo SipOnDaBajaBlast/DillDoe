@@ -60,7 +60,7 @@ export async function buildGamePages(output) {
 <section class="guide-panel guide-panel-wide"><h2>More to explore</h2><ul class="guide-related">${suggestions.map(other => `<li><a href="/game/${encodeURIComponent(other.slug)}.html">${escape(other.title)}</a></li>`).join('')}</ul></section></div>
 </div></main><footer class="guide-footer"><span><a href="/privacy.html">Privacy</a> · <a href="/games">All games</a></span></footer>
 </body></html>`;
-        const gatedHtml = html.replace('</body>', '<script src="/assets/player-gate.js?v=4" defer></script></body>');
+        const gatedHtml = html.replace('</body>', '<script src="/assets/player-gate.js?v=6" defer></script></body>');
         await fs.writeFile(path.join(output, 'game', game.slug + '.html'), gatedHtml);
         if (await fs.access(path.join(output, playPageFile)).then(() => true, () => false)) throw new Error('Play page would replace ' + playPageFile);
         const more = [...suggestions, ...games.filter(other => other !== game && !suggestions.includes(other))].slice(0, 6);
@@ -158,6 +158,6 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
   if (document.readyState === 'complete') load(); else window.addEventListener('load', load);
 })();
 </script>
-<script src="/assets/player-gate.js?v=5" defer></script>
+<script src="/assets/player-gate.js?v=6" defer></script>
 </body></html>`;
 }

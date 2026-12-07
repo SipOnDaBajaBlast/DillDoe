@@ -17,7 +17,7 @@ const publicRoot=path.join(project,'public');
 if(path.resolve(output)!==path.resolve(project,'dist')||path.dirname(output)!==project)throw new Error('Unsafe build directory');
 function addPlayerGate(html){
  if(html.includes('/assets/player-gate.js'))return html;
- const script='<script src="/assets/player-gate.js?v=5" defer></script>';
+ const script='<script src="/assets/player-gate.js?v=6" defer></script>';
  return /<\/body\s*>/i.test(html)?html.replace(/<\/body\s*>/i,script+'</body>'):html+script;
 }
 // The theme is picked on the library page, and every other page has to paint

@@ -599,8 +599,14 @@
   let themeReportQueue = Promise.resolve();
   // Cloudflare Pages redirects /games/name.html to /games/name, so accept
   // both forms; otherwise the playtime reports never carry a game.
+  // The play page (games/<Name>-play) frames the game page, which reports the playtime itself.
   const gameMatch = location.pathname.match(/^\/games\/([^/]+?)(?:\.html)?$/i);
-  const isGamePage = Boolean(gameMatch);
+  const isGamePage = Boolean(gameMatch) && !/-play$/i.test(gameMatch[1]);
+  // A game shown inside a DillDoe page leaves the name form and player chip to that page.
+  const embedded = (() => {
+    try { return window.top !== window && window.top.location.origin === location.origin; } catch { return false; }
+  })();
+  if (embedded) gate.hidden = true;
   // The admin page shows this per game, so send a stable slug plus a readable
   // title instead of only the total playtime.
   const gameInfo = (() => {
@@ -690,12 +696,13 @@
       if (player.registered) {
         gate.hidden = true;
         chip.textContent = `Player: ${player.username}`;
-        chip.hidden = false;
+        chip.hidden = embedded;
         playerReady = true;
         reportTheme();
         syncPlaytime();
         return;
       }
+      if (embedded) return;
       title.textContent = defaultTitle;
       intro.textContent = defaultIntro;
       note.hidden = true;
@@ -711,6 +718,7 @@
       input.focus();
       message.textContent = '';
     } catch (error) {
+      if (embedded) return;
       gate.hidden = false;
       message.textContent = `${error.message} Reload the page to retry.`;
       input.disabled = true;

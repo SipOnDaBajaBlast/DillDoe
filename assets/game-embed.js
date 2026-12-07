@@ -2,6 +2,10 @@
 // fills the frame and starts at once, so the player is not asked to press Play twice.
 (function () {
   if (window.top === window || !/[?&]embed=1\b/.test(location.search)) return;
+  // Site controls that belong to the surrounding play page, not the game.
+  var chrome = document.createElement('style');
+  chrome.textContent = '#hud-bar,#dd-home,#btn-back,.dd-player-chip,.dd-player-gate{display:none!important}';
+  document.documentElement.appendChild(chrome);
   var style = document.createElement('style');
   style.textContent = 'body>header,#intro,#status{display:none!important}' +
     'html,body{height:100%;min-height:0!important;overflow:hidden}' +

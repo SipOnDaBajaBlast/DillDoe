@@ -179,6 +179,7 @@
     logEl.scrollTop = logEl.scrollHeight;
   }
   var cssW = 1, cssH = 1, pxW = 1, pxH = 1;
+  var fitReported = false;
   function fitCanvas() {          /* real pixel size, so the game sees the right surface size */
     /* size the letterboxed 16:9 box in JS: the CSS aspect-ratio alone cannot do it, because on a tall window
        height:100% wins while max-width:100% clamps the width, leaving a portrait surface for a landscape game */
@@ -195,9 +196,14 @@
     }
     var r = window.devicePixelRatio || 1;
     cssW = canvas.clientWidth; cssH = canvas.clientHeight;
-    pxW = Math.max(1, Math.round(cssW * r)); pxH = Math.max(1, Math.round(cssH * r));
-    try { canvas.width = pxW; canvas.height = pxH; } catch (e) {}   /* throws once transferred to OffscreenCanvas */
-    try { if (typeof Module !== 'undefined' && Module._arecomp_resize) Module._arecomp_resize(pxW, pxH); } catch (e) {}
+    /* Once the game has its surface size and the canvas belongs to its render thread, the surface cannot grow:
+       telling the game a new size then crops and zooms the picture (fullscreen did that). From then on only the
+       on-screen box changes and the browser scales the picture; touches are mapped through pxW/pxH as before. */
+    if (!fitReported) {
+      pxW = Math.max(1, Math.round(cssW * r)); pxH = Math.max(1, Math.round(cssH * r));
+      try { canvas.width = pxW; canvas.height = pxH; } catch (e) {}   /* throws once transferred to OffscreenCanvas */
+      try { if (typeof Module !== 'undefined' && Module._arecomp_resize) { Module._arecomp_resize(pxW, pxH); fitReported = true; } } catch (e) {}
+    }
   }
   fitCanvas();
   window.arecompFit = fitCanvas;   /* the build's pre-js calls it again once it has set ARECOMP_ASPECT */
