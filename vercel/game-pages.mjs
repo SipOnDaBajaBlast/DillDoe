@@ -92,7 +92,7 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
 <link rel="stylesheet" href="/assets/game-guide.css?v=2">
 </head><body class="play-page">
 <nav class="guide-nav" aria-label="Main navigation"><a href="/games">← Game library</a><a href="/index.html">Home</a><a href="${guideRoute}">Tips &amp; help</a></nav>
-<aside class="dd-ad dd-ad-waiting" data-ad aria-label="Advertisement"><span class="dd-ad-label">Advertisement</span></aside>
+<aside class="dd-ad dd-ad-waiting" data-ad="/ads/banner.html" aria-label="Advertisement"><span class="dd-ad-label">Advertisement</span></aside>
 <main class="game-guide">
 <div class="guide-titlebar"><span class="guide-app-icon" aria-hidden="true">▶</span><span>${title}</span><span class="guide-window-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
 <div class="guide-content">
@@ -103,7 +103,7 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
 <div class="play-tools"><button type="button" class="play-fullscreen" id="play-fullscreen"><span aria-hidden="true">⛶</span> Fullscreen</button><a href="${playRoute}">Open the game on its own page</a></div>
 <p class="guide-note">${escape(tip)} The first load can take a while; later visits load from your browser.</p>
 </div></main>
-<aside class="dd-ad dd-ad-waiting" data-ad aria-label="Advertisement"><span class="dd-ad-label">Advertisement</span></aside>
+<aside class="dd-ad dd-ad-waiting" data-ad="/ads/native.html" aria-label="Advertisement"><span class="dd-ad-label">Advertisement</span></aside>
 <section class="more-games" aria-labelledby="more-games-title"><h2 id="more-games-title">More Games You Might Like</h2><div class="more-grid">${cards}</div></section>
 <footer class="guide-footer"><span><a href="/privacy.html">Privacy</a> · <a href="/games">All games</a></span></footer>
 <script>
@@ -139,7 +139,7 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
       frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
       frame.setAttribute('credentialless', '');
       frame.setAttribute('scrolling', 'no');
-      frame.src = '/ads/native.html';
+      frame.src = slot.getAttribute('data-ad');
       slot.appendChild(frame);
       slot.frame = frame;
     });
