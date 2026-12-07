@@ -11,7 +11,8 @@ export async function buildGamePages(output) {
     const games = [...library.matchAll(/<a href="(games\/[^"?#]+\.html)" class="game-card">([\s\S]*?)<\/a>/g)].map(match => {
         const file = decodeURIComponent(match[1]);
         const title = match[2].match(/<div class="game-title">([^<]+)<\/div>/)?.[1];
-        return {file, sourceHref: match[1], title, slug: path.basename(file, '.html')};
+        const image = match[2].match(/<img\b[^>]*\bsrc="([^"]+)"/)?.[1] || '';
+        return {file, sourceHref: match[1], title, image, slug: path.basename(file, '.html')};
     });
     if (!games.length) throw new Error('No library game links found; refusing to publish an empty guide catalog.');
     await fs.mkdir(path.join(output, 'game'), {recursive: true});
@@ -25,6 +26,10 @@ export async function buildGamePages(output) {
 
         const guideRoute = '/game/' + encodeURIComponent(game.slug) + '.html';
         const playRoute = '/' + game.file.split('/').map(encodeURIComponent).join('/');
+        // The play page sits beside the game as games/<Name>-play.html, so the game's own
+        // /games/<Name>* header rule gives it the same cross-origin isolation the game needs.
+        const playPageFile = game.file.replace(/\.html$/, '-play.html');
+        const playPageRoute = '/' + playPageFile.split('/').map(encodeURIComponent).join('/');
         const related = games.filter(other => other !== game && notes[other.slug]?.[0] === category).slice(0, 3);
         const suggestions = related.length ? related : games.filter(other => other !== game).slice(0, 3);
         const html = `<!DOCTYPE html>
@@ -36,7 +41,7 @@ export async function buildGamePages(output) {
 <meta property="og:title" content="${escape(game.title)} | DillDoe">
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:type" content="website"><meta property="og:url" content="${publicOrigin}${guideRoute}">
-<link rel="stylesheet" href="/assets/game-guide.css">
+<link rel="stylesheet" href="/assets/game-guide.css?v=2">
 </head><body>
 <nav class="guide-nav" aria-label="Main navigation"><a href="/games">← Game library</a><a href="/index.html">Home</a></nav>
 <main class="game-guide">
@@ -45,7 +50,7 @@ export async function buildGamePages(output) {
 <div class="guide-category">${escape(category)}</div>
 <h1>${escape(game.title)}</h1>
 <div class="guide-intro"><div><p>${escape(description)}</p>
-<a class="guide-play" href="${playRoute}"><span class="guide-play-icon" aria-hidden="true">▶</span><span>Play ${escape(game.title)}</span></a>
+<a class="guide-play" href="${playPageRoute}"><span class="guide-play-icon" aria-hidden="true">▶</span><span>Play ${escape(game.title)}</span></a>
 <p class="guide-note">Opens the game directly.</p></div>
 </div>
 <div class="guide-details"><section class="guide-panel guide-panel-wide"><h2>Getting started</h2>
@@ -57,8 +62,11 @@ export async function buildGamePages(output) {
 </body></html>`;
         const gatedHtml = html.replace('</body>', '<script src="/assets/player-gate.js?v=4" defer></script></body>');
         await fs.writeFile(path.join(output, 'game', game.slug + '.html'), gatedHtml);
+        if (await fs.access(path.join(output, playPageFile)).then(() => true, () => false)) throw new Error('Play page would replace ' + playPageFile);
+        const more = [...suggestions, ...games.filter(other => other !== game && !suggestions.includes(other))].slice(0, 6);
+        await fs.writeFile(path.join(output, playPageFile), playPage({game, category, description, tip, guideRoute, playRoute, more}));
         if (game.slug !== 'BloonsTD6') {
-            library = library.replace(`href="${game.sourceHref}" class="game-card"`, `href="${guideRoute}" class="game-card"`);
+            library = library.replace(`href="${game.sourceHref}" class="game-card"`, `href="${playPageRoute}" class="game-card"`);
         }
         urls.push(guideRoute);
     }
@@ -66,4 +74,84 @@ export async function buildGamePages(output) {
     await fs.writeFile(path.join(output, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map(url => `  <url><loc>${escape(publicOrigin + url)}</loc></url>`).join('\n') + '\n</urlset>\n');
     await fs.writeFile(path.join(output, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: ' + publicOrigin + '/sitemap.xml\n');
     console.log('Prepared ' + games.length + ' game pages with direct Play links.');
+}
+
+const playPageHref = other => '/' + other.file.replace(/\.html$/, '-play.html').split('/').map(encodeURIComponent).join('/');
+
+// Header, ad, title and description, the game, ad, more games. Each ad runs in a sandboxed frame that
+// may open a new tab but cannot navigate or script this page, and its slot stays hidden until it fills.
+function playPage({game, category, description, tip, guideRoute, playRoute, more}) {
+    const title = escape(game.title);
+    const cards = more.map(other => `<a class="more-card" href="${playPageHref(other)}">${other.image ? `<img loading="lazy" decoding="async" src="${escape(other.image)}" alt="" onerror="this.remove()">` : ''}<span>${escape(other.title)}</span></a>`).join('');
+    return `<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play ${title} | DillDoe</title>
+<meta name="description" content="${escape(description)}">
+<link rel="canonical" href="${publicOrigin}${guideRoute}">
+<link rel="stylesheet" href="/assets/game-guide.css?v=2">
+</head><body class="play-page">
+<nav class="guide-nav" aria-label="Main navigation"><a href="/games">← Game library</a><a href="/index.html">Home</a><a href="${guideRoute}">Tips &amp; help</a></nav>
+<aside class="dd-ad" data-ad hidden aria-label="Advertisement"><span class="dd-ad-label">Advertisement</span></aside>
+<main class="game-guide">
+<div class="guide-titlebar"><span class="guide-app-icon" aria-hidden="true">▶</span><span>${title}</span><span class="guide-window-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+<div class="guide-content">
+<div class="guide-category">${escape(category)}</div>
+<h1>${title}</h1>
+<p>${escape(description)}</p>
+<div class="play-stage" id="play-stage"><button type="button" class="guide-play play-start" id="play-start"><span class="guide-play-icon" aria-hidden="true">▶</span><span>Play ${title}</span></button></div>
+<div class="play-tools"><button type="button" id="play-fullscreen" hidden>Fullscreen</button><a href="${playRoute}">Open the game on its own page</a></div>
+<p class="guide-note">${escape(tip)} The first load can take a while; later visits load from your browser.</p>
+</div></main>
+<aside class="dd-ad" data-ad hidden aria-label="Advertisement"><span class="dd-ad-label">Advertisement</span></aside>
+<section class="more-games" aria-labelledby="more-games-title"><h2 id="more-games-title">More Games You Might Like</h2><div class="more-grid">${cards}</div></section>
+<footer class="guide-footer"><span><a href="/privacy.html">Privacy</a> · <a href="/games">All games</a></span></footer>
+<script>
+(function () {
+  var stage = document.getElementById('play-stage'), fullscreen = document.getElementById('play-fullscreen');
+  document.getElementById('play-start').addEventListener('click', function () {
+    var frame = document.createElement('iframe');
+    frame.src = ${JSON.stringify(playRoute)};
+    frame.title = ${JSON.stringify(game.title)};
+    frame.allow = 'cross-origin-isolated; fullscreen; autoplay; gamepad; clipboard-read; clipboard-write';
+    frame.allowFullscreen = true;
+    stage.textContent = '';
+    stage.appendChild(frame);
+    stage.classList.add('playing');
+    fullscreen.hidden = false;
+    stage.scrollIntoView({block: 'center'});
+    frame.focus();
+  });
+  fullscreen.addEventListener('click', function () { if (stage.requestFullscreen) stage.requestFullscreen(); });
+  var off = false;
+  try { off = localStorage.getItem('dilldoe-ads-off') === '1'; } catch (e) {}
+  if (off) return;
+  var slots = [].slice.call(document.querySelectorAll('[data-ad]'));
+  function load() {
+    slots.forEach(function (slot) {
+      var frame = document.createElement('iframe');
+      frame.title = 'Advertisement';
+      frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+      frame.setAttribute('credentialless', '');
+      frame.setAttribute('scrolling', 'no');
+      frame.src = '/ads/native.html';
+      slot.appendChild(frame);
+      slot.frame = frame;
+    });
+  }
+  window.addEventListener('message', function (event) {
+    var data = event.data;
+    if (!data || data.ddAd !== 1) return;
+    slots.forEach(function (slot) {
+      if (!slot.frame || slot.frame.contentWindow !== event.source) return;
+      var height = Math.min(Number(data.h) || 0, 420);
+      slot.hidden = !height;
+      slot.frame.style.height = height + 'px';
+    });
+  });
+  if (document.readyState === 'complete') load(); else window.addEventListener('load', load);
+})();
+</script>
+<script src="/assets/player-gate.js?v=5" defer></script>
+</body></html>`;
 }

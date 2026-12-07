@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Advertisement</title>
+<style>html,body{margin:0;background:transparent;overflow:hidden;font:13px Arial,sans-serif}</style>
+</head><body>
+<div id="container-6da1f3a49b8cb6e893544d180f21b9f2"></div>
+<script async data-cfasync="false" src="https://bauval.org/21/6da1f3a49b8cb6e893544d180f21b9f2"></script>
+<script>
+// Tells the game page how tall the ad is once it has filled, so an empty slot stays hidden.
+(function () {
+  var box = document.getElementById('container-6da1f3a49b8cb6e893544d180f21b9f2'), last = -1, checks = 0;
+  function report() {
+    var h = box.offsetHeight > 20 ? Math.ceil(document.documentElement.scrollHeight) : 0;
+    if (h !== last) { last = h; parent.postMessage({ ddAd: 1, h: h }, '*'); }
+    if (++checks > 30 && timer) { clearInterval(timer); timer = 0; }
+  }
+  var timer = setInterval(report, 1000);
+  if (window.ResizeObserver) new ResizeObserver(report).observe(document.body);
+})();
+</script>
+</body></html>
