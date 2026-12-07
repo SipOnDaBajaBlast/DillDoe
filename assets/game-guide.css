@@ -56,5 +56,7 @@ p { max-width: 75ch; }
 .more-games { margin-top: 18px; padding: 20px; border: 1px solid #ffffffeb; border-radius: 20px; background: linear-gradient(135deg, #f5fdfff2, #e0f5ffeb); box-shadow: 0 12px 34px #003e6b40; }
 .more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
 .more-card { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid #fff; border-radius: 14px; background: linear-gradient(#ffffffd9, #d9f2fbcc); box-shadow: 0 2px 6px #07577c1f; text-decoration: none; font-weight: bold; font-size: 14px; text-align: center; }
-.more-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 9px; background: #bfe6f6; }
+.more-thumb { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 10; border-radius: 9px; overflow: hidden; background: linear-gradient(135deg, #7fd0f5, #1d6fa5); }
+.more-thumb::before { content: attr(data-initial); font-size: 2.2rem; color: #fff; text-shadow: 0 2px 6px #0006; }
+.more-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .more-card:hover { filter: brightness(1.05); }

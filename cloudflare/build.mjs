@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {buildGamePages} from '../vercel/game-pages.mjs';
+import {localizeThumbnails} from './lib/localize-thumbnails.mjs';
 import {buildStaticGames} from './static-games.mjs';
 import {installGameDownloadGuard} from './lib/migration-paths.mjs';
 import {finalizeBuild} from './finalize-build.mjs';
@@ -65,6 +66,7 @@ if(await fs.stat(path.join(repository,'games.html')).catch(()=>null)){
   }else await fs.copyFile(path.join(repository,file),target);
  }
 }
+await localizeThumbnails(output);
 await buildGamePages(output);
 await fs.mkdir(path.join(output,'assets'),{recursive:true});
 await fs.writeFile(path.join(output,'assets','game-download-guard.js'),'('+installGameDownloadGuard.toString()+')();');

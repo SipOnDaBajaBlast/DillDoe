@@ -70,19 +70,24 @@ export async function buildGamePages(output) {
         }
         urls.push(guideRoute);
     }
+    // A card whose artwork cannot load shows the game's initial in the same frame instead of a broken image.
+    const cardFallback = `<style>.game-card .img-wrapper.dd-thumb-missing{display:grid;place-items:center;background:linear-gradient(135deg,#7fd0f5,#1d6fa5)}.game-card .img-wrapper.dd-thumb-missing::after{content:attr(data-initial);font:bold 2.6rem/1 'Trebuchet MS',sans-serif;color:#fff;text-shadow:0 2px 6px #0006}</style><script>document.addEventListener('error',function(e){var img=e.target,box=img&&img.closest&&img.closest('.game-card .img-wrapper');if(!box||img.tagName!=='IMG')return;var t=(box.parentNode.querySelector('.game-title')||{}).textContent||'?';box.setAttribute('data-initial',(t.replace(/^\\W+/,'').charAt(0)||'?').toUpperCase());box.classList.add('dd-thumb-missing');img.remove();},true);</script>`;
+    if (!library.includes('dd-thumb-missing')) library = library.replace(/<\/head\s*>/i, cardFallback + '</head>');
     await fs.writeFile(libraryPath, library);
     await fs.writeFile(path.join(output, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map(url => `  <url><loc>${escape(publicOrigin + url)}</loc></url>`).join('\n') + '\n</urlset>\n');
     await fs.writeFile(path.join(output, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: ' + publicOrigin + '/sitemap.xml\n');
     console.log('Prepared ' + games.length + ' game pages with direct Play links.');
 }
 
+const initial = title => (title.replace(/^\W+/, '').match(/[\p{L}\p{N}]/u)?.[0] || '?').toUpperCase();
 const playPageHref = other => '/' + other.file.replace(/\.html$/, '-play.html').split('/').map(encodeURIComponent).join('/');
 
 // Header, ad, title and description, the game, ad, more games. Each ad runs in its own frame outside the
 // game, and its slot stays hidden until an ad fills it, so a missing ad leaves no gap.
 function playPage({game, category, description, tip, guideRoute, playRoute, more}) {
     const title = escape(game.title);
-    const cards = more.map(other => `<a class="more-card" href="${playPageHref(other)}">${other.image ? `<img loading="lazy" decoding="async" src="${escape(other.image)}" alt="" onerror="this.remove()">` : ''}<span>${escape(other.title)}</span></a>`).join('');
+    // The initial behind each picture is what shows if the artwork cannot load.
+    const cards = more.map(other => `<a class="more-card" href="${playPageHref(other)}"><span class="more-thumb" data-initial="${escape(initial(other.title))}">${other.image ? `<img loading="lazy" decoding="async" src="${escape(other.image)}" alt="" onerror="this.remove()">` : ''}</span><span>${escape(other.title)}</span></a>`).join('');
     return `<!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
