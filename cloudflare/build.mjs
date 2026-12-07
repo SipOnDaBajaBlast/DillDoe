@@ -51,7 +51,7 @@ if(await fs.stat(path.join(repository,'games.html')).catch(()=>null)){
   const target=path.join(output,file);await fs.mkdir(path.dirname(target),{recursive:true});
   if(file.endsWith('.html')){
    let text=rewrite(await fs.readFile(path.join(repository,file),'utf8'));
-   if(file.startsWith('games/'))text=text.replace(/<head\b[^>]*>/i,head=>head+'<script src="/assets/game-download-guard.js?v=1"></script>');
+   if(file.startsWith('games/'))text=text.replace(/<head\b[^>]*>/i,head=>head+'<script src="/assets/game-download-guard.js?v=1"></script><script src="/assets/game-embed.js?v=1" defer></script>');
    // /blox/ is Webblox's engine host, embedded by games/Webblox.html (which
    // keeps the gate), like the /ports/ game files.
    // ads/ pages run inside sandboxed ad frames on the game pages and must stay bare.

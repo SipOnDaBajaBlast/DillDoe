@@ -92,7 +92,7 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
 <link rel="stylesheet" href="/assets/game-guide.css?v=2">
 </head><body class="play-page">
 <nav class="guide-nav" aria-label="Main navigation"><a href="/games">← Game library</a><a href="/index.html">Home</a><a href="${guideRoute}">Tips &amp; help</a></nav>
-<aside class="dd-ad" data-ad hidden aria-label="Advertisement"><span class="dd-ad-label">Advertisement</span></aside>
+<aside class="dd-ad dd-ad-waiting" data-ad aria-label="Advertisement"><span class="dd-ad-label">Advertisement</span></aside>
 <main class="game-guide">
 <div class="guide-titlebar"><span class="guide-app-icon" aria-hidden="true">▶</span><span>${title}</span><span class="guide-window-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
 <div class="guide-content">
@@ -100,32 +100,37 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
 <h1>${title}</h1>
 <p>${escape(description)}</p>
 <div class="play-stage" id="play-stage"><button type="button" class="guide-play play-start" id="play-start"><span class="guide-play-icon" aria-hidden="true">▶</span><span>Play ${title}</span></button></div>
-<div class="play-tools"><button type="button" id="play-fullscreen" hidden>Fullscreen</button><a href="${playRoute}">Open the game on its own page</a></div>
+<div class="play-tools"><button type="button" class="play-fullscreen" id="play-fullscreen"><span aria-hidden="true">⛶</span> Fullscreen</button><a href="${playRoute}">Open the game on its own page</a></div>
 <p class="guide-note">${escape(tip)} The first load can take a while; later visits load from your browser.</p>
 </div></main>
-<aside class="dd-ad" data-ad hidden aria-label="Advertisement"><span class="dd-ad-label">Advertisement</span></aside>
+<aside class="dd-ad dd-ad-waiting" data-ad aria-label="Advertisement"><span class="dd-ad-label">Advertisement</span></aside>
 <section class="more-games" aria-labelledby="more-games-title"><h2 id="more-games-title">More Games You Might Like</h2><div class="more-grid">${cards}</div></section>
 <footer class="guide-footer"><span><a href="/privacy.html">Privacy</a> · <a href="/games">All games</a></span></footer>
 <script>
 (function () {
   var stage = document.getElementById('play-stage'), fullscreen = document.getElementById('play-fullscreen');
-  document.getElementById('play-start').addEventListener('click', function () {
+  function startGame() {
+    if (stage.classList.contains('playing')) return;
     var frame = document.createElement('iframe');
-    frame.src = ${JSON.stringify(playRoute)};
+    frame.src = ${JSON.stringify(playRoute + '?embed=1')};
     frame.title = ${JSON.stringify(game.title)};
     frame.allow = 'cross-origin-isolated; fullscreen; autoplay; gamepad; clipboard-read; clipboard-write';
     frame.allowFullscreen = true;
     stage.textContent = '';
     stage.appendChild(frame);
     stage.classList.add('playing');
-    fullscreen.hidden = false;
     stage.scrollIntoView({block: 'center'});
     frame.focus();
+  }
+  document.getElementById('play-start').addEventListener('click', startGame);
+  fullscreen.addEventListener('click', function () {
+    startGame();
+    var go = stage.requestFullscreen || stage.webkitRequestFullscreen;
+    if (go) Promise.resolve(go.call(stage)).catch(function () {});
+    var frame = stage.querySelector('iframe'); if (frame) frame.focus();
   });
-  fullscreen.addEventListener('click', function () { if (stage.requestFullscreen) stage.requestFullscreen(); });
   var off = false;
   try { off = localStorage.getItem('dilldoe-ads-off') === '1'; } catch (e) {}
-  if (off) return;
   var slots = [].slice.call(document.querySelectorAll('[data-ad]'));
   function load() {
     slots.forEach(function (slot) {
@@ -139,14 +144,15 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
       slot.frame = frame;
     });
   }
+  if (off) { slots.forEach(function (slot) { slot.remove(); }); return; }
   window.addEventListener('message', function (event) {
     var data = event.data;
     if (!data || data.ddAd !== 1) return;
     slots.forEach(function (slot) {
       if (!slot.frame || slot.frame.contentWindow !== event.source) return;
       var height = Math.min(Number(data.h) || 0, 420);
-      slot.hidden = !height;
       slot.frame.style.height = height + 'px';
+      slot.classList.toggle('dd-ad-waiting', !height);
     });
   });
   if (document.readyState === 'complete') load(); else window.addEventListener('load', load);

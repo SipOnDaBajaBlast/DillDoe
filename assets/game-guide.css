@@ -39,7 +39,8 @@ p { max-width: 75ch; }
 /* Play page: header, ad, game, ad, more games. Ads sit outside the game window and only show once filled. */
 .play-page .game-guide, .dd-ad, .more-games { width: min(100%, 1040px); margin-left: auto; margin-right: auto; }
 .dd-ad { display: block; margin-top: 0; margin-bottom: 18px; padding: 10px 12px 12px; border: 1px solid #e3c36a; border-radius: 14px; background: #fffdf5f0; box-shadow: 0 3px 10px #00527622; text-align: center; }
-.dd-ad[hidden] { display: none; }
+/* an unfilled slot is laid out off-screen (a hidden frame cannot measure its ad) and takes no space */
+.dd-ad.dd-ad-waiting { position: absolute; left: -10000px; top: 0; visibility: hidden; pointer-events: none; }
 .game-guide + .dd-ad { margin-top: 18px; }
 .dd-ad-label { display: inline-block; margin-bottom: 8px; padding: 2px 10px; border-radius: 10px; background: #fbe3c9; color: #8a4b12; font-size: 12px; font-weight: bold; }
 .dd-ad iframe { display: block; width: 100%; height: 0; border: 0; overflow: hidden; }
@@ -50,7 +51,8 @@ p { max-width: 75ch; }
 .play-stage:fullscreen { max-height: none; border: 0; border-radius: 0; }
 .play-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 14px; }
 .play-tools button { padding: 8px 18px; border: 1px solid #fff; border-radius: 20px; background: linear-gradient(#ffffffed, #d4f5ffbb 48%, #9ad7efdd 49%, #e5ffffe8); box-shadow: 0 2px 6px #00527633; color: #064d82; font: bold 14px inherit; cursor: pointer; }
-.play-tools button[hidden] { display: none; }
+.play-tools .play-fullscreen { padding: 10px 22px; font-size: 15px; }
+.play-tools .play-fullscreen span { font-size: 18px; vertical-align: -2px; }
 .more-games { margin-top: 18px; padding: 20px; border: 1px solid #ffffffeb; border-radius: 20px; background: linear-gradient(135deg, #f5fdfff2, #e0f5ffeb); box-shadow: 0 12px 34px #003e6b40; }
 .more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
 .more-card { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid #fff; border-radius: 14px; background: linear-gradient(#ffffffd9, #d9f2fbcc); box-shadow: 0 2px 6px #07577c1f; text-decoration: none; font-weight: bold; font-size: 14px; text-align: center; }
