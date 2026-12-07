@@ -352,6 +352,22 @@
     var doc; try { doc = v.el.contentDocument; } catch (e) { return; }
     if (!doc) return;
     try { if (/^It works[.!]?$/i.test((doc.body ? doc.body.innerText : '').trim())) viewBlank(h, v); } catch (e) {}
+    /* The age gate's OK is location.href = 'ponos-api://function?ad=...', so no link click reaches this hook and the
+     * browser drops the unknown scheme without telling anyone (the button did nothing). Catch the navigation and
+     * offer it to the game, which handles it exactly like a ponos-api link. */
+    try {
+      var nav = doc.defaultView && doc.defaultView.navigation;
+      if (nav && v.navWin !== doc.defaultView) {
+        v.navWin = doc.defaultView;
+        nav.addEventListener('navigate', function (ev) {
+          var u = ev.destination && ev.destination.url; if (!u) return;
+          if (/^(?:https?|about|blob|data|javascript|file):/i.test(u)) return;   // real pages load through the normal hook
+          ev.preventDefault();
+          var nid = ++filterSeq; filterWait[nid] = { h: h, url: u, api: 1 };
+          wvPost(7, h, nid, u, 0);
+        });
+      }
+    } catch (e) { addLog('[webview] #' + h + ' cannot watch the page\'s ponos-api jumps: ' + e); }
     doc.addEventListener('click', function (ev) {
       var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
       if (!a || ev.defaultPrevented) return;

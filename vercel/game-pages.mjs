@@ -123,14 +123,44 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
     frame.focus();
   }
   document.getElementById('play-start').addEventListener('click', startGame);
+  // Fullscreen used to stretch the game frame to the screen, so games laid themselves out again inside the new
+  // shape and looked zoomed in and clipped. Keep the frame at the size it has on the page and scale it to fit.
+  var baseW = 0, baseH = 0, fsFrame = null;
+  function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function fitFullscreen() {
+    var frame = fsFrame || stage.querySelector('iframe');
+    if (!frame) return;
+    if (!isFullscreen()) {
+      if (frame === fsFrame) { frame.removeAttribute('style'); fsFrame = null; }
+      return;
+    }
+    fsFrame = frame;
+    if (!baseW || !baseH) return;
+    var scale = Math.min(stage.clientWidth / baseW, stage.clientHeight / baseH);
+    if (!(scale > 0) || !isFinite(scale)) return;
+    frame.style.inset = 'auto';
+    frame.style.left = '50%';
+    frame.style.top = '50%';
+    frame.style.width = baseW + 'px';
+    frame.style.height = baseH + 'px';
+    frame.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+  }
+  function rememberStageSize() {
+    if (isFullscreen()) return;
+    baseW = stage.clientWidth; baseH = stage.clientHeight;
+  }
+  if (window.ResizeObserver) new ResizeObserver(rememberStageSize).observe(stage);
+  window.addEventListener('resize', rememberStageSize);
+  rememberStageSize();
+  document.addEventListener('fullscreenchange', fitFullscreen);
+  document.addEventListener('webkitfullscreenchange', fitFullscreen);
+  window.addEventListener('resize', fitFullscreen);
   fullscreen.addEventListener('click', function () {
     startGame();
     var go = stage.requestFullscreen || stage.webkitRequestFullscreen;
     if (go) Promise.resolve(go.call(stage)).catch(function () {});
     var frame = stage.querySelector('iframe'); if (frame) frame.focus();
   });
-  var off = false;
-  try { off = localStorage.getItem('dilldoe-ads-off') === '1'; } catch (e) {}
   var slots = [].slice.call(document.querySelectorAll('[data-ad]'));
   function load() {
     slots.forEach(function (slot) {
@@ -144,7 +174,6 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
       slot.frame = frame;
     });
   }
-  if (off) { slots.forEach(function (slot) { slot.remove(); }); return; }
   window.addEventListener('message', function (event) {
     var data = event.data;
     if (!data || data.ddAd !== 1) return;

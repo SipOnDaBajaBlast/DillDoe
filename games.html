@@ -974,12 +974,6 @@
             <span id="musicMuteIcon" aria-hidden="true">🔊</span>
             <span id="musicMuteLabel">Music</span>
         </button>
-
-        <!-- ADS TOGGLE -->
-        <button type="button" class="theme-btn mute-btn" id="adsToggleBtn" aria-pressed="false" aria-label="Toggle ads" title="Toggle ads">
-            <span id="adsToggleIcon" aria-hidden="true">📢</span>
-            <span id="adsToggleLabel">Ads</span>
-        </button>
     </div>
 
     <header>        <h1 class="aero-title">GAME LIBRARY</h1>
@@ -2064,29 +2058,6 @@
         });
 
         renderMusicMute();
-
-        // --- ADS TOGGLE ---
-        const adsBtn = document.getElementById('adsToggleBtn');
-        const adsIcon = document.getElementById('adsToggleIcon');
-        const adsLabel = document.getElementById('adsToggleLabel');
-        const ADS_KEY = 'dilldoe-ads-off';
-        let adsOff = false;
-        try { adsOff = localStorage.getItem(ADS_KEY) === '1'; } catch (e) {}
-        function renderAdsToggle() {
-            adsBtn.setAttribute('aria-pressed', adsOff ? 'true' : 'false');
-            adsBtn.title = adsOff ? 'Turn ads on' : 'Turn ads off';
-            adsIcon.textContent = adsOff ? '🔇' : '📢';
-            adsLabel.textContent = adsOff ? 'Ads Off' : 'Ads';
-            // Hide the win98 ad box if present
-            const adBox = document.getElementById('win98-ad');
-            if (adBox) adBox.style.display = adsOff ? 'none' : '';
-        }
-        adsBtn.addEventListener('click', () => {
-            adsOff = !adsOff;
-            try { localStorage.setItem(ADS_KEY, adsOff ? '1' : '0'); } catch (e) {}
-            renderAdsToggle();
-        });
-        renderAdsToggle();
 
         document.addEventListener('mouseover', event => {
             const target = event.target.closest?.('.game-card, .back-btn');
