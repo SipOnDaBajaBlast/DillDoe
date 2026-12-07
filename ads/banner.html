@@ -4,7 +4,7 @@
 <style>html,body{margin:0;background:transparent;overflow:hidden;text-align:center}</style>
 </head><body>
 <script>
-// The frame is sandboxed without its own origin, where storage and cookies throw. Give the ad script
+// Where storage or cookies are unavailable (blocked storage, a credentialless frame), give the ad script
 // in-memory stand-ins so a storage call cannot stop it from drawing.
 (function () {
   function memory() {
@@ -39,7 +39,7 @@
 (function () {
   var last = -1, checks = 0, timer = 0;
   function report() {
-    var filled = document.querySelector('iframe, img, a');
+    var filled = document.querySelector('iframe, img, a, ins, [id^="container"] > *');
     var h = filled ? Math.ceil(document.documentElement.scrollHeight) : 0;
     if (h !== last) { last = h; parent.postMessage({ ddAd: 1, h: h }, '*'); }
     if (++checks > 30 && timer) { clearInterval(timer); timer = 0; }

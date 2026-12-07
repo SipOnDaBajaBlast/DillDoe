@@ -78,8 +78,8 @@ export async function buildGamePages(output) {
 
 const playPageHref = other => '/' + other.file.replace(/\.html$/, '-play.html').split('/').map(encodeURIComponent).join('/');
 
-// Header, ad, title and description, the game, ad, more games. Each ad runs in a sandboxed frame that
-// may open a new tab but cannot navigate or script this page, and its slot stays hidden until it fills.
+// Header, ad, title and description, the game, ad, more games. Each ad runs in its own frame outside the
+// game, and its slot stays hidden until an ad fills it, so a missing ad leaves no gap.
 function playPage({game, category, description, tip, guideRoute, playRoute, more}) {
     const title = escape(game.title);
     const cards = more.map(other => `<a class="more-card" href="${playPageHref(other)}">${other.image ? `<img loading="lazy" decoding="async" src="${escape(other.image)}" alt="" onerror="this.remove()">` : ''}<span>${escape(other.title)}</span></a>`).join('');
@@ -129,6 +129,13 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
     if (go) Promise.resolve(go.call(stage)).catch(function () {});
     var frame = stage.querySelector('iframe'); if (frame) frame.focus();
   });
+  // Ads run in plain frames, so stop any script (an ad's included) from sending this page to another site
+  // without a click; the player's own links are clicks and still work. Chrome and Edge support this.
+  if (window.navigation && navigation.addEventListener) navigation.addEventListener('navigate', function (event) {
+    try {
+      if (!event.userInitiated && event.cancelable && new URL(event.destination.url).origin !== location.origin) event.preventDefault();
+    } catch (e) {}
+  });
   var off = false;
   try { off = localStorage.getItem('dilldoe-ads-off') === '1'; } catch (e) {}
   var slots = [].slice.call(document.querySelectorAll('[data-ad]'));
@@ -136,8 +143,9 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
     slots.forEach(function (slot) {
       var frame = document.createElement('iframe');
       frame.title = 'Advertisement';
-      frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
-      frame.setAttribute('credentialless', '');
+      // A plain frame on this site, as on the home page: ad networks refuse sandboxed frames. On a game page that
+      // needs cross-origin isolation the frame must be credentialless, or the browser blocks it.
+      if (window.crossOriginIsolated) frame.setAttribute('credentialless', '');
       frame.setAttribute('scrolling', 'no');
       frame.src = slot.getAttribute('data-ad');
       slot.appendChild(frame);
