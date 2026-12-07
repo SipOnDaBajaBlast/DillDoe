@@ -15,11 +15,6 @@ const project=process.cwd(),output=path.join(project,'dist');
 // budget room for those files on that deployment.
 const publicRoot=path.join(project,'public');
 if(path.resolve(output)!==path.resolve(project,'dist')||path.dirname(output)!==project)throw new Error('Unsafe build directory');
-function addAds(html){
- if(html.includes('/assets/ads.js'))return html;
- const script='<script src="/assets/ads.js?v=2" defer></script>';
- return /<\/body\s*>/i.test(html)?html.replace(/<\/body\s*>/i,script+'</body>'):html+script;
-}
 function addPlayerGate(html){
  if(html.includes('/assets/player-gate.js'))return html;
  const script='<script src="/assets/player-gate.js?v=5" defer></script>';
@@ -61,7 +56,6 @@ if(await fs.stat(path.join(repository,'games.html')).catch(()=>null)){
    // keeps the gate), like the /ports/ game files.
    if(file!=='players-admin.html'&&!file.startsWith('blox/'))text=addPlayerGate(text);
    if(file!=='players-admin.html'&&file!=='games.html'&&!file.startsWith('blox/'))text=addSiteTheme(text);
-   if(!file.startsWith('blox/')&&file!=='players-admin.html')text=addAds(text);
    if(needsGameIsolation(file,text)){
     if(!catalog.mainIsolation.includes(file))catalog.mainIsolation.push(file);
     text=text.replace(/<iframe\b([^>]*)>/gi,(whole,attrs)=>/\ballow=/.test(attrs)?whole:'<iframe'+attrs+' allow="cross-origin-isolated; fullscreen; autoplay; gamepad" allowfullscreen>');
