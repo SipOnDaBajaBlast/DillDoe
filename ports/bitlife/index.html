@@ -333,8 +333,8 @@
   };
   window.arecompHideAlert = function (id) { var ov = alerts[id]; if (ov) { ov.remove(); delete alerts[id]; } };
   if (typeof SharedArrayBuffer === 'undefined' || !self.crossOriginIsolated)
-    addLog('[web] note: this page is not cross-origin isolated, so a build with threads cannot start. Reload once (the coi-serviceworker.js ' +
-           'service worker turns isolation on), or serve it with serve.py.');
+    addLog('[web] note: this page is not cross-origin isolated, so a build with threads cannot start. The site serves the ' +
+           'isolation headers, so open it from the game library rather than another page.');
   var crashed = false;
   window.addEventListener('beforeunload', function () { if (!crashed) try { localStorage.removeItem(KEY); } catch (e) {} });
   function crash(what) {
