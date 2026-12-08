@@ -15,7 +15,7 @@ Cloudflare serves the website and streams game files from the existing GitHub re
 
 The homepage uses `assets/home-layout.css`. Its title bar moves the main window, including the navigation buttons; arrow keys move it and Home resets it.
 
-The site has no AdSense scripts. Play pages show an Adsterra banner and native slot inside sandboxed frames, and `assets/popunder.js` loads the Adsterra popunder on browsing pages at most once every six hours; game files and ad frames never load it. `privacy.html` describes browser storage and external services.
+The site has no AdSense scripts. Play pages show an Adsterra banner and native slot inside sandboxed frames, and `assets/popunder.js` loads the Adsterra popunder on browsing pages at most once every nine minutes; game files and ad frames never load it. `privacy.html` describes browser storage and external services.
 
 `vercel/game-pages.mjs` generates game start pages from the game cards in root `games.html` during every Cloudflare build. Edit game notes in `vercel/game-guides.mjs`. The build checks that every linked game page exists and produces `sitemap.xml` and `robots.txt`.
 

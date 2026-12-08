@@ -1,6 +1,6 @@
 // Adsterra popunder for the browsing pages only; the game files never load it.
 // A popunder opens in a tab behind this one, so the page a player is on stays put.
-// At most one load every six hours per browser, tracked by a shared timestamp.
+// At most one load every nine minutes per browser, tracked by a shared timestamp.
 (function () {
   'use strict';
   try {
@@ -12,7 +12,8 @@
     if (connection && (connection.saveData || /(^|-)2g$/.test(connection.effectiveType || ''))) return;
 
     var key = 'dilldoe-popunder-at';
-    var wait = 6 * 60 * 60 * 1000;
+    // Nine minutes between popunders: frequent enough to earn, rare enough not to bury the game.
+    var wait = 9 * 60 * 1000;
     var last;
     // If storage is blocked, skip the ad instead of firing on every page.
     try { last = Number(localStorage.getItem(key)) || 0; } catch (error) { return; }
