@@ -58,7 +58,7 @@ export const retiredAssetPaths=new Set([
  '/ports/poppyplaytime/Build/bb1.config.txt',
 ]);
 export const isRetiredAsset=file=>retiredAssetPaths.has(file);
-export const STATIC_INPUTS=['package-lock.json','static-games.mjs','lib/game-catalog.json','lib/game-assets.json','lib/game-text.mjs','lib/migration-paths.mjs','lib/gta-static-data.json','lib/gta-static-routing.mjs','lib/static-plan.mjs','lib/wisp.mjs','lib/feed-pit-loader.mjs','lib/death-note-loader.mjs','lib/worldfox-loader.mjs','public/ports/dumbfire/Build/data-parts.txt'];
+export const STATIC_INPUTS=['package-lock.json','static-games.mjs','lib/game-catalog.json','lib/game-assets.json','lib/game-text.mjs','lib/migration-paths.mjs','lib/gta-static-data.json','lib/gta-static-routing.mjs','lib/static-plan.mjs','lib/wisp.mjs','lib/feed-pit-loader.mjs','lib/death-note-loader.mjs','lib/worldfox-loader.mjs','lib/bitlife-loader.mjs','public/ports/dumbfire/Build/data-parts.txt'];
 export async function staticFingerprint(){
  const hash=createHash('sha256');
  for(const file of STATIC_INPUTS)hash.update(file+'\0').update((await fs.readFile(file,'utf8')).replace(/\r\n/g,'\n')).update('\0');
