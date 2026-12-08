@@ -28,6 +28,14 @@ function addSiteTheme(html){
  const tags='<link rel="stylesheet" href="/assets/site-theme.css"><script src="/assets/site-theme.js"></script>';
  return /<\/head\s*>/i.test(html)?html.replace(/<\/head\s*>/i,tags+'</head>'):tags+html;
 }
+// The popunder belongs on browsing pages only. Game files under games/, blox/
+// and ports/ and the sandboxed ad frames under ads/ never load it, so no click
+// inside a game can open an ad.
+function addPopunder(html){
+ if(html.includes('/assets/popunder.js'))return html;
+ const tag='<script src="/assets/popunder.js?v=1"></script>';
+ return /<\/head\s*>/i.test(html)?html.replace(/<\/head\s*>/i,tag+'</head>'):html;
+}
 await fs.rm(output,{recursive:true,force:true});
 await fs.mkdir(output,{recursive:true});
 await fs.cp(publicRoot,output,{recursive:true,filter:source=>{
@@ -57,6 +65,7 @@ if(await fs.stat(path.join(repository,'games.html')).catch(()=>null)){
    // ads/ pages run inside sandboxed ad frames on the game pages and must stay bare.
    if(file!=='players-admin.html'&&!file.startsWith('blox/')&&!file.startsWith('ads/'))text=addPlayerGate(text);
    if(file!=='players-admin.html'&&file!=='games.html'&&!file.startsWith('blox/')&&!file.startsWith('ads/'))text=addSiteTheme(text);
+   if(file!=='players-admin.html'&&!file.startsWith('blox/')&&!file.startsWith('ads/')&&!file.startsWith('games/'))text=addPopunder(text);
    if(needsGameIsolation(file,text)){
     if(!catalog.mainIsolation.includes(file))catalog.mainIsolation.push(file);
     text=text.replace(/<iframe\b([^>]*)>/gi,(whole,attrs)=>/\ballow=/.test(attrs)?whole:'<iframe'+attrs+' allow="cross-origin-isolated; fullscreen; autoplay; gamepad" allowfullscreen>');

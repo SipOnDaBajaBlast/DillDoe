@@ -42,6 +42,7 @@ export async function buildGamePages(output) {
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:type" content="website"><meta property="og:url" content="${publicOrigin}${guideRoute}">
 <link rel="stylesheet" href="/assets/game-guide.css?v=2">
+<script src="/assets/popunder.js?v=1"></script>
 </head><body>
 <nav class="guide-nav" aria-label="Main navigation"><a href="/games">← Game library</a><a href="/index.html">Home</a></nav>
 <main class="game-guide">
@@ -90,6 +91,7 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
 <meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${publicOrigin}${guideRoute}">
 <link rel="stylesheet" href="/assets/game-guide.css?v=2">
+<script src="/assets/popunder.js?v=1"></script>
 </head><body class="play-page">
 <nav class="guide-nav" aria-label="Main navigation"><a href="/games">← Game library</a><a href="/index.html">Home</a><a href="${guideRoute}">Tips &amp; help</a></nav>
 <aside class="dd-ad dd-ad-waiting" data-ad="/ads/banner.html" aria-label="Advertisement"><span class="dd-ad-label">Advertisement</span></aside>
