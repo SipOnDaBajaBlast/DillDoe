@@ -91,6 +91,8 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
 <meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${publicOrigin}${guideRoute}">
 <link rel="stylesheet" href="/assets/game-guide.css?v=2">
+<link rel="stylesheet" href="/assets/site-theme.css">
+<script src="/assets/site-theme.js"></script>
 <script src="/assets/popunder.js?v=1"></script>
 </head><body class="play-page">
 <nav class="guide-nav" aria-label="Main navigation"><a href="/games">← Game library</a><a href="/index.html">Home</a><a href="${guideRoute}">Tips &amp; help</a></nav>

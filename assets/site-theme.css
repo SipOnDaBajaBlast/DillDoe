@@ -784,3 +784,204 @@ html[data-theme]:not([data-theme="frutiger"]) #options a:hover,
 html[data-theme]:not([data-theme="frutiger"]) #options button:hover {
     box-shadow: var(--st-btn-hover-shadow);
 }
+
+/* ---------------------------- GAME PLAY PAGE ------------------------------ */
+
+/* The play page (games/<Name>-play.html) holds the game frame. The selected
+   theme colours the page around that frame; the game keeps its own graphics. */
+
+html[data-theme]:not([data-theme="frutiger"]):has(> body.play-page) {
+    background: var(--st-scroll-track);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) body.play-page {
+    background: var(--st-body-bg);
+    /* The theme gradients have see-through parts, so give the page a solid
+       base of its own; the guide stylesheet's blue would show through it. */
+    background-color: var(--st-scroll-track);
+    background-attachment: fixed;
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .game-guide {
+    background: var(--st-panel-bg);
+    border: var(--st-panel-border);
+    border-radius: var(--st-panel-radius);
+    box-shadow: var(--st-panel-shadow);
+    -webkit-backdrop-filter: var(--st-panel-backdrop);
+    backdrop-filter: var(--st-panel-backdrop);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .guide-titlebar {
+    background: var(--st-titlebar-bg);
+    border-bottom: var(--st-titlebar-border);
+    color: var(--st-titlebar-text);
+    text-shadow: var(--st-titlebar-text-shadow);
+    font-family: var(--st-titlebar-font);
+    letter-spacing: var(--st-titlebar-spacing);
+    text-transform: var(--st-titlebar-transform);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .guide-app-icon {
+    background: var(--st-btn2-bg);
+    border: var(--st-btn2-border);
+    color: var(--st-btn2-color);
+    text-shadow: var(--st-btn-text-shadow);
+    box-shadow: var(--st-btn2-shadow);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .guide-window-dots i {
+    background: var(--st-accent);
+    border: 0;
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .guide-content {
+    background: var(--st-content-bg);
+    border: 0;
+    color: var(--st-body-color);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .guide-category {
+    background: transparent;
+    border: 2px solid var(--st-accent);
+    color: var(--st-accent);
+    text-shadow: none;
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .guide-category::before {
+    background: var(--st-accent);
+    box-shadow: none;
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page h1 {
+    display: var(--st-title-display);
+    font-family: var(--st-title-font);
+    font-size: var(--st-title-size);
+    letter-spacing: var(--st-title-spacing);
+    text-transform: var(--st-title-transform);
+    padding: var(--st-title-padding);
+    border-radius: var(--st-title-radius);
+    background: var(--st-title-bg);
+    background-clip: var(--st-title-clip);
+    -webkit-background-clip: var(--st-title-clip);
+    color: var(--st-title-fill);
+    -webkit-text-fill-color: var(--st-title-fill);
+    -webkit-text-stroke: var(--st-title-stroke);
+    filter: var(--st-title-filter);
+    text-shadow: var(--st-title-shadow);
+    transform: var(--st-title-angle);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .guide-content p,
+html[data-theme]:not([data-theme="frutiger"]) .play-page .guide-content li {
+    color: var(--st-body-color);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .guide-content a:not(.guide-play) {
+    color: var(--st-accent);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .guide-play {
+    background: var(--st-btn-bg);
+    border: var(--st-btn-border);
+    border-radius: var(--st-btn-radius);
+    box-shadow: var(--st-btn-shadow);
+    color: var(--st-btn-color);
+    text-shadow: var(--st-btn-text-shadow);
+    font-family: var(--st-body-font);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .guide-play:hover {
+    box-shadow: var(--st-btn-hover-shadow);
+    transform: var(--st-btn-hover-transform);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .guide-play-icon {
+    background: var(--st-btn2-bg);
+    border: var(--st-btn2-border);
+    box-shadow: var(--st-btn2-shadow);
+    color: var(--st-btn2-color);
+    text-shadow: none;
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .guide-note {
+    color: var(--st-subtitle-color);
+    text-shadow: var(--st-subtitle-shadow);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .play-stage {
+    background: var(--st-loader-bg);
+    border: var(--st-panel-border);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .play-stage.playing {
+    background: #000000;
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .play-tools button {
+    background: var(--st-btn2-bg);
+    border: var(--st-btn2-border);
+    border-radius: var(--st-btn-radius);
+    box-shadow: var(--st-btn2-shadow);
+    color: var(--st-btn2-color);
+    font-family: var(--st-body-font);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .guide-nav a {
+    background: var(--st-back-bg);
+    border: var(--st-back-border);
+    border-radius: var(--st-btn-radius);
+    box-shadow: var(--st-back-shadow);
+    color: var(--st-back-color);
+    font-family: var(--st-body-font);
+}
+
+/* Weezer's back button is see-through, and the play page nav sits on the blue
+   body, so give those links a solid white page to keep the text readable. */
+html[data-theme="weezer"]:not([data-theme="frutiger"]) .play-page .guide-nav a {
+    background: #ffffff;
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .more-games {
+    background: var(--st-panel-bg);
+    border: var(--st-panel-border);
+    border-radius: var(--st-panel-radius);
+    box-shadow: var(--st-panel-shadow);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .more-games h2 {
+    color: var(--st-body-color);
+    text-shadow: var(--st-text-shadow);
+    font-family: var(--st-title-font);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .more-card {
+    background: var(--st-btn2-bg);
+    border: var(--st-btn2-border);
+    border-radius: var(--st-btn-radius);
+    box-shadow: var(--st-btn2-shadow);
+    color: var(--st-btn2-color);
+    font-family: var(--st-body-font);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .dd-ad {
+    background: var(--st-privacy-bg);
+    border: var(--st-panel-border);
+    border-radius: var(--st-panel-radius);
+    box-shadow: none;
+    color: var(--st-privacy-color);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .dd-ad-label {
+    background: var(--st-btn2-bg);
+    color: var(--st-btn2-color);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .guide-footer span {
+    background: var(--st-statusbar-bg);
+    border: var(--st-statusbar-border);
+    color: var(--st-statusbar-color);
+}
+
+html[data-theme]:not([data-theme="frutiger"]) .play-page .guide-footer a {
+    color: var(--st-accent);
+}
