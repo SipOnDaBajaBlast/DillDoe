@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- This stub never runs the game, so it needs no cross-origin isolation.
+       Marking that saves one of the 100 static header rules Pages allows. -->
+  <meta name="cross-origin-isolation" content="unneeded">
   <title>Mortal Kombat: Shaolin Monks</title>
   <!-- The game needs cross-origin isolation, WebGPU and threads, so it has to be
        the top page of the tab. This stub sends the player to the port itself. -->
