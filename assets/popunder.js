@@ -13,7 +13,7 @@
 
     var key = 'dilldoe-popunder-at';
     // Nine minutes between popunders: frequent enough to earn, rare enough not to bury the game.
-    var wait = 9 * 60 * 1000;
+    var wait = 11 * 60 * 1000;
     var last;
     // If storage is blocked, skip the ad instead of firing on every page.
     try { last = Number(localStorage.getItem(key)) || 0; } catch (error) { return; }
