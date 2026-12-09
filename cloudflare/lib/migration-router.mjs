@@ -30,6 +30,12 @@ const odysseyStore=createReleaseStore('https://github.com/SipOnDaBajaBlast/gta5-
 const personaParts=[1500000000,1500000000,1405952512].map((size,index)=>({name:`persona4-usa.iso.part${index}`,size,path:String(index)}));
 const personaSize=personaParts.reduce((sum,part)=>sum+part.size,0);
 const personaStore=createReleaseStore('https://github.com/SipOnDaBajaBlast/gta5-webport-vercel/releases/download/persona4-ps2-v1/',personaParts);
+// MKSM's runtime and disc are too big for a Pages upload, so the game router
+// streams them from the port's own public host. The build hash pins the wasm
+// to the same build as the files this site serves.
+const mksmBuild='e03b97c4b0b85df68fda87bcc6ac7e4853a46b5bafaf9e4e1d1877b4d43a56f3';
+const mksmWasmSize=27041346;
+const mksmDiscSize=3495460864;
 
 function response(body,status=200,headers={}){return new Response(body,{status,headers:{...isolatedHeaders,...headers}});}
 function rangeHeaders(size,start,end,partial){return {'Accept-Ranges':'bytes','Content-Length':String(Math.max(0,end-start+1)),'Vary':'Range','Cache-Control':partial?'no-store':'public, max-age=86400',...(partial?{'Content-Range':`bytes ${start}-${end}/${size}`}:{})};}
@@ -153,6 +159,24 @@ export async function migrationRouter(request,env){
    const body=request.method==='HEAD'?null:splitStream(personaParts,start,end,(path,from,to,size)=>personaStore([Number(path),0,size],from,to,request.signal));
    return response(body,partial?206:200,{'Content-Type':'application/octet-stream',...rangeHeaders(personaSize,start,end,partial)});
   }catch(error){console.error('Persona 4 disc download failed',error instanceof Error?error.message:String(error));return response('Game data temporarily unavailable. Please retry.',503,{'Cache-Control':'no-store','Retry-After':'2'});}
+ }
+ if(url.pathname==='/ports/mksm/ps2web.wasm'||url.pathname==='/ports/mksm/disc.iso'){
+  if(!['GET','HEAD'].includes(request.method))return response('Method not allowed',405,{'Allow':'GET, HEAD'});
+  const disc=url.pathname.endsWith('disc.iso'),size=disc?mksmDiscSize:mksmWasmSize;
+  const partial=request.headers.has('Range');
+  let start=0,end=size-1;
+  if(partial)try{[start,end]=parseByteRange(request.headers.get('Range'),size);}catch{return rangeError(size);}
+  // The disc cache asks for 1 MiB blocks; a larger span would hold a worker open too long.
+  if(partial&&end-start+1>4194304)return rangeError(size);
+  const upstream=disc?'https://mkshaolinmonks.com/disc.iso':`https://mkshaolinmonks.com/v/${mksmBuild}/ps2web.wasm`;
+  try{
+   const answer=await fetch(upstream,{method:request.method,headers:partial?{Range:`bytes=${start}-${end}`}:{}});
+   if(partial?answer.status!==206:answer.status!==200)throw new Error('Upstream HTTP '+answer.status);
+   const headers=disc
+    ?{'Content-Type':'application/octet-stream','Cache-Control':'no-store',...rangeHeaders(size,start,end,partial)}
+    :{'Content-Type':'application/wasm','Cache-Control':'public, max-age=31536000, immutable',...rangeHeaders(size,start,end,partial)};
+   return response(request.method==='HEAD'?null:answer.body,partial?206:200,headers);
+  }catch(error){console.error('MKSM file failed',url.pathname,error instanceof Error?error.message:String(error));return response('Game files temporarily unavailable. Please retry.',503,{'Cache-Control':'no-store','Retry-After':'2'});}
  }
  if(url.pathname.startsWith('/ports/smo-webport/')){
   if(!['GET','HEAD'].includes(request.method))return response('Method not allowed',405,{'Allow':'GET, HEAD'});

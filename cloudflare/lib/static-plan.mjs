@@ -10,6 +10,11 @@ export const PRIMARY_BUDGET=19000;
 // legacy fallback ports, and its own metadata) must stay under 20,000, so this is the limit for that deployment.
 export const SECONDARY_LIMIT=19900;
 export const SECONDARY_PUBLIC_PORTS=['guns-gore-cannoli','dumbfire','ragdoll'];
+// The MKSM port runs as its own top-level page: cross-origin isolation is a
+// header rule, and its two oversized files (the runtime wasm and the 3.26 GB
+// disc) come through the game router because they are over the 25 MiB upload
+// limit.
+export const ISOLATED_PORT_ROUTES=['/ports/mksm*'];
 // Pages Functions take the request before _redirects runs, so a redirect never reaches a file the Worker serves. These
 // are the Worker's own routes, and a game file under one of them must not move to the data origin.
 export const WORKER_ROUTES=['/relay/*','/ports/roblox-march-2007/*',...WEBBLOX_ROUTES];
@@ -40,6 +45,7 @@ export const specialRoutes=[
  '/ports/sms-siteisoinclude/api/*',
  '/ports/smo-webport/gamedata/*',
  '/ports/persona4/disc.iso',
+ '/ports/mksm/ps2web.wasm','/ports/mksm/disc.iso',
  '/__migration/health',
 ];
 export function staticRoutes(catalog){

@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {build} from 'esbuild';
-import {functionRoutes} from './lib/static-plan.mjs';
+import {functionRoutes,ISOLATED_PORT_ROUTES} from './lib/static-plan.mjs';
 import {isRetiredAsset,retiredAssetPaths} from './lib/static-build-state.mjs';
 
 export async function finalizeBuild(output=path.resolve('dist'),catalog,{baseline=null}={}){
@@ -24,7 +24,7 @@ export async function finalizeBuild(output=path.resolve('dist'),catalog,{baselin
  let headers='/*\n  X-Content-Type-Options: nosniff\n';
  // A trailing wildcard covers both /games/Name and /games/Name.html, keeping
  // the Pages _headers rule count below its 100-rule limit as games are added.
- const isolatedRoutes=new Set(catalog.mainIsolation.map(file=>'/'+file.replace(/\.html$/,'')+'*').map(encodeURI));
+ const isolatedRoutes=new Set([...catalog.mainIsolation.map(file=>'/'+file.replace(/\.html$/,'')+'*').map(encodeURI),...ISOLATED_PORT_ROUTES]);
  for(const route of isolatedRoutes)headers+=`\n${route}\n  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Embedder-Policy: require-corp\n  Cross-Origin-Resource-Policy: same-origin\n`;
  // No gzip variants are published on this origin, so their Content-Encoding
  // blocks only consume the 100-rule budget.

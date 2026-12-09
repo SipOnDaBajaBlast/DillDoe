@@ -66,7 +66,9 @@ export async function buildGamePages(output) {
         if (await fs.access(path.join(output, playPageFile)).then(() => true, () => false)) throw new Error('Play page would replace ' + playPageFile);
         const more = [...suggestions, ...games.filter(other => other !== game && !suggestions.includes(other))].slice(0, 6);
         await fs.writeFile(path.join(output, playPageFile), playPage({game, category, description, tip, guideRoute, playRoute, more}));
-        if (game.slug !== 'BloonsTD6') {
+        // MKSM runs only as a top-level isolated page, so its card opens the wrapper that sends the
+        // player there instead of the play page, which would frame it.
+        if (!['BloonsTD6', 'MKSM'].includes(game.slug)) {
             library = library.replace(`href="${game.sourceHref}" class="game-card"`, `href="${playPageRoute}" class="game-card"`);
         }
         urls.push(guideRoute);
