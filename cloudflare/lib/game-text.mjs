@@ -17,6 +17,9 @@ export function transformGameText(text,game,entry,path) {
  }
  if(game==='worldfox'&&path==='index.html')return worldfoxHtml();
  if(game==='gta5-webport-vercel'&&path.startsWith('data/'))return text;
+ // /ports/*.json is redirected to the data origin, so Garfield Kart reads the .txt copies that
+ // static-games.mjs writes next to its own config files.
+ if(game==='garfield-kart'&&path==='index.html')text=text.split("'Build/parts.json'").join("'Build/parts.txt'").split("'Content/index.json'").join("'Content/index.txt'");
  // Bump Halo's shell version when its mounted-map paths change, so its
  // service worker offers existing visitors the corrected files.
  if(game==='halo-mobile'&&path==='version.json'){

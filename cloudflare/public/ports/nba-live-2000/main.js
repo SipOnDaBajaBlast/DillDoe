@@ -43,9 +43,10 @@ function loadBundledRom() {
     if (stored) { setStatus(''); return stored; }
     let manifest;
     try {
-      const r = await fetch('rom/manifest.json', { cache: 'no-cache' });
+      // .txt, not .json: this site redirects every /ports/*.json request to another origin.
+      const r = await fetch('rom/manifest.txt', { cache: 'no-cache' });
       if (!r.ok) return null;
-      manifest = await r.json();
+      manifest = JSON.parse(await r.text());
     } catch { return null; }
     const out = new Uint8Array(manifest.size);
     const mb = (n) => Math.round(n / 1048576);
@@ -409,7 +410,8 @@ const saveSettings = () => { try { localStorage.setItem('nba-settings', JSON.str
 async function loadBoards(Module) {
   if (!settings.boards) { Module._nba_set_board_count(0); return; }
   let list = ['504-games.png', 'stevie-g-123.png'];
-  try { const r = await fetch('boards/boards.json', { cache: 'no-cache' }); if (r.ok) list = await r.json(); } catch {}
+  // .txt, not .json: this site redirects every /ports/*.json request to another origin.
+  try { const r = await fetch('boards/boards.txt', { cache: 'no-cache' }); if (r.ok) list = JSON.parse(await r.text()); } catch {}
   const W = 80, H = 24, base = Module._nba_boards_buf();
   let n = 0;
   for (const name of list.slice(0, 4)) {
