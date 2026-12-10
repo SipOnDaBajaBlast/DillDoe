@@ -5,6 +5,9 @@ import {gtaRoutingScript} from './gta-static-routing.mjs';
 import {patchDeathNoteHtml} from './death-note-loader.mjs';
 import {patchBitLifeHtml} from './bitlife-loader.mjs';
 
+// Android ports that mount the guest system at /data and read their own APK from it.
+const keepsGuestDataTree=new Set(['beach-buggy-racing','bitlife']);
+
 // Share exactly the same compatibility fixes between static builds and downloads.
 export function transformGameText(text,game,entry,path) {
  if(game==='hotline-miami'&&path==='html5game/HotlineMiami.js'){
@@ -20,10 +23,11 @@ export function transformGameText(text,game,entry,path) {
   const version=JSON.parse(text);
   return JSON.stringify({...version,version:version.version+'-dilldoe-stream2'});
  }
- // Halo's /data paths are virtual WasmFS mount points, not network URLs. Beach Buggy Racing keeps the whole guest
- // system in a virtual /data tree too (its APK lives at /data/app/...), so rebasing those paths turns the engine's
- // own file lookups into URLs and it stops before the first frame.
- if(game!=='beach-buggy-racing'&&!(game==='halo-mobile'&&['app.js','stream-maps.js'].includes(path)))text=rewriteRootPaths(text,game,entry.files,path);
+ // Halo's /data paths are virtual WasmFS mount points, not network URLs. The Android ports keep the guest system in
+ // a virtual /data tree as well (the APK sits at /data/app/<package>/base.apk), so rebasing those paths turns the
+ // engine's own file lookups into URLs: Beach Buggy Racing stops before its first frame and BitLife starts with a
+ // missing APK.
+ if(!keepsGuestDataTree.has(game)&&!(game==='halo-mobile'&&['app.js','stream-maps.js'].includes(path)))text=rewriteRootPaths(text,game,entry.files,path);
  if(game==='gta5-webport-vercel'&&path.endsWith('/loader.js'))text=text.replace("new Worker(B + '/io_worker.js')","new Worker(B + '/io_worker.js?assets=static-v2')");
  if(game==='gta5-webport-vercel'&&path.endsWith('/io_worker.js')){
   if(!text.includes('const SLICE_BLOCKS = 32;'))throw new Error('Recheck GTA I/O batching before changing its source revision');
