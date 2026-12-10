@@ -20,8 +20,10 @@ export function transformGameText(text,game,entry,path) {
   const version=JSON.parse(text);
   return JSON.stringify({...version,version:version.version+'-dilldoe-stream2'});
  }
- // Halo's /data paths are virtual WasmFS mount points, not network URLs.
- if(!(game==='halo-mobile'&&['app.js','stream-maps.js'].includes(path)))text=rewriteRootPaths(text,game,entry.files,path);
+ // Halo's /data paths are virtual WasmFS mount points, not network URLs. Beach Buggy Racing keeps the whole guest
+ // system in a virtual /data tree too (its APK lives at /data/app/...), so rebasing those paths turns the engine's
+ // own file lookups into URLs and it stops before the first frame.
+ if(game!=='beach-buggy-racing'&&!(game==='halo-mobile'&&['app.js','stream-maps.js'].includes(path)))text=rewriteRootPaths(text,game,entry.files,path);
  if(game==='gta5-webport-vercel'&&path.endsWith('/loader.js'))text=text.replace("new Worker(B + '/io_worker.js')","new Worker(B + '/io_worker.js?assets=static-v2')");
  if(game==='gta5-webport-vercel'&&path.endsWith('/io_worker.js')){
   if(!text.includes('const SLICE_BLOCKS = 32;'))throw new Error('Recheck GTA I/O batching before changing its source revision');
