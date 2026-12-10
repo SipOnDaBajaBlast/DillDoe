@@ -34,26 +34,35 @@ async function storeRom(bytes) {
     await new Promise((res) => { const tx = db.transaction('rom', 'readwrite'); tx.objectStore('rom').put(bytes, 'rom'); tx.oncomplete = res; tx.onerror = res; });
   } catch {}
 }
-// Testing convenience: if the site has a split ROM (rom/manifest.json + parts under 10 MB,
-// made with `node split-rom.mjs`), load it automatically. Never publish these files.
+// The site ships the ROM (rom/manifest.json + parts), so the player never has to pick a
+// file. It is downloaded once, with a progress readout, and then kept in this browser.
 let bundledRomPromise = null;
 function loadBundledRom() {
   if (!bundledRomPromise) bundledRomPromise = (async () => {
+    const stored = await loadStoredRom();
+    if (stored) { setStatus(''); return stored; }
     let manifest;
     try {
       const r = await fetch('rom/manifest.json', { cache: 'no-cache' });
       if (!r.ok) return null;
       manifest = await r.json();
     } catch { return null; }
-    setStatus(`Loading ROM (${manifest.parts.length} parts)…`);
-    const parts = await Promise.all(manifest.parts.map(async (name) => {
+    const out = new Uint8Array(manifest.size);
+    const mb = (n) => Math.round(n / 1048576);
+    let off = 0;
+    setStatus(`Downloading the game ROM 0 / ${mb(manifest.size)} MB…`);
+    for (const name of manifest.parts) {
       const r = await fetch('rom/' + name);
       if (!r.ok) throw new Error('Missing ROM part ' + name);
-      return new Uint8Array(await r.arrayBuffer());
-    }));
-    const out = new Uint8Array(manifest.size);
-    let off = 0;
-    for (const p of parts) { out.set(p, off); off += p.length; }
+      if (!r.body) { const b = new Uint8Array(await r.arrayBuffer()); out.set(b, off); off += b.length; continue; }
+      const reader = r.body.getReader();
+      for (;;) {
+        const c = await reader.read();
+        if (c.done) break;
+        out.set(c.value, off); off += c.value.length;
+        setStatus(`Downloading the game ROM ${mb(off)} / ${mb(manifest.size)} MB…`);
+      }
+    }
     if (off !== manifest.size) throw new Error('ROM parts are incomplete');
     setStatus('');
     return out.buffer;

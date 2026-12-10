@@ -68,7 +68,7 @@ export async function buildGamePages(output) {
         await fs.writeFile(path.join(output, playPageFile), playPage({game, category, description, tip, guideRoute, playRoute, more}));
         // MKSM, No I'm Not a Human and Beach Buggy Racing run only as top-level isolated pages, so their
         // cards open the wrapper that sends the player there instead of the play page, which would frame them.
-        if (!['BloonsTD6', 'MKSM', 'NoImNotAHuman', 'BeachBuggyRacing', 'NBALive2000'].includes(game.slug)) {
+        if (!['BloonsTD6', 'MKSM', 'NoImNotAHuman', 'BeachBuggyRacing', 'NBALive2000', 'GarfieldKart'].includes(game.slug)) {
             library = library.replace(`href="${game.sourceHref}" class="game-card"`, `href="${playPageRoute}" class="game-card"`);
         }
         urls.push(guideRoute);

@@ -36355,6 +36355,25 @@
         "game.wasm.9": 25165824,
         "index.html": 7131
       }
+    },
+    "garfield-kart": {
+      "mode": "raw",
+      "repo": "prismarinecomplexity/Garfield-Kart-Web-Port",
+      "sha": "d7362ce5e6b0e0086d2c6f81c8faf5ebbc4d3d6e",
+      "files": {
+        "Build/Garfield Kart.data.000.bin": 50000000,
+        "Build/Garfield Kart.data.001.bin": 50000000,
+        "Build/Garfield Kart.data.002.bin": 50000000,
+        "Build/Garfield Kart.data.003.bin": 6258345,
+        "Build/Garfield Kart.framework.js.000.bin": 88081,
+        "Build/Garfield Kart.loader.js": 20680,
+        "Build/Garfield Kart.wasm.000.bin": 8855788,
+        "Build/parts.json": 464,
+        "Content/index.json": 237,
+        "Content/part000.bin": 228877,
+        "TemplateData/style.css": 656,
+        "index.html": 3619
+      }
     }
   },
   "missingSources": []
