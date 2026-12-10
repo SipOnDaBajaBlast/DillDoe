@@ -8,14 +8,15 @@ const BAR = `<style>
 #dilldoe-dl-note{margin-top:6px;font-size:12px;opacity:.75}
 #dilldoe-dl-track{height:12px;margin-top:10px;border-radius:6px;background:#2a323d;overflow:hidden}
 #dilldoe-dl-fill{height:100%;width:0;background:linear-gradient(90deg,#4dabf7,#74c0fc)}
-#dilldoe-dl-retry{margin-top:10px;padding:8px 14px;border:1px solid #74c0fc;border-radius:8px;background:#182430;color:#e8eef7;font:600 14px system-ui,sans-serif;cursor:pointer;pointer-events:auto}
-#dilldoe-dl-retry[hidden]{display:none}
+#dilldoe-dl-retry,#dilldoe-dl-go{margin-top:10px;padding:8px 14px;border:1px solid #74c0fc;border-radius:8px;background:#182430;color:#e8eef7;font:600 14px system-ui,sans-serif;cursor:pointer;pointer-events:auto}
+#dilldoe-dl-retry[hidden],#dilldoe-dl-go[hidden]{display:none}
 </style>
 <div id="dilldoe-dl" hidden>
   <div id="dilldoe-dl-text">Downloading BitLife…</div>
   <div id="dilldoe-dl-track"><div id="dilldoe-dl-fill"></div></div>
   <div id="dilldoe-dl-note"></div>
   <button id="dilldoe-dl-retry" type="button" hidden>Try again</button>
+  <button id="dilldoe-dl-go" type="button" hidden>Play anyway</button>
 </div>`;
 
 const LOADER = `<script>(function () {
@@ -25,6 +26,7 @@ const LOADER = `<script>(function () {
   var fill = document.getElementById('dilldoe-dl-fill');
   var track = document.getElementById('dilldoe-dl-track');
   var retry = document.getElementById('dilldoe-dl-retry');
+  var go = document.getElementById('dilldoe-dl-go');
   var CACHE_PREFIX = 'bitlife-parts-';
   var cache = null;
   function megabytes(bytes) { return Math.round(bytes / 1048576) + ' MB'; }
@@ -128,8 +130,22 @@ const LOADER = `<script>(function () {
     document.body.appendChild(script);
     setTimeout(function () { box.hidden = true; }, 4000);
   }
-  retry.addEventListener('click', function () { download().catch(function (error) { fail(error.message); }); });
-  download().catch(function (error) { fail(error.message); });
+  function start() { retry.hidden = true; go.hidden = true; download().catch(function (error) { fail(error.message); }); }
+  retry.addEventListener('click', start);
+  go.addEventListener('click', start);
+  /* The engine is about 2 GB in memory. On a device that reports 4 GB or less the tab can die with Chrome's
+   * "Aw, Snap!" page instead of a game, so say why before 754 MB come down. */
+  var ram = navigator.deviceMemory || 8;
+  if (ram <= 4) {
+    box.hidden = false;
+    track.hidden = true;
+    text.textContent = 'BitLife needs a lot of memory';
+    note.textContent = 'This game downloads 754 MB and needs about 2 GB of memory. This device reports ' + ram +
+      ' GB, so the tab can crash with an "Aw, Snap!" page. Close other tabs, or play on a computer with 8 GB.';
+    go.hidden = false;
+  } else {
+    start();
+  }
 })();</script>`;
 
 export function patchBitLifeHtml(text){
