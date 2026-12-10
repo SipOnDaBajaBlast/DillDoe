@@ -76,8 +76,6 @@ export async function buildStaticGames(output,catalog){
  const neededPacks=new Set();
  for(const[name,game]of Object.entries(plan.games))if(catalog.games[name].mode!=='raw')for(const file of [...game.files,...game.large.filter(file=>file.endsWith('.wasm'))]){const record=packed.files[name+'/'+file];if(record&&record[2])neededPacks.add(record[0]);}
  await parallel([...neededPacks],4,async number=>{const pack=packed.packs[number];await download(packBase+pack.name,path.join(cache,'packs',pack.name),pack.size,pack.sha256);});
- // Game config files that must also exist as .txt, because every /ports/*.json request redirects away.
- const txtConfigs={'tabs':['Build/tabs.json'],'garfield-kart':['Build/parts.json','Content/index.json']};
  const extensions=new Set(),compressedFiles=new Set();let staticFiles=0,staticBytes=0;
  for(const[name,game]of Object.entries(plan.games)){
   const entry=catalog.games[name];
@@ -108,8 +106,8 @@ export async function buildStaticGames(output,catalog){
    await fs.mkdir(path.dirname(target),{recursive:true});await fs.writeFile(target,bytes);staticFiles++;staticBytes+=bytes.length;
   });
   // The .json extension redirects to the secondary origin, so keep a .txt
-  // copy of each config file the game loads itself.
-  for(const file of txtConfigs[name]??[])await fs.copyFile(path.join(output,'ports',name,file),path.join(output,'ports',name,file.replace(/\.json$/,'.txt')));
+  // copy of the Unity config next to it for the loader to read.
+  if(name==='tabs')await fs.copyFile(path.join(output,'ports',name,'Build/tabs.json'),path.join(output,'ports',name,'Build/tabs.txt'));
   // Compression can bring large WebAssembly runtimes below Pages' per-file
   // limit without changing the URL or the decoded bytes seen by the browser.
   for(const file of wasmCandidates){
