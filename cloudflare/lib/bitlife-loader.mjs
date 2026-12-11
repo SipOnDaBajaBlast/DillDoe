@@ -109,6 +109,7 @@ const LOADER = `<script>(function () {
     var got = 0;
     paint(0, total, '');
     var urls = {};
+    var dataBlob = null;
     for (var s = 0; s < sets.length; s++) {
       var set = sets[s];
       var blobs = [];
@@ -120,25 +121,21 @@ const LOADER = `<script>(function () {
         blobs.push(blob);
         paint(got, total, set.key + ' part ' + i + ' of ' + set.count);
       }
-      urls[set.key] = URL.createObjectURL(new Blob(blobs, {type: set.type}));
+      if (set.key === 'data') dataBlob = new Blob(blobs, {type: set.type});
+      else urls[set.key] = URL.createObjectURL(new Blob(blobs, {type: set.type}));
     }
     text.textContent = 'Starting BitLife…';
-    note.textContent = 'The files stay in this browser, so the next visit skips the download.';
-    if (!window.Module) window.Module = {};
-    Module.__parts = {wasm: urls.wasm, data: urls.data};
+    note.textContent = 'Joining the data pack once, so the game needs less memory.';
     /* index.js's own reader for the data pack keeps every chunk and then copies them all again, so the
-     * 389 MB pack took about 778 MB at once. Give the engine one buffer instead and release the blob as
-     * soon as the engine has it, so a 4 GB device still fits the game. */
-    Module.getPreloadedPackage = function () {
-      var dataUrl = urls.data;
-      return fetch(dataUrl)
-        .then(function (pack) { return pack.arrayBuffer(); })
-        .then(function (buffer) {
-          urls.data = null;
-          try { URL.revokeObjectURL(dataUrl); } catch (error) {}
-          return buffer;
-        });
-    };
+     * 389 MB pack took about 778 MB at once. Read it here in one piece and hand it over as a buffer, so a
+     * 4 GB device still fits the game. getPreloadedPackage must return the buffer itself, not a promise:
+     * index.js passes the return value straight to its file unpacker. */
+    var dataBuffer = await dataBlob.arrayBuffer();
+    dataBlob = null;
+    if (!window.Module) window.Module = {};
+    Module.__parts = {wasm: urls.wasm};
+    Module.getPreloadedPackage = function () { return dataBuffer; };
+    note.textContent = 'Starting the engine. The files stay in this browser, so the next visit skips the download.';
     var script = document.createElement('script');
     script.async = true;
     script.src = 'index.js';
