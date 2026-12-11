@@ -1,4 +1,8 @@
 (() => {
+  // The play pages frame the game. A name gate inside that frame would sit over the
+  // game and take its clicks, so only the top page asks for a player name.
+  if (window.top !== window.self) return;
+
   const css = document.createElement('style');
   css.textContent = `
     .dd-player-gate[hidden], .dd-player-chip[hidden] { display: none !important; }

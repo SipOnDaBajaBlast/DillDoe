@@ -61,7 +61,7 @@ export async function buildGamePages(output) {
 <section class="guide-panel guide-panel-wide"><h2>More to explore</h2><ul class="guide-related">${suggestions.map(other => `<li><a href="/game/${encodeURIComponent(other.slug)}.html">${escape(other.title)}</a></li>`).join('')}</ul></section></div>
 </div></main><footer class="guide-footer"><span><a href="/privacy.html">Privacy</a> · <a href="/games">All games</a></span></footer>
 </body></html>`;
-        const gatedHtml = html.replace('</body>', '<script src="/assets/player-gate.js?v=4" defer></script></body>');
+        const gatedHtml = html.replace('</body>', '<script src="/assets/player-gate.js?v=6" defer></script></body>');
         await fs.writeFile(path.join(output, 'game', game.slug + '.html'), gatedHtml);
         if (await fs.access(path.join(output, playPageFile)).then(() => true, () => false)) throw new Error('Play page would replace ' + playPageFile);
         const more = [...suggestions, ...games.filter(other => other !== game && !suggestions.includes(other))].slice(0, 6);
@@ -132,12 +132,20 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
   // Fullscreen used to stretch the game frame to the screen, so games laid themselves out again inside the new
   // shape and looked zoomed in and clipped. Keep the frame at the size it has on the page and scale it to fit.
   var baseW = 0, baseH = 0, fsFrame = null;
-  function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  // Only this stage's own fullscreen needs the fallback fit below. Game pages have
+  // their own Fullscreen button, and that makes the game frame itself the fullscreen
+  // element; scaling it then put the game in the wrong place with its clicks landing
+  // somewhere else, which looked like a game that would not respond.
+  function isFullscreen() {
+    var el = document.fullscreenElement || document.webkitFullscreenElement;
+    return el === stage;
+  }
   function fitFullscreen() {
-    var frame = fsFrame || stage.querySelector('iframe');
+    var frame = stage.querySelector('iframe');
     if (!frame) return;
     if (!isFullscreen()) {
-      if (frame === fsFrame) { frame.removeAttribute('style'); fsFrame = null; }
+      if (frame.getAttribute('style')) frame.removeAttribute('style');
+      fsFrame = null;
       return;
     }
     fsFrame = frame;
@@ -193,6 +201,6 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
   if (document.readyState === 'complete') load(); else window.addEventListener('load', load);
 })();
 </script>
-<script src="/assets/player-gate.js?v=5" defer></script>
+<script src="/assets/player-gate.js?v=6" defer></script>
 </body></html>`;
 }
