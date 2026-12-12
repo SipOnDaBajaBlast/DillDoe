@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#120a1f">
-  <title>osu!lazer · DillDoe</title>
+  <meta name="theme-color" content="#1b1d21">
+  <title>Brick Rigs · DillDoe</title>
   <style>
     * { box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #120a1f; }
-    #stage { position: fixed; inset: 0; background: #120a1f; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #1b1d21; }
+    #stage { position: fixed; inset: 0; background: #1b1d21; }
     iframe { width: 100%; height: 100%; border: 0; display: block; }
     #options { position: fixed; z-index: 5; top: 10px; right: 10px; display: flex; gap: 8px; }
     #options a, #options button { border: 1px solid #ffffff66; border-radius: 8px; padding: 8px 12px; color: white; background: #101722dd; font: 14px system-ui,sans-serif; text-decoration: none; cursor: pointer; }
@@ -17,16 +17,19 @@
   </style>
 </head>
 <body>
-  <main id="stage" aria-label="osu!lazer game">
-    <iframe src="https://dilldoe-osu.pages.dev/" title="osu!lazer" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
+  <main id="stage" aria-label="Brick Rigs game">
+    <iframe id="game" title="Brick Rigs" allow="cross-origin-isolated; fullscreen; autoplay; gamepad" allowfullscreen></iframe>
   </main>
-  <p id="note" role="status">osu!lazer is the open-source osu! client ported to WebAssembly: the first visit downloads about 260 MB of runtime pieces and joins them in the browser, so leave the tab open until it loads. Later visits reuse the browser cache. Click the game to focus it, then drag an .osz beatmap onto the page to import one.</p>
+  <p id="note" role="status">Brick Rigs is a physics sandbox: build vehicles from bricks, then drive, fly and crash them. This browser port streams about 2 GB of game files on the first visit, so keep the tab open and use a desktop browser with a keyboard and mouse. Type a username, pick Performance graphics on a modest computer, then click Play.</p>
   <nav id="options" aria-label="Game options">
     <a href="/games">Game library</a>
-    <a href="https://dilldoe-osu.pages.dev/" target="_blank" rel="noopener">Open game separately</a>
+    <a id="separate" href="https://dilldoe-brick-rigs.pages.dev/" target="_blank" rel="noopener">Open game separately</a>
     <button id="fullscreen" type="button">Fullscreen</button>
   </nav>
   <script>
+    // The port runs real WebAssembly threads, so its own origin answers with the isolation headers and the frame asks
+    // for the cross-origin-isolated permission here. Its files are too big for either shared game origin.
+    document.getElementById('game').src = 'https://dilldoe-brick-rigs.pages.dev/';
     document.getElementById('fullscreen').addEventListener('click', () => document.getElementById('stage').requestFullscreen?.());
     setTimeout(() => document.getElementById('note')?.remove(), 30000);
   </script>
