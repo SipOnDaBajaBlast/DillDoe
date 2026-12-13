@@ -225,10 +225,18 @@
 
         .search-container {
             width: 100%;
-            max-width: 520px;
+            max-width: 680px;
             margin-bottom: 35px;
             display: flex;
             justify-content: center;
+            gap: 12px;
+        }
+
+        .search-container .search-bar { flex: 1 1 auto; min-width: 0; }
+        .search-container .sort-select { flex: 0 0 auto; width: auto; padding: 14px 20px; text-align: left; cursor: pointer; }
+        .search-container .sort-select:focus { transform: none; }
+        @media (max-width: 560px) {
+            .search-container { flex-direction: column; }
         }
 
         .search-bar {
@@ -994,6 +1002,11 @@
             placeholder="🔍 Search game collection..." 
             autocomplete="off" aria-label="Search games"
         >
+        <select id="sortSelect" class="search-bar sort-select" aria-label="Sort games">
+            <option value="popular">Most popular</option>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+        </select>
     </div>
 
     <div class="library-count" id="libraryCount" role="status" aria-live="polite">
@@ -1988,6 +2001,54 @@
         searchInput.addEventListener('input', filterGames);
         new MutationObserver(filterGames).observe(gamesGrid, { childList: true, subtree: false });
         filterGames();
+
+        // --- SORTING ---
+        // Most popular uses the site's play totals (players who opened each game, then total time). Newest and
+        // oldest use the date each card first appeared, which the build adds as data-added; a card without one
+        // is new, so it counts as newest. The request card always stays first.
+        const sortSelect = document.getElementById('sortSelect');
+        const SORT_KEY = 'dilldoe-library-sort';
+        const originalOrder = [...gamesGrid.querySelectorAll('.game-card')];
+        let popularity = null;
+        function cardSlug(card) {
+            const file = (card.getAttribute('href') || '').split(/[?#]/)[0].split('/').pop() || '';
+            try { return decodeURIComponent(file).replace(/\.html$/, '').replace(/-play$/, ''); } catch (error) { return file; }
+        }
+        function addedTime(card) {
+            const time = Date.parse(card.dataset.added || '');
+            return Number.isNaN(time) ? Infinity : time;
+        }
+        function sortGames() {
+            const mode = sortSelect.value;
+            const fixed = originalOrder.filter(card => card.dataset.notGame === 'true');
+            let games = originalOrder.filter(card => card.dataset.notGame !== 'true');
+            if (mode === 'newest' || mode === 'oldest') {
+                const sign = mode === 'newest' ? -1 : 1;
+                games = games.map((card, index) => ({ card, index, time: addedTime(card) }))
+                    .sort((a, b) => (a.time === b.time ? a.index - b.index : (a.time < b.time ? -1 : 1) * sign))
+                    .map(entry => entry.card);
+            } else if (popularity) {
+                const stats = card => popularity[cardSlug(card)] || { players: 0, seconds: 0 };
+                games = games.map((card, index) => ({ card, index, s: stats(card) }))
+                    .sort((a, b) => b.s.players - a.s.players || b.s.seconds - a.s.seconds || a.index - b.index)
+                    .map(entry => entry.card);
+            }
+            [...fixed, ...games].forEach(card => gamesGrid.appendChild(card));
+        }
+        try { if (['popular', 'newest', 'oldest'].includes(localStorage.getItem(SORT_KEY))) sortSelect.value = localStorage.getItem(SORT_KEY); } catch (error) { /* Storage is optional. */ }
+        sortSelect.addEventListener('change', () => {
+            try { localStorage.setItem(SORT_KEY, sortSelect.value); } catch (error) { /* Storage is optional. */ }
+            sortGames();
+        });
+        sortGames();
+        fetch('/api/player/popular')
+            .then(response => (response.ok ? response.json() : null))
+            .then(data => {
+                if (!data || !data.games) return;
+                popularity = data.games;
+                if (sortSelect.value === 'popular') sortGames();
+            })
+            .catch(() => { /* Without play totals the library keeps its own order. */ });
 
         // Audio is initialized after the first user interaction to avoid autoplay restrictions.
         let audioCtx;

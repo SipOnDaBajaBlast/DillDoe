@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import notes from './game-guides.mjs';
+import added from './game-added.json' with {type: 'json'};
 
 const escape = text => text.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const publicOrigin = 'https://dilldoe-games.pages.dev';
@@ -65,9 +66,10 @@ export async function buildGamePages(output) {
         if (await fs.access(path.join(output, playPageFile)).then(() => true, () => false)) throw new Error('Play page would replace ' + playPageFile);
         const more = [...suggestions, ...games.filter(other => other !== game && !suggestions.includes(other))].slice(0, 6);
         await fs.writeFile(path.join(output, playPageFile), playPage({game, category, description, tip, guideRoute, playRoute, more}));
-        if (game.slug !== 'BloonsTD6') {
-            library = library.replace(`href="${game.sourceHref}" class="game-card"`, `href="${playPageRoute}" class="game-card"`);
-        }
+        // The library's Newest / Oldest sort reads when each card was first added (vercel/game-added.json).
+        const addedAttr = added[game.file] ? ` data-added="${escape(added[game.file])}"` : '';
+        const cardHref = game.slug !== 'BloonsTD6' ? playPageRoute : game.sourceHref;
+        library = library.replace(`href="${game.sourceHref}" class="game-card"`, `href="${cardHref}" class="game-card"${addedAttr}`);
         urls.push(guideRoute);
     }
     // A card whose artwork cannot load shows the game's initial in the same frame instead of a broken image.

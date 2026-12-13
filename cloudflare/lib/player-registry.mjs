@@ -299,6 +299,26 @@ export async function playerRegistry(request, env) {
     `).bind(NAME_VERSION).all();
     return json({ players: rows.results || [] });
   }
+  if (url.pathname === '/api/player/popular') {
+    // Per-game totals for ordering the library: how many players opened each game and for how long. No player
+    // is named. The answer is cached at the edge for ten minutes, so library visits do not each query the database.
+    if (request.method !== 'GET') return json({ error: 'Method not allowed.' }, 405, { Allow: 'GET' });
+    const cache = typeof caches !== 'undefined' ? caches.default : null;
+    const key = new Request(new URL('/api/player/popular', url).href);
+    const cached = cache && await cache.match(key);
+    if (cached) return cached;
+    const rows = await env.PLAYER_DB.prepare(`
+      SELECT game, COUNT(*) AS players, SUM(seconds) AS seconds
+      FROM player_game_playtime
+      WHERE seconds > 0
+      GROUP BY game
+    `).all();
+    const games = {};
+    for (const row of rows.results || []) games[row.game] = { players: Number(row.players) || 0, seconds: Number(row.seconds) || 0 };
+    const response = json({ games }, 200, { 'Cache-Control': 'public, max-age=600' });
+    if (cache) await cache.put(key, response.clone());
+    return response;
+  }
   if (url.pathname === '/api/player/playtime') {
     if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405, { Allow: 'POST' });
     if (!sameOrigin(request)) return json({ error: 'Request rejected.' }, 403);
