@@ -16,6 +16,24 @@ export const SECONDARY_PUBLIC_PORTS=['guns-gore-cannoli','dumbfire','ragdoll'];
 export const ISOLATED_PORT_ROUTES=[];
 // Pages stops a deployment that has more than 100 static header rules.
 export const HEADER_RULE_LIMIT=100;
+// Each isolated game page needs a _headers rule, and Pages allows 100. Pages that share a name prefix share one
+// rule (/games/Mario* covers MarioKart64 and MarioKartWii) whenever no published file under games/ with that
+// prefix must stay un-isolated. A rule's wildcard also covers the page's -play page and its .html form.
+export function isolationRules(isolatedFiles,publishedNames){
+ const rules=new Set(isolatedFiles.filter(file=>!file.startsWith('games/')).map(file=>encodeURI('/'+file.replace(/\.html$/,'')+'*')));
+ const isolated=new Set(isolatedFiles.filter(file=>file.startsWith('games/')).map(file=>file.slice(6).replace(/\.html$/,'')));
+ const names=[...new Set(publishedNames.map(name=>name.replace(/\.html$/,'')))];
+ const allowed=name=>isolated.has(name)||(name.endsWith('-play')&&isolated.has(name.slice(0,-5)));
+ const prefixes=new Set();
+ for(const name of isolated){
+  for(let length=1;length<=name.length;length++){
+   const prefix=name.slice(0,length);
+   if(names.filter(other=>other.startsWith(prefix)).every(allowed)){prefixes.add(prefix);break;}
+  }
+ }
+ for(const prefix of prefixes)if(![...prefixes].some(other=>other!==prefix&&prefix.startsWith(other)))rules.add(encodeURI('/games/'+prefix+'*'));
+ return [...rules];
+}
 // Pages Functions take the request before _redirects runs, so a redirect never reaches a file the Worker serves. These
 // are the Worker's own routes, and a game file under one of them must not move to the data origin.
 export const WORKER_ROUTES=['/relay/*','/ports/roblox-march-2007/*',...WEBBLOX_ROUTES];
