@@ -3,3 +3,4 @@ cloudflare/extra-game-ports/hello-neighbor/game.wasm.* binary
 cloudflare/extra-game-ports/hello-neighbor/data/** binary
 cloudflare/extra-game-ports/rocket-league/*.html -text
 cloudflare/extra-game-ports/perfect-cream/parts/** binary
+cloudflare/extra-game-ports/killer-chat/game.zip.part* binary
