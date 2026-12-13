@@ -29,6 +29,9 @@ const odysseyParts=[1072944659,1073228093,1073081242,1063485423,1069098616,34668
 const odysseyStore=createReleaseStore('https://github.com/SipOnDaBajaBlast/gta5-webport-vercel/releases/download/smo-game-data-v1/',odysseyParts);
 const personaParts=[1500000000,1500000000,1405952512].map((size,index)=>({name:`persona4-usa.iso.part${index}`,size,path:String(index)}));
 const personaSize=personaParts.reduce((sum,part)=>sum+part.size,0);
+// Mario Kart Wii streams its game data archives from the port's GitHub release; the game asks for byte ranges.
+const mkwParts=[{name:'game-data-core.tar',size:856590848},{name:'game-data-video.tar',size:1828199936}];
+const mkwStore=createReleaseStore('https://github.com/4Sakens/mkw-web/releases/download/game-data/',mkwParts);
 const personaStore=createReleaseStore('https://github.com/SipOnDaBajaBlast/gta5-webport-vercel/releases/download/persona4-ps2-v1/',personaParts);
 
 function response(body,status=200,headers={}){return new Response(body,{status,headers:{...isolatedHeaders,...headers}});}
@@ -143,6 +146,16 @@ export async function migrationRouter(request,env){
    const upstream=await fetch('https://'+host+path+(query.size?'?'+query:''),{headers:{'Accept-Language':request.headers.get('Accept-Language')||'en'}});
    return response(request.method==='HEAD'?null:upstream.body,upstream.status,{'Content-Type':upstream.headers.get('Content-Type')||'text/html; charset=utf-8','Cache-Control':'public, max-age=3600'});
   }catch(error){console.error('Battle Cats web page failed',rest,error instanceof Error?error.message:String(error));return response('Game page temporarily unavailable. Please retry.',503,{'Cache-Control':'no-store','Retry-After':'2'});}
+ }
+ if(url.pathname.startsWith('/ports/mkw/gamedata/')){
+  if(!['GET','HEAD'].includes(request.method))return response('Method not allowed',405,{'Allow':'GET, HEAD'});
+  const index=mkwParts.findIndex(part=>url.pathname==='/ports/mkw/gamedata/'+part.name);
+  if(index<0)return response('Not found',404,{'Cache-Control':'no-store'});
+  const size=mkwParts[index].size,partial=request.headers.has('Range');
+  let start,end;try{[start,end]=parseByteRange(request.headers.get('Range'),size);}catch{return rangeError(size);}
+  if(request.method==='GET'&&!partial)return rangeError(size);
+  try{return response(request.method==='HEAD'?null:await mkwStore([index,0,size],start,end,request.signal),partial?206:200,{'Content-Type':'application/octet-stream',...rangeHeaders(size,start,end,partial)});}
+  catch(error){console.error('Mario Kart Wii data download failed',mkwParts[index].name,error instanceof Error?error.message:String(error));return response('Game data temporarily unavailable. Please retry.',503,{'Cache-Control':'no-store','Retry-After':'2'});}
  }
  if(url.pathname==='/ports/persona4/disc.iso'){
   if(!['GET','HEAD'].includes(request.method))return response('Method not allowed',405,{'Allow':'GET, HEAD'});

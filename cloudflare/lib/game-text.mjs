@@ -27,6 +27,13 @@ export function transformGameText(text,game,entry,path) {
   text=text.replace('const SLICE_BLOCKS = 32;','const SLICE_BLOCKS = 128;').replace('128 KB: see startRun','512 KB: fewer range requests; cache block sizes are unchanged');
   text+='\n'+gtaRoutingScript()+'\n('+installGameDownloadGuard.toString()+')();\n';
  }
+ // Superliminal and Minion Rush load their game data straight from their GitHub repositories (raw.githubusercontent
+ // answers with CORS, which cross-origin isolation accepts), pinned to the commit the catalog lists. The site hosts
+ // only their start files, so thousands of asset files stay out of the Pages file budget.
+ if(game==='superliminal'&&path==='index.html')text=text.replace(/data-asset-base="[^"]*"/,`data-asset-base="https://raw.githubusercontent.com/${entry.repo}/${entry.sha}/assets/"`);
+ if(game==='minion-rush'&&path==='coi-sw.js')text=patchMinionRushWorker(text,entry);
+ if(game==='minion-rush'&&path==='index.html')text=text.replace("if (window.crossOriginIsolated) { sessionStorage.removeItem('coiReloaded'); return; }",
+  "if (window.crossOriginIsolated) { sessionStorage.removeItem('coiReloaded'); if (!navigator.serviceWorker.controller) { /* the worker fetches the game data: start once it is in control, or anyway if it cannot be */ window.COI_WAIT = true; var go = function () { if (!window.COI_WAIT) return; window.COI_WAIT = false; if (window.startGame) window.startGame(); }; navigator.serviceWorker.addEventListener('controllerchange', go, { once: true }); reg.catch(go); setTimeout(go, 15000); } return; }");
  if(game==='feed-the-pit'&&path==='feedthepit.js')text=text.replace('`${loadPath}.wasm`','`${loadPath}.wasm?loader=3`');
  if(path.endsWith('.html')){
   if(game==='class-of-09'&&path==='index.html'){
@@ -79,4 +86,22 @@ export function transformGameText(text,game,entry,path) {
   text=/<head\b[^>]*>/i.test(text)?text.replace(/<head\b[^>]*>/i,m=>m+inject):inject+text;
  }
  return text;
+}
+
+// Minion Rush's service worker serves its cache from this site; the files it downloads (index.wasm/data and their .gz,
+// everything under assets/) come from the pinned GitHub commit instead of this origin.
+function patchMinionRushWorker(text,entry){
+ const raw=`https://raw.githubusercontent.com/${entry.repo}/${entry.sha}/`;
+ const helper=`const DD_RAW=${JSON.stringify(raw)};const DD_SCOPE=new URL('./',self.location.href).href;
+function ddSource(url){const s=String(url);if(!s.startsWith(DD_SCOPE))return s;const rel=s.slice(DD_SCOPE.length).split('#')[0].split('?')[0];return /^(assets\\/|index\\.(wasm|data)(\\.gz)?$)/.test(rel)?DD_RAW+rel:s;}
+function ddPass(req){const s=ddSource(req.url);if(s===req.url)return fetch(req);const h={};if(req.headers.has('range'))h.Range=req.headers.get('range');return fetch(s,{headers:h});}
+`;
+ const out=text
+  .replace("r = await fetch(url, Object.assign({ credentials: 'same-origin' }, opts));","r = await fetch(ddSource(url), Object.assign({ credentials: 'same-origin' }, opts));")
+  .replace("const job = fetch(u, { credentials: 'same-origin' })","const job = fetch(ddSource(u), { credentials: 'same-origin' })")
+  .replace("e.respondWith(cacheFirst(ASSETS, req).catch(() => fetch(req)));","e.respondWith(cacheFirst(ASSETS, req).catch(() => ddPass(req)));")
+  .replace("return e.respondWith(gameFirst(req).catch(() => fetch(req)));","return e.respondWith(gameFirst(req).catch(() => ddPass(req)));")
+  .replace("e.respondWith(fetch(req).then(isolate).catch(() => fetch(req)));","e.respondWith(ddPass(req).then(isolate).catch(() => ddPass(req)));")
+  .replace("return isolate(await fetch(req));","return isolate(await ddPass(req));");
+ return helper+out;
 }
