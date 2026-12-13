@@ -29,6 +29,14 @@ function addSiteTheme(html){
  const tags='<link rel="stylesheet" href="/assets/site-theme.css?v=2"><script src="/assets/site-theme.js?v=2"></script>';
  return /<\/head\s*>/i.test(html)?html.replace(/<\/head\s*>/i,tags+'</head>'):tags+html;
 }
+// The popunder belongs on browsing pages only. Game files under games/, blox/
+// and ports/ and the sandboxed ad frames under ads/ never load it, so no click
+// inside a game can open an ad.
+function addPopunder(html){
+ if(html.includes('/assets/popunder.js'))return html;
+ const tag='<script src="/assets/popunder.js?v=1"></script>';
+ return /<\/head\s*>/i.test(html)?html.replace(/<\/head\s*>/i,tag+'</head>'):html;
+}
 await fs.rm(output,{recursive:true,force:true});
 await fs.mkdir(output,{recursive:true});
 await fs.cp(publicRoot,output,{recursive:true,filter:source=>{
@@ -40,7 +48,7 @@ const hosts=JSON.parse(await fs.readFile('lib/embed-hosts.json','utf8'));
 const rewrite=text=>text.replace(/https?:\/\/([a-z0-9.-]+\.vercel\.app)\/*/gi,(whole,host)=>catalog.games[hosts[host]]?'/ports/'+hosts[host]+'/':whole).replace(/(["'])\/halo-mobile\//g,'$1/ports/halo-mobile/');
 const repository=path.resolve(project,'..');
 if(await fs.stat(path.join(repository,'games.html')).catch(()=>null)){
- const tracked=execFileSync('git',['ls-files','-z'],{cwd:repository,encoding:'utf8'}).split('\0').filter(Boolean);
+ const tracked=execFileSync('git',['ls-files','-z'],{cwd:repository,encoding:'utf8',maxBuffer:256*1024*1024}).split('\0').filter(Boolean);
  // Read the editable website from the repository root on every build.
  const siteFiles=tracked.filter(file=>!file.split('/').some(part=>part.startsWith('.'))&&!file.startsWith('cloudflare/')&&!/^(README[^/]*|vercel\.json)$/.test(file)&&!file.endsWith('.test.mjs')&&(file==='ads.txt'||/\.(html|css|m?js|json|svg|png|jpe?g|webp|gif|ico|swf|woff2?|ttf|mp[34]|m4a|ogg|wav|webm|glb|gltf|bin|wasm|pck|txt|part\d+)$/i.test(file)));
  for(const file of catalog.main){
@@ -58,6 +66,7 @@ if(await fs.stat(path.join(repository,'games.html')).catch(()=>null)){
    // ads/ pages run inside sandboxed ad frames on the game pages and must stay bare.
    if(file!=='players-admin.html'&&!file.startsWith('blox/')&&!file.startsWith('ads/'))text=addPlayerGate(text);
    if(file!=='players-admin.html'&&file!=='games.html'&&!file.startsWith('blox/')&&!file.startsWith('ads/'))text=addSiteTheme(text);
+   if(file!=='players-admin.html'&&!file.startsWith('blox/')&&!file.startsWith('ads/')&&!file.startsWith('games/'))text=addPopunder(text);
    if(needsGameIsolation(file,text)){
     if(!catalog.mainIsolation.includes(file))catalog.mainIsolation.push(file);
     text=text.replace(/<iframe\b([^>]*)>/gi,(whole,attrs)=>/\ballow=/.test(attrs)?whole:'<iframe'+attrs+' allow="cross-origin-isolated; fullscreen; autoplay; gamepad" allowfullscreen>');

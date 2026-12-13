@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {build} from 'esbuild';
-import {functionRoutes} from './lib/static-plan.mjs';
+import {functionRoutes,ISOLATED_PORT_ROUTES,HEADER_RULE_LIMIT} from './lib/static-plan.mjs';
 import {isRetiredAsset,retiredAssetPaths} from './lib/static-build-state.mjs';
 
 export async function finalizeBuild(output=path.resolve('dist'),catalog,{baseline=null}={}){
@@ -24,7 +24,7 @@ export async function finalizeBuild(output=path.resolve('dist'),catalog,{baselin
  let headers='/*\n  X-Content-Type-Options: nosniff\n';
  // A trailing wildcard covers both /games/Name and /games/Name.html, keeping
  // the Pages _headers rule count below its 100-rule limit as games are added.
- const isolatedRoutes=new Set(catalog.mainIsolation.map(file=>'/'+file.replace(/\.html$/,'')+'*').map(encodeURI));
+ const isolatedRoutes=new Set([...catalog.mainIsolation.map(file=>'/'+file.replace(/\.html$/,'')+'*').map(encodeURI),...ISOLATED_PORT_ROUTES]);
  for(const route of isolatedRoutes)headers+=`\n${route}\n  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Embedder-Policy: require-corp\n  Cross-Origin-Resource-Policy: same-origin\n`;
  // No gzip variants are published on this origin, so their Content-Encoding
  // blocks only consume the 100-rule budget.
@@ -33,7 +33,8 @@ export async function finalizeBuild(output=path.resolve('dist'),catalog,{baselin
  // static header block and does not use one of Pages' 100 header rules.
  headers+='\n'+dropDeadCompressed(baseline?baseline.staticHeaders:await fs.readFile(path.join(overflow,'_headers'),'utf8'));
  if(compressed.size)console.log('Serving '+compressed.size+' large WebAssembly runtimes through the game router.');
- if(headers.split('\n').filter(line=>line.startsWith('/')).length>100)throw new Error('Static header rule limit exceeded');
+ const headerRules=headers.split('\n').filter(line=>line.startsWith('/')).length;
+ if(headerRules>HEADER_RULE_LIMIT)throw new Error('Static header rule limit exceeded: '+headerRules+' rules');
  await fs.writeFile(path.join(output,'_headers'),headers);
  await fs.writeFile(path.join(output,'website-version.json'),JSON.stringify({commit:process.env.GITHUB_SHA||null,builtAt:new Date().toISOString()}));
  async function inspect(directory){let count=0;for(const file of await fs.readdir(directory,{withFileTypes:true})){const filename=path.join(directory,file.name);if(file.isDirectory())count+=await inspect(filename);else{if((await fs.stat(filename)).size>25*1024*1024)throw new Error('Static asset limit exceeded: '+filename);count++;}}return count;}

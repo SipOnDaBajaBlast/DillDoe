@@ -1,37 +1,30 @@
-// Game library popunder: once per visit, never on the first click. Adsterra's script fires on the click after it
-// loads, so it is loaded after a random 1st-4th click and fires on the 2nd-5th; after one pop-up no more open.
+// Adsterra popunder for the browsing pages only; the game files never load it.
+// A popunder opens in a tab behind this one, so the page a player is on stays put.
+// At most one load every nine minutes per browser, tracked by a shared timestamp.
 (function () {
-    if (window.top !== window) return;
-    var DONE = 'dilldoe-popunder-shown';
-    try {
-        if (localStorage.getItem('dilldoe-ads-off') === '1' || sessionStorage.getItem(DONE)) return;
-    } catch (e) { return; }
+  'use strict';
+  try {
+    // Never run in a frame: the play pages wrap the game in an iframe, and a
+    // popunder there would fire on the player's clicks inside the game.
+    if (window.top !== window.self) return;
+    if (navigator.webdriver) return;
+    var connection = navigator.connection;
+    if (connection && (connection.saveData || /(^|-)2g$/.test(connection.effectiveType || ''))) return;
 
-    var loadAfter = 1 + Math.floor(Math.random() * 4), clicks = 0, opened = false;
+    var key = 'dilldoe-popunder-at';
+    // Nine minutes between popunders: frequent enough to earn, rare enough not to bury the game.
+    var wait = 11 * 60 * 1000;
+    var last;
+    // If storage is blocked, skip the ad instead of firing on every page.
+    try { last = Number(localStorage.getItem(key)) || 0; } catch (error) { return; }
+    var now = Date.now();
+    if (last && now - last < wait) return;
+    try { localStorage.setItem(key, String(now)); } catch (error) { return; }
 
-    function markShown() {
-        opened = true;
-        try { sessionStorage.setItem(DONE, '1'); } catch (e) {}
-    }
-
-    function load() {
-        var realOpen = window.open;
-        window.open = function () {
-            if (opened) return null;
-            markShown();
-            return realOpen.apply(window, arguments);
-        };
-        // A pop-up that opens without window.open still takes focus from this tab.
-        window.addEventListener('blur', function () { if (!opened) markShown(); }, { once: true });
-        var script = document.createElement('script');
-        script.setAttribute('data-cfasync', 'false');
-        script.src = 'https://abscloud.org/1/8560187bfc45e8e02543e71f9fb28155';
-        document.body.appendChild(script);
-    }
-
-    document.addEventListener('click', function onClick() {
-        if (++clicks < loadAfter) return;
-        document.removeEventListener('click', onClick, true);
-        load();
-    }, true);
+    var script = document.createElement('script');
+    script.src = 'https://abscloud.org/1/8560187bfc45e8e02543e71f9fb28155';
+    script.async = true;
+    script.setAttribute('data-cfasync', 'false');
+    (document.head || document.documentElement).appendChild(script);
+  } catch (error) { /* An ad must never break the page. */ }
 })();

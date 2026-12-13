@@ -1,4 +1,8 @@
 (() => {
+  // The play pages frame the game. A name gate inside that frame would sit over the game and take its
+  // clicks, so a framed game page (see `embedded` below) keeps the form and chip hidden and only reports
+  // playtime, which the library's Most popular order is built from.
+
   const css = document.createElement('style');
   css.textContent = `
     .dd-player-gate[hidden], .dd-player-chip[hidden] { display: none !important; }

@@ -10,6 +10,12 @@ export const PRIMARY_BUDGET=19000;
 // legacy fallback ports, and its own metadata) must stay under 20,000, so this is the limit for that deployment.
 export const SECONDARY_LIMIT=19900;
 export const SECONDARY_PUBLIC_PORTS=['guns-gore-cannoli','dumbfire','ragdoll'];
+// A port published as its own top-level page uses the /ports/* header block for
+// cross-origin isolation, so it needs no extra rule here. Add a route only for a
+// port whose headers must differ from that block.
+export const ISOLATED_PORT_ROUTES=[];
+// Pages stops a deployment that has more than 100 static header rules.
+export const HEADER_RULE_LIMIT=100;
 // Pages Functions take the request before _redirects runs, so a redirect never reaches a file the Worker serves. These
 // are the Worker's own routes, and a game file under one of them must not move to the data origin.
 export const WORKER_ROUTES=['/relay/*','/ports/roblox-march-2007/*',...WEBBLOX_ROUTES];
@@ -40,6 +46,7 @@ export const specialRoutes=[
  '/ports/sms-siteisoinclude/api/*',
  '/ports/smo-webport/gamedata/*',
  '/ports/persona4/disc.iso',
+ '/ports/mksm/ps2web.wasm','/ports/mksm/disc.iso',
  '/ports/mkw/gamedata/*',
  '/__migration/health',
 ];

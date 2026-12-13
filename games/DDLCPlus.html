@@ -803,7 +803,7 @@
     </div>
 
     <div id="unity-container">
-      <canvas id="unity-canvas" width="1280" height="720" tabindex="-1"></canvas>
+      <canvas id="unity-canvas" width="1280" height="720" tabindex="0"></canvas>
       <div id="unity-loading-bar">
         <div id="loading-card">
           <span id="unity-title">Doki Doki Literature Club Plus</span>
@@ -833,6 +833,18 @@
       }
       resizeCanvas();
       window.addEventListener("resize", resizeCanvas);
+      // Unity reads clicks and keys only while its canvas has the focus. This page is
+      // opened inside the play page's frame, where the focus can sit on the frame
+      // itself, so give it back on every click.
+      canvas.addEventListener(
+        "pointerdown",
+        () => {
+          try {
+            canvas.focus();
+          } catch (e) {}
+        },
+        { passive: true }
+      );
 
       function unityShowBanner(msg, type) {
         function updateBannerVisibility() {

@@ -43,6 +43,7 @@ export async function buildGamePages(output) {
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:type" content="website"><meta property="og:url" content="${publicOrigin}${guideRoute}">
 <link rel="stylesheet" href="/assets/game-guide.css?v=2"><link rel="stylesheet" href="/assets/site-theme.css?v=2"><script src="/assets/site-theme.js?v=2"></script>
+<script src="/assets/popunder.js?v=1"></script>
 </head><body>
 <nav class="guide-nav" aria-label="Main navigation"><a href="/games">← Game library</a><a href="/index.html">Home</a></nav>
 <main class="game-guide">
@@ -66,9 +67,11 @@ export async function buildGamePages(output) {
         if (await fs.access(path.join(output, playPageFile)).then(() => true, () => false)) throw new Error('Play page would replace ' + playPageFile);
         const more = [...suggestions, ...games.filter(other => other !== game && !suggestions.includes(other))].slice(0, 6);
         await fs.writeFile(path.join(output, playPageFile), playPage({game, category, description, tip, guideRoute, playRoute, more}));
+        // MKSM, No I'm Not a Human and Beach Buggy Racing run only as top-level isolated pages, so their
+        // cards open the wrapper that sends the player there instead of the play page, which would frame them.
         // The library's Newest / Oldest sort reads when each card was first added (vercel/game-added.json).
         const addedAttr = added[game.file] ? ` data-added="${escape(added[game.file])}"` : '';
-        const cardHref = game.slug !== 'BloonsTD6' ? playPageRoute : game.sourceHref;
+        const cardHref = ['BloonsTD6', 'MKSM', 'NoImNotAHuman', 'BeachBuggyRacing', 'NBALive2000', 'GarfieldKart'].includes(game.slug) ? game.sourceHref : playPageRoute;
         library = library.replace(`href="${game.sourceHref}" class="game-card"`, `href="${cardHref}" class="game-card"${addedAttr}`);
         urls.push(guideRoute);
     }
@@ -96,7 +99,10 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
 <title>Play ${title} | DillDoe</title>
 <meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${publicOrigin}${guideRoute}">
-<link rel="stylesheet" href="/assets/game-guide.css?v=2"><link rel="stylesheet" href="/assets/site-theme.css?v=2"><script src="/assets/site-theme.js?v=2"></script>
+<link rel="stylesheet" href="/assets/game-guide.css?v=2">
+<link rel="stylesheet" href="/assets/site-theme.css?v=2">
+<script src="/assets/site-theme.js?v=2"></script>
+<script src="/assets/popunder.js?v=1"></script>
 </head><body class="play-page">
 <nav class="guide-nav" aria-label="Main navigation"><a href="/games">← Game library</a><a href="/index.html">Home</a><a href="${guideRoute}">Tips &amp; help</a></nav>
 <aside class="dd-ad dd-ad-waiting" data-ad="/ads/banner.html" aria-label="Advertisement"><span class="dd-ad-label">Advertisement</span></aside>
@@ -130,6 +136,46 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
     frame.focus();
   }
   document.getElementById('play-start').addEventListener('click', startGame);
+  // Fullscreen used to stretch the game frame to the screen, so games laid themselves out again inside the new
+  // shape and looked zoomed in and clipped. Keep the frame at the size it has on the page and scale it to fit.
+  var baseW = 0, baseH = 0, fsFrame = null;
+  // Only this stage's own fullscreen needs the fallback fit below. Game pages have
+  // their own Fullscreen button, and that makes the game frame itself the fullscreen
+  // element; scaling it then put the game in the wrong place with its clicks landing
+  // somewhere else, which looked like a game that would not respond.
+  function isFullscreen() {
+    var el = document.fullscreenElement || document.webkitFullscreenElement;
+    return el === stage;
+  }
+  function fitFullscreen() {
+    var frame = stage.querySelector('iframe');
+    if (!frame) return;
+    if (!isFullscreen()) {
+      if (frame.getAttribute('style')) frame.removeAttribute('style');
+      fsFrame = null;
+      return;
+    }
+    fsFrame = frame;
+    if (!baseW || !baseH) return;
+    var scale = Math.min(stage.clientWidth / baseW, stage.clientHeight / baseH);
+    if (!(scale > 0) || !isFinite(scale)) return;
+    frame.style.inset = 'auto';
+    frame.style.left = '50%';
+    frame.style.top = '50%';
+    frame.style.width = baseW + 'px';
+    frame.style.height = baseH + 'px';
+    frame.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+  }
+  function rememberStageSize() {
+    if (isFullscreen()) return;
+    baseW = stage.clientWidth; baseH = stage.clientHeight;
+  }
+  if (window.ResizeObserver) new ResizeObserver(rememberStageSize).observe(stage);
+  window.addEventListener('resize', rememberStageSize);
+  rememberStageSize();
+  document.addEventListener('fullscreenchange', fitFullscreen);
+  document.addEventListener('webkitfullscreenchange', fitFullscreen);
+  window.addEventListener('resize', fitFullscreen);
   fullscreen.addEventListener('click', function () {
     startGame();
     var go = stage.requestFullscreen || stage.webkitRequestFullscreen;
@@ -143,8 +189,6 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
       if (!event.userInitiated && event.cancelable && new URL(event.destination.url).origin !== location.origin) event.preventDefault();
     } catch (e) {}
   });
-  var off = false;
-  try { off = localStorage.getItem('dilldoe-ads-off') === '1'; } catch (e) {}
   var slots = [].slice.call(document.querySelectorAll('[data-ad]'));
   function load() {
     slots.forEach(function (slot) {
@@ -159,7 +203,6 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
       slot.frame = frame;
     });
   }
-  if (off) { slots.forEach(function (slot) { slot.remove(); }); return; }
   window.addEventListener('message', function (event) {
     var data = event.data;
     if (!data || data.ddAd !== 1) return;

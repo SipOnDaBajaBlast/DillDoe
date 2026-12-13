@@ -54,11 +54,19 @@ jobs:
           restore-keys: game-sources-v1-
       - name: Build website
         run: |
+          set -o pipefail
           if [ '${{ steps.plan.outputs.mode }}' = 'fast' ]; then
-            FAST_WEBSITE_BUILD=1 npm run build
+            FAST_WEBSITE_BUILD=1 npm run build 2>&1 | tee build.log
           else
-            npm run build
+            npm run build 2>&1 | tee build.log
           fi
+      # A failed build only shows "exit code 1" in the log view, so surface the
+      # last lines and the free disk space as annotations on the run.
+      - name: Report build failure
+        if: failure()
+        run: |
+          tail -n 8 build.log | sed 's/%/%25/g; s/\r//g' | while IFS= read -r line; do echo "::error title=Build error::$line"; done
+          df -h /home/runner | tail -n 1 | sed 's/%/%25/g' | while IFS= read -r line; do echo "::error title=Runner disk::$line"; done
       - name: Bound the reusable build cache
         if: steps.plan.outputs.mode == 'full'
         run: node prune-build-cache.mjs

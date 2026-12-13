@@ -1,0 +1,139 @@
+name: Update Brick Rigs
+
+# The upstream port ships a prebuilt static site: no build step, no release, no CI recipe. This workflow downloads
+# the pinned commit, checks the result against the Pages limits, deploys it to its own Pages project and checks the
+# live copy. The game is about 1.7 GB, so it belongs in neither this repository nor the shared game origins.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [App]
+    paths:
+      - '.github/workflows/brick-rigs.yml'
+      - 'brick-rigs-pin.txt'
+      - 'games/BrickRigs.html'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brick-rigs-production
+  cancel-in-progress: false
+
+env:
+  PAGES_PROJECT: dilldoe-brick-rigs
+  UPSTREAM: dudeluther/brickrigsport
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Read the pinned revision
+        id: pin
+        run: echo "sha=$(tr -d '[:space:]' < brick-rigs-pin.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Download the pinned port
+        run: |
+          set -euo pipefail
+          curl -fsSL -o port.tar.gz "https://codeload.github.com/$UPSTREAM/tar.gz/${{ steps.pin.outputs.sha }}"
+          mkdir port
+          tar -xzf port.tar.gz -C port --strip-components=1
+          rm -rf dist-brick-rigs
+          mv port/public dist-brick-rigs
+          test -f dist-brick-rigs/index.html
+          test -f dist-brick-rigs/game.js
+          test -f dist-brick-rigs/_headers
+          du -sh dist-brick-rigs
+
+      - name: Check the site against the Pages limits
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const root = 'dist-brick-rigs';
+          const walk = dir => fs.readdirSync(dir, {withFileTypes: true})
+            .flatMap(entry => entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]);
+          const files = walk(root);
+          let total = 0;
+          let largest = ['', 0];
+          for (const file of files) {
+            const size = fs.statSync(file).size;
+            total += size;
+            if (size > largest[1]) largest = [file, size];
+          }
+          console.log(`${files.length} files, ${(total / 1024 / 1024).toFixed(0)} MB, largest ${largest[0]} ${(largest[1] / 1024 / 1024).toFixed(1)} MB`);
+          if (files.length > 20000) throw new Error('The port has more than 20000 files.');
+          if (largest[1] > 25 * 1024 * 1024) throw new Error('A port file is over the 25 MiB limit.');
+          NODE
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: cloudflare/package-lock.json
+
+      - name: Install deploy tooling
+        working-directory: cloudflare
+        run: npm ci
+
+      - name: Ensure the Pages project exists
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          const account = '7d0845823ccbb7316078275c24c2658c';
+          const base = `https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects`;
+          const headers = {Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`, 'Content-Type': 'application/json'};
+          const name = 'dilldoe-brick-rigs';
+          const current = await fetch(`${base}/${name}`, {headers, signal: AbortSignal.timeout(30000)});
+          const existing = await current.json();
+          if (current.ok && existing.success) console.log(`${name} is available.`);
+          else if (current.status === 404 || existing.errors?.some(error => error.code === 8000007)) {
+            const created = await fetch(base, {method: 'POST', headers, body: JSON.stringify({name, production_branch: 'main'}), signal: AbortSignal.timeout(30000)});
+            const result = await created.json();
+            if (!created.ok || !result.success) throw new Error('Cloudflare project creation failed: ' + JSON.stringify(result.errors));
+            console.log(`Created ${name}.pages.dev.`);
+          } else throw new Error('Cloudflare project check failed: ' + JSON.stringify(existing.errors));
+          NODE
+
+      - name: Publish Brick Rigs
+        working-directory: cloudflare
+        run: npx wrangler pages deploy ../dist-brick-rigs --project-name dilldoe-brick-rigs --branch main --commit-hash "$GITHUB_SHA"
+        env:
+          CLOUDFLARE_ACCOUNT_ID: 7d0845823ccbb7316078275c24c2658c
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+
+      - name: Check the published game
+        run: |
+          set -euo pipefail
+          origin="https://$PAGES_PROJECT.pages.dev"
+          code=000
+          for attempt in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -m 30 "$origin/")
+            [ "$code" = "200" ] && break
+            sleep 10
+          done
+          echo "Game origin responded $code."
+          [ "$code" = "200" ]
+          curl -fsS -o /tmp/brick-rigs-index.html -m 60 "$origin/"
+          grep -q 'game.js' /tmp/brick-rigs-index.html
+          curl -fsS -o /dev/null -m 120 "$origin/game.js"
+          curl -fsS -o /dev/null -m 120 "$origin/game.wasm.0"
+          curl -fsS -m 60 -D /tmp/brick-rigs-headers.txt -o /dev/null "$origin/"
+          grep -qi '^cross-origin-opener-policy: same-origin' /tmp/brick-rigs-headers.txt
+          grep -qi '^cross-origin-embedder-policy: require-corp' /tmp/brick-rigs-headers.txt
+          # The game reads parts of its data files, so a byte range should come back as 206. Pages may answer the whole
+          # part instead; that still loads, only slower.
+          range=$(curl -s -o /dev/null -w '%{http_code}' -m 120 -r 0-1023 "$origin/data/168")
+          echo "Range request for /data/168 answered $range."
+          if [ "$range" != "206" ]; then
+            echo "::warning title=Range requests::$origin/data/168 answered $range, not 206. The game still loads the part."
+          fi
+          echo "The page, entry scripts, isolation headers and a data part all serve."
