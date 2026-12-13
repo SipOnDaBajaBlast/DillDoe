@@ -23,7 +23,7 @@ export async function buildGamePages(output) {
         await fs.access(path.join(output, game.file));
 
         const note = notes[game.slug] || ['Casual', 'Play ' + game.title + ' in your browser.', 'Follow on-screen prompts and controls to play.'];
-        const [category, description, tip] = note;
+        const [category, description, tip, controls] = note;
 
         const guideRoute = '/game/' + encodeURIComponent(game.slug) + '.html';
         const playRoute = '/' + game.file.split('/').map(encodeURIComponent).join('/');
@@ -42,7 +42,7 @@ export async function buildGamePages(output) {
 <meta property="og:title" content="${escape(game.title)} | DillDoe">
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:type" content="website"><meta property="og:url" content="${publicOrigin}${guideRoute}">
-<link rel="stylesheet" href="/assets/game-guide.css?v=2"><link rel="stylesheet" href="/assets/site-theme.css?v=2"><script src="/assets/site-theme.js?v=2"></script>
+<link rel="stylesheet" href="/assets/game-guide.css?v=3"><link rel="stylesheet" href="/assets/site-theme.css?v=3"><script src="/assets/site-theme.js?v=2"></script>
 <script src="/assets/popunder.js?v=1"></script>
 </head><body>
 <nav class="guide-nav" aria-label="Main navigation"><a href="/games">← Game library</a><a href="/index.html">Home</a></nav>
@@ -66,7 +66,7 @@ export async function buildGamePages(output) {
         await fs.writeFile(path.join(output, 'game', game.slug + '.html'), gatedHtml);
         if (await fs.access(path.join(output, playPageFile)).then(() => true, () => false)) throw new Error('Play page would replace ' + playPageFile);
         const more = [...suggestions, ...games.filter(other => other !== game && !suggestions.includes(other))].slice(0, 6);
-        await fs.writeFile(path.join(output, playPageFile), playPage({game, category, description, tip, guideRoute, playRoute, more}));
+        await fs.writeFile(path.join(output, playPageFile), playPage({game, category, description, tip, controls, guideRoute, playRoute, more}));
         // MKSM, No I'm Not a Human and Beach Buggy Racing run only as top-level isolated pages, so their
         // cards open the wrapper that sends the player there instead of the play page, which would frame them.
         // The library's Newest / Oldest sort reads when each card was first added (vercel/game-added.json).
@@ -89,7 +89,9 @@ const playPageHref = other => '/' + other.file.replace(/\.html$/, '-play.html').
 
 // Header, ad, title and description, the game, ad, more games. Each ad runs in its own frame outside the
 // game, and its slot stays hidden until an ad fills it, so a missing ad leaves no gap.
-function playPage({game, category, description, tip, guideRoute, playRoute, more}) {
+function playPage({game, category, description, tip, controls, guideRoute, playRoute, more}) {
+    // Optional fourth notes field: [keys, action] pairs shown as a Controls panel under the player.
+    const controlsPanel = Array.isArray(controls) && controls.length ? `<section class="play-controls" aria-labelledby="play-controls-title"><h2 id="play-controls-title">Controls</h2><ul>${controls.map(([keys, action]) => `<li><span class="play-keys">${String(keys).split(' / ').map(key => `<kbd>${escape(key)}</kbd>`).join(' / ')}</span><span>${escape(action)}</span></li>`).join('')}</ul></section>` : '';
     const title = escape(game.title);
     // The initial behind each picture is what shows if the artwork cannot load.
     const cards = more.map(other => `<a class="more-card" href="${playPageHref(other)}"><span class="more-thumb" data-initial="${escape(initial(other.title))}">${other.image ? `<img loading="lazy" decoding="async" src="${escape(other.image)}" alt="" onerror="this.remove()">` : ''}</span><span>${escape(other.title)}</span></a>`).join('');
@@ -99,8 +101,8 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
 <title>Play ${title} | DillDoe</title>
 <meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${publicOrigin}${guideRoute}">
-<link rel="stylesheet" href="/assets/game-guide.css?v=2">
-<link rel="stylesheet" href="/assets/site-theme.css?v=2">
+<link rel="stylesheet" href="/assets/game-guide.css?v=3">
+<link rel="stylesheet" href="/assets/site-theme.css?v=3">
 <script src="/assets/site-theme.js?v=2"></script>
 <script src="/assets/popunder.js?v=1"></script>
 </head><body class="play-page">
@@ -114,6 +116,7 @@ function playPage({game, category, description, tip, guideRoute, playRoute, more
 <p>${escape(description)}</p>
 <div class="play-stage" id="play-stage"><button type="button" class="guide-play play-start" id="play-start"><span class="guide-play-icon" aria-hidden="true">▶</span><span>Play ${title}</span></button></div>
 <div class="play-tools"><button type="button" class="play-fullscreen" id="play-fullscreen"><span aria-hidden="true">⛶</span> Fullscreen</button><a href="${playRoute}">Open the game on its own page</a></div>
+${controlsPanel}
 <p class="guide-note">${escape(tip)} The first load can take a while; later visits load from your browser.</p>
 </div></main>
 <aside class="dd-ad dd-ad-waiting" data-ad="/ads/native.html" aria-label="Advertisement"><span class="dd-ad-label">Advertisement</span></aside>

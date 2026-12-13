@@ -17,7 +17,7 @@
 </head>
 <body>
   <main id="stage" aria-label="Mario Kart Wii"><iframe src="/ports/mkw/play.html" title="Mario Kart Wii" allow="cross-origin-isolated; fullscreen; autoplay; gamepad" allowfullscreen></iframe></main>
-  <p id="note" role="status">Needs a recent Chrome or Edge with WebGPU and a real graphics card. The first play streams about 860 MB of game data and stores it in this browser, so later visits start quickly.</p>
+  <p id="note" role="status">Needs a recent Chrome or Edge with WebGPU and a real graphics card. The first play streams about 860 MB of game data and stores it in this browser, so later visits start quickly.</p><p><strong>Controls:</strong> arrow keys or WASD steer &middot; X accelerate &middot; Z brake/reverse &middot; Left Shift hop/drift &middot; Space use item &middot; Enter pause. In menus: arrows or WASD to move, X to choose, Z to go back.</p>
   <nav id="options" aria-label="Game options"><a href="/games">Game library</a><a href="/ports/mkw/play.html" target="_blank" rel="noopener">Open separately</a><button id="fullscreen" type="button">Fullscreen</button></nav>
   <script>document.getElementById('fullscreen').addEventListener('click',()=>document.getElementById('stage').requestFullscreen?.());setTimeout(()=>document.getElementById('note')?.remove(),12000);</script>
 </body>
