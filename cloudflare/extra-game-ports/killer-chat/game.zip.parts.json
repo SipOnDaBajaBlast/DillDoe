@@ -1,0 +1,21 @@
+{
+ "size": 64634841,
+ "parts": [
+  {
+   "url": "game.zip.part0",
+   "size": 20971520
+  },
+  {
+   "url": "game.zip.part1",
+   "size": 20971520
+  },
+  {
+   "url": "game.zip.part2",
+   "size": 20971520
+  },
+  {
+   "url": "game.zip.part3",
+   "size": 1720281
+  }
+ ]
+}
