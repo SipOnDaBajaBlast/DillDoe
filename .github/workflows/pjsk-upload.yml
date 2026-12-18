@@ -11,7 +11,7 @@ permissions:
 jobs:
   upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 60
     env:
       TUNNEL: https://complicated-destinations-encouraged-oldest.trycloudflare.com
       GH_TOKEN: ${{ github.token }}
@@ -22,20 +22,11 @@ jobs:
           mkdir -p dl
           up() {
             echo "=== uploading $2 <- $1 ($(date -u +%T))"
-            curl -fL --retry 6 --retry-delay 5 --retry-all-errors --connect-timeout 30 --speed-limit 20000 --speed-time 60 -o "dl/$2" "$TUNNEL$1"
+            curl -fL --retry 6 --retry-delay 5 --retry-all-errors --connect-timeout 30 -o "dl/$2" "$TUNNEL$1"
             ls -l "dl/$2"
             gh release upload pjsk-616-v1 "dl/$2" --repo SipOnDaBajaBlast/DillDoe --clobber
             rm -f "dl/$2"
           }
           up /_upload/files/pjsk-index-web.json pjsk-index-web.json
-          up /_upload/files/pjsk-index-assets.json pjsk-index-assets.json
-          up /_upload/files/pjsk-index-overlay.json pjsk-index-overlay.json
           up /_upload/files/pjsk-web.pack pjsk-web.pack
-          up /index.wasm.br index.wasm.br
-          up /index.data.br index.data.br
-          up /base.apk base.apk
-          up /_upload/files/pjsk-assets.pack pjsk-assets.pack
-          for i in 0 1 2 3 4 5 6 7 8; do
-            up "/_upload/files/pjsk-overlay-$i.pack" "pjsk-overlay-$i.pack"
-          done
           echo "=== done ($(date -u +%T))"
