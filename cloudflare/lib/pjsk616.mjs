@@ -3,11 +3,11 @@
 import {createReleaseStore, parseByteRange} from './release-store.mjs';
 
 const BASE = 'https://github.com/SipOnDaBajaBlast/DillDoe/releases/download/pjsk-616-v1/';
-const WEB_PREFIX = '/games/projectsekai/';
+const GAME_PREFIX = '/api/pjsk-616/game/';
 const API_PREFIX = '/api/pjsk-616/';
 
 // pack sizes, filled by site-tmp/genlib.js from the packer output
-const SIZES = {"packs": {"web": [{"name": "pjsk-web.pack", "size": 1981857}], "assets": [{"name": "pjsk-assets.pack", "size": 385836851}], "overlay": [{"name": "pjsk-overlay-0.pack", "size": 524124667}, {"name": "pjsk-overlay-1.pack", "size": 523722511}, {"name": "pjsk-overlay-2.pack", "size": 524082524}, {"name": "pjsk-overlay-3.pack", "size": 523754016}, {"name": "pjsk-overlay-4.pack", "size": 523385213}, {"name": "pjsk-overlay-5.pack", "size": 514295995}, {"name": "pjsk-overlay-6.pack", "size": 524174504}, {"name": "pjsk-overlay-7.pack", "size": 524280653}, {"name": "pjsk-overlay-8.pack", "size": 292491150}]}};
+const SIZES = {"packs": {"web": [{"name": "pjsk-web.pack", "size": 1982018}], "assets": [{"name": "pjsk-assets.pack", "size": 385836851}], "overlay": [{"name": "pjsk-overlay-0.pack", "size": 524124667}, {"name": "pjsk-overlay-1.pack", "size": 523722511}, {"name": "pjsk-overlay-2.pack", "size": 524082524}, {"name": "pjsk-overlay-3.pack", "size": 523754016}, {"name": "pjsk-overlay-4.pack", "size": 523385213}, {"name": "pjsk-overlay-5.pack", "size": 514295995}, {"name": "pjsk-overlay-6.pack", "size": 524174504}, {"name": "pjsk-overlay-7.pack", "size": 524280653}, {"name": "pjsk-overlay-8.pack", "size": 292491150}]}};
 
 const FILES = [
   {key: 'index.wasm', name: 'index.wasm.br', size: 132681113, raw: 1071926159},
@@ -144,9 +144,9 @@ export async function servePjsk(request, env, ctx) {
   }
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', {status: 405, headers: CORS});
 
-  // game page and its files under /games/projectsekai/
-  if (path.startsWith(WEB_PREFIX)) {
-    let rel = path.slice(WEB_PREFIX.length);
+  // game page and its files under /api/pjsk-616/game/ (inside the /api/* worker route)
+  if (path.startsWith(GAME_PREFIX)) {
+    let rel = path.slice(GAME_PREFIX.length);
     if (rel.startsWith('overlay/')) {
       return servePacked(request, 'pjsk-index-overlay.json', 'pjsk-overlay-{i}.pack', rel.slice('overlay/'.length), 'public, max-age=31536000, immutable', {}, ctx);
     }
@@ -189,7 +189,7 @@ export async function servePjsk(request, env, ctx) {
   return new Response('Not found', {status: 404, headers: {...CORS, 'Cache-Control': 'no-store'}});
 }
 
-// The game API stand-in still runs on the helper PC; the page's WebSocket /bridge is forwarded there.
+// The game API stand-in still runs on the helper PC; the page's WebSocket bridge is forwarded there.
 // The address comes from games/projectsekai-server.json, so a new tunnel URL needs no redeploy.
 export async function proxyPjskBridge(request, env) {
   let target = 'https://complicated-destinations-encouraged-oldest.trycloudflare.com/';
