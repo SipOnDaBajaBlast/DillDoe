@@ -26,33 +26,37 @@
     <img class="cover" src="/assets/game-thumbnails/projectsekai.jpg" alt="Project Sekai">
     <h1>Project Sekai</h1>
     <p>Browser port of the Project SEKAI Android game, run with WebAssembly. It is an offline test build: the game talks only to its own local stand-in server, not to SEGA servers.</p>
-    <p class="status" id="status" role="status">Checking the game server…</p>
-    <a class="play" id="open" href="https://complicated-destinations-encouraged-oldest.trycloudflare.com/" rel="noopener">Open Project Sekai</a>
-    <p class="small">The game runs on a helper computer through a Cloudflare tunnel. It works only while that computer and the tunnel are on, so it can show as offline. The first load takes a few minutes; the game files then stay in this browser. Use a desktop Chrome or Edge browser (64-bit WebAssembly memory and threads).</p>
+    <p class="status" id="status" role="status">Checking the game files…</p>
+    <a class="play" id="open" href="/games/projectsekai/" rel="noopener">Open Project Sekai</a>
+    <p class="small">All game files (game code, data, APK assets and songs) are stored on this website and load from it. The game's small stand-in server still runs on a helper computer through a tunnel, so the game needs that computer online. The first load takes a few minutes; the game files then stay in this browser. Use a desktop Chrome or Edge browser (64-bit WebAssembly memory and threads).</p>
     <nav><a class="plain" href="/games.html">Game library</a></nav>
   </main>
   <script>
     // The game opens in this top-level window, so its own cross-origin isolation headers (COOP/COEP) apply and
-    // SharedArrayBuffer works. This page only checks that the server answers, then opens it.
-    // The tunnel address is kept in projectsekai-server.json next to this page so it can be changed without
-    // editing this file. The address below is only the fallback when that file cannot be read.
+    // SharedArrayBuffer works. The wrapper only checks that the game page answers, then opens it.
+    const GAME = '/games/projectsekai/';
     const FALLBACK = 'https://complicated-destinations-encouraged-oldest.trycloudflare.com/';
     const status = document.getElementById('status'), open = document.getElementById('open');
-    let GAME = FALLBACK;
     function ping() {
       open.href = GAME;
-      fetch(GAME + 'index.html?ping=' + Date.now(), { mode: 'no-cors', cache: 'no-store' })
-        .then(() => { status.textContent = 'Game server is online. Opening Project Sekai…'; location.replace(GAME); })
+      fetch(GAME + 'index.html?ping=' + Date.now(), { cache: 'no-store' })
+        .then((r) => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          status.textContent = 'Game files are online. Opening Project Sekai…';
+          location.replace(GAME);
+        })
         .catch(() => {
-          status.textContent = 'The helper computer is offline right now. Start it (serve-pjsk616.py, standin.py and the Cloudflare tunnel), then reload this page.';
-          open.setAttribute('aria-disabled', 'true');
+          status.textContent = 'The website game files did not answer just now. Retrying through the helper computer…';
+          open.href = FALLBACK;
+          fetch(FALLBACK + 'index.html?ping=' + Date.now(), { mode: 'no-cors', cache: 'no-store' })
+            .then(() => { status.textContent = 'Using the helper computer copy…'; location.replace(FALLBACK); })
+            .catch(() => {
+              status.textContent = 'The game server is offline right now. Start the helper computer (serve-pjsk616.py and the tunnel), then reload this page.';
+              open.setAttribute('aria-disabled', 'true');
+            });
         });
     }
-    fetch('projectsekai-server.json?t=' + Date.now(), { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((j) => { if (j && typeof j.url === 'string' && j.url.indexOf('https://') === 0) GAME = j.url.endsWith('/') ? j.url : j.url + '/'; })
-      .catch(() => {})
-      .then(ping);
+    ping();
   </script>
 </body>
 </html>
