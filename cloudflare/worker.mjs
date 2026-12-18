@@ -82,8 +82,8 @@ export default {async fetch(request,env,ctx){
  // Roblox's source files live in the retained game manifest, so rewrite them
  // before the migration router resolves the static asset.
  if(path.startsWith(ROBLOX_PREFIX))return serveRoblox(request,env);
- if(path==='/bridge')return proxyPjskBridge(request,env);
- if(path.startsWith('/api/pjsk-616/')||path.startsWith('/games/projectsekai/')){
+ if(path==='/bridge'||path==='/api/pjsk-616/bridge')return proxyPjskBridge(request,env);
+ if(path.startsWith('/api/pjsk-616/')){
   const pjsk=await servePjsk(request,env,ctx);
   if(pjsk)return pjsk;
  }
