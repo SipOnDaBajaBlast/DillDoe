@@ -2,43 +2,13 @@ import {migrationRouter} from './lib/migration-router.mjs';
 import {handleRelay} from './lib/relay.mjs';
 import {POLLING_RELAY_CLIENT} from './lib/roblox-polling-client.mjs';
 import {handleWisp,isolateWebbloxPage,WEBBLOX_PAGES,WISP_PATH} from './lib/wisp.mjs';
-import {createReleaseStore,parseByteRange} from './lib/release-store.mjs';
+import {servePjsk,proxyPjskBridge} from './lib/pjsk616.mjs';
 
 const ROBLOX_PREFIX='/ports/roblox-march-2007/';
 const OLD_ORIGIN='https://desktop-33lh8ah.tail4210dd.ts.net';
 const OLD_SOCKET='wss://desktop-33lh8ah.tail4210dd.ts.net';
 const NEW_ORIGIN='https://dilldoe-games.pages.dev';
 const NEW_SOCKET='wss://dilldoe-games.pages.dev';
-
-/* Project Sekai 6.1.6 browser game files: the Brotli-compressed files (index.wasm.br 132 MB, index.data.br 170 MB)
- * live in the pjsk-616-v1 GitHub release. The game page is served from another origin, so this route streams them
- * with CORS headers; the page decompresses them in the browser. GitHub release assets send no CORS headers, so the
- * browser cannot read them directly. */
-const PJSK_FILES=[
- {key:'index.wasm',name:'index.wasm.br',size:132691288,raw:1071924207},
- {key:'index.data',name:'index.data.br',size:169620808,raw:629519103},
-];
-const pjskStore=createReleaseStore('https://github.com/SipOnDaBajaBlast/DillDoe/releases/download/pjsk-616-v1/',PJSK_FILES);
-const PJSK_CORS={'Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'Content-Length, Content-Range, X-Original-Content-Length','Cross-Origin-Resource-Policy':'cross-origin'};
-export async function servePjskFile(request){
- const name=new URL(request.url).pathname.slice('/api/pjsk-616/'.length);
- const index=PJSK_FILES.findIndex(entry=>entry.key===name);
- if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...PJSK_CORS,'Access-Control-Allow-Methods':'GET, HEAD, OPTIONS','Access-Control-Allow-Headers':'Range','Access-Control-Max-Age':'86400'}});
- if(index<0)return new Response('Not found',{status:404,headers:{...PJSK_CORS,'Cache-Control':'no-store'}});
- const entry=PJSK_FILES[index];
- if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Method not allowed',{status:405,headers:{...PJSK_CORS,'Allow':'GET, HEAD, OPTIONS','Cache-Control':'no-store'}});
- let start=0,end=entry.size-1,partial=false;
- if(request.headers.has('Range')){try{[start,end]=parseByteRange(request.headers.get('Range'),entry.size);partial=true;}catch{return new Response('Invalid byte range',{status:416,headers:{...PJSK_CORS,'Content-Range':'bytes */'+entry.size,'Cache-Control':'no-store'}});}}
- try{
-  const body=request.method==='HEAD'?null:await pjskStore([index,0,entry.size],start,end,request.signal);
-  const headers={...PJSK_CORS,'Content-Type':'application/octet-stream','Content-Length':String(end-start+1),'X-Original-Content-Length':String(entry.raw),'Cache-Control':'public, max-age=31536000, immutable'};
-  if(partial){headers['Content-Range']=`bytes ${start}-${end}/${entry.size}`;headers.Vary='Range';}
-  return new Response(body,{status:partial?206:200,headers});
- }catch(error){
-  console.error('Project Sekai file download failed',name,error instanceof Error?error.message:String(error));
-  return new Response('Project Sekai files temporarily unavailable. Please retry.',{status:503,headers:{...PJSK_CORS,'Cache-Control':'no-store','Retry-After':'2'}});
- }
-}
 
 /* The server browser used to turn the first slow or failed room-list request
  * into "relay is offline". It polls every couple of seconds, so give the
@@ -112,7 +82,11 @@ export default {async fetch(request,env){
  // Roblox's source files live in the retained game manifest, so rewrite them
  // before the migration router resolves the static asset.
  if(path.startsWith(ROBLOX_PREFIX))return serveRoblox(request,env);
- if(path.startsWith('/api/pjsk-616/'))return servePjskFile(request);
+ if(path==='/bridge')return proxyPjskBridge(request,env);
+ if(path.startsWith('/api/pjsk-616/')||path.startsWith('/games/projectsekai/')){
+  const pjsk=await servePjsk(request,env);
+  if(pjsk)return pjsk;
+ }
  const result=await migrationRouter(request,env);
  if(result)return result;
  return env.ASSETS.fetch(request);
