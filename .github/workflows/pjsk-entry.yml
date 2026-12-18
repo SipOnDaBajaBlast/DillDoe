@@ -1,0 +1,53 @@
+name: Add Project Sekai entry
+
+on:
+  push:
+    paths:
+      - .github/workflows/pjsk-entry.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  entry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: App
+      - name: Add thumbnail and card, then remove this workflow
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 5 -o assets/game-thumbnails/projectsekai.jpg "https://complicated-destinations-encouraged-oldest.trycloudflare.com/projectsekai.jpg"
+          test "$(wc -c < assets/game-thumbnails/projectsekai.jpg)" -eq 14078
+          python3 - <<'PY'
+          p = 'games.html'
+          s = open(p, encoding='utf-8').read()
+          if 'games/ProjectSekai.html' not in s:
+              marker = '        <a href="games/MinionRush.html" class="game-card">'
+              pad = marker[:8]
+              lines = [
+                  pad + '<!-- PROJECT SEKAI -->',
+                  pad + '<a href="games/ProjectSekai.html" class="game-card">',
+                  pad + '    <div class="img-wrapper">',
+                  pad + '        <img loading="lazy" decoding="async" src="/assets/game-thumbnails/projectsekai.jpg" alt="Project Sekai">',
+                  pad + '    </div>',
+                  pad + '    <div class="game-title">Project Sekai</div>',
+                  pad + '</a>',
+                  '',
+              ]
+              card = '\n'.join(lines) + '\n'
+              assert s.count(marker) == 1, s.count(marker)
+              s = s.replace(marker, card + marker, 1)
+              open(p, 'w', encoding='utf-8', newline='').write(s)
+          assert 'games/ProjectSekai.html' in s
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/pjsk-entry.yml
+          git add games.html assets/game-thumbnails/projectsekai.jpg
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "Add Project Sekai card and thumbnail to games.html"
+          git push origin HEAD:App
