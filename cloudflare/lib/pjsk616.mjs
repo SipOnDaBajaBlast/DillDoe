@@ -64,9 +64,9 @@ async function edgeGet(url) {
   if (!edgeOk) return null;
   try { return await caches.default.match(new Request(url)); } catch (e) { edgeOk = false; return null; }
 }
-function edgePut(url, response) {
-  if (!edgeOk) return;
-  try { caches.default.put(new Request(url), response.clone()).catch(() => {}); } catch (e) { edgeOk = false; }
+function edgePut(url, response, ctx) {
+  if (!edgeOk || !ctx || typeof ctx.waitUntil !== 'function') return;
+  try { ctx.waitUntil(caches.default.put(new Request(url), response.clone()).catch(() => {})); } catch (e) { edgeOk = false; }
 }
 
 function byteRange(request, size) {
@@ -74,7 +74,7 @@ function byteRange(request, size) {
 }
 
 // One file stored in a pack: [offset, length) inside release asset FILES[fileIndex(key)].
-async function servePacked(request, indexName, packKey, rel, cacheControl, extra) {
+async function servePacked(request, indexName, packKey, rel, cacheControl, extra, ctx) {
   if (rel.includes('..') || rel.includes('\\') || rel.includes('\0')) return new Response('Bad path', {status: 400, headers: CORS});
   let index;
   try { index = await loadIndex(indexName); } catch (e) { return unavailable({}); }
@@ -101,9 +101,9 @@ async function servePacked(request, indexName, packKey, rel, cacheControl, extra
     if (hit) return new Response(hit.body, {status: 200, headers});
   }
   try {
-    const body = await read([fi, rec[1]], start, end, request.signal);
+    const body = await read([fi, rec[1], rec[2]], start, end, request.signal);
     const res = new Response(body, {status: partial ? 206 : 200, headers});
-    if (!partial) edgePut(request.url, res);
+    if (!partial) edgePut(request.url, res, ctx);
     return res;
   } catch (e) {
     console.error('pjsk pack read failed', rel, e instanceof Error ? e.message : String(e));
@@ -130,14 +130,14 @@ async function serveFile(request, key, extra, contentType, rawHeader) {
   if (rawHeader) headers['X-Original-Content-Length'] = String(entry.raw);
   if (request.method === 'HEAD') return new Response(null, {status: partial ? 206 : 200, headers});
   try {
-    const body = await read([fi, 0], start, end, request.signal);
+    const body = await read([fi, 0, entry.size], start, end, request.signal);
     return new Response(body, {status: partial ? 206 : 200, headers});
   } catch (e) {
     return unavailable({...extra, 'Cache-Control': 'no-store'});
   }
 }
 
-export async function servePjsk(request, env) {
+export async function servePjsk(request, env, ctx) {
   const path = new URL(request.url).pathname;
   if (request.method === 'OPTIONS') {
     return new Response(null, {status: 204, headers: {...CORS, 'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS', 'Access-Control-Allow-Headers': 'Range'}});
@@ -148,10 +148,10 @@ export async function servePjsk(request, env) {
   if (path.startsWith(WEB_PREFIX)) {
     let rel = path.slice(WEB_PREFIX.length);
     if (rel.startsWith('overlay/')) {
-      return servePacked(request, 'pjsk-index-overlay.json', 'pjsk-overlay-{i}.pack', rel.slice('overlay/'.length), 'public, max-age=31536000, immutable', {});
+      return servePacked(request, 'pjsk-index-overlay.json', 'pjsk-overlay-{i}.pack', rel.slice('overlay/'.length), 'public, max-age=31536000, immutable', {}, ctx);
     }
     if (rel.startsWith('assets/')) {
-      return servePacked(request, 'pjsk-index-assets.json', 'pjsk-assets.pack', rel.slice('assets/'.length), 'public, max-age=31536000, immutable', ISO);
+      return servePacked(request, 'pjsk-index-assets.json', 'pjsk-assets.pack', rel.slice('assets/'.length), 'public, max-age=31536000, immutable', ISO, ctx);
     }
     if (rel === 'base.apk') return serveFile(request, 'base.apk', ISO);
     if (rel === 'webview') {
@@ -167,7 +167,7 @@ export async function servePjsk(request, env) {
     const headers = {...ISO, 'Content-Type': typeOf(rel), 'Cache-Control': 'no-cache', 'Content-Length': String(rec[2])};
     if (request.method === 'HEAD') return new Response(null, {status: 200, headers});
     try {
-      const body = await read([fileIndex('pjsk-web.pack'), rec[1]], 0, rec[2] - 1, request.signal);
+      const body = await read([fileIndex('pjsk-web.pack'), rec[1], rec[2]], 0, rec[2] - 1, request.signal);
       return new Response(body, {status: 200, headers});
     } catch (e) {
       return unavailable(ISO);
@@ -181,10 +181,10 @@ export async function servePjsk(request, env) {
   }
   if (name === 'base.apk') return serveFile(request, 'base.apk', {});
   if (name.startsWith('assets/')) {
-    return servePacked(request, 'pjsk-index-assets.json', 'pjsk-assets.pack', name.slice('assets/'.length), 'public, max-age=31536000, immutable', {});
+    return servePacked(request, 'pjsk-index-assets.json', 'pjsk-assets.pack', name.slice('assets/'.length), 'public, max-age=31536000, immutable', {}, ctx);
   }
   if (name.startsWith('overlay/')) {
-    return servePacked(request, 'pjsk-index-overlay.json', 'pjsk-overlay-{i}.pack', name.slice('overlay/'.length), 'public, max-age=31536000, immutable', {});
+    return servePacked(request, 'pjsk-index-overlay.json', 'pjsk-overlay-{i}.pack', name.slice('overlay/'.length), 'public, max-age=31536000, immutable', {}, ctx);
   }
   return new Response('Not found', {status: 404, headers: {...CORS, 'Cache-Control': 'no-store'}});
 }
