@@ -36,7 +36,7 @@ export function isolationRules(isolatedFiles,publishedNames){
 }
 // Pages Functions take the request before _redirects runs, so a redirect never reaches a file the Worker serves. These
 // are the Worker's own routes, and a game file under one of them must not move to the data origin.
-export const WORKER_ROUTES=['/relay/*','/ports/roblox-march-2007/*','/bridge','/games/projectsekai','/games/projectsekai/*',...WEBBLOX_ROUTES];
+export const WORKER_ROUTES=['/relay/*','/ports/roblox-march-2007/*',...WEBBLOX_ROUTES];
 const routeMatcher=route=>{const star=route.indexOf('*');return star<0?path=>path===route:path=>path.startsWith(route.slice(0,star));};
 export function matchesAnyRoute(path,routes){return routes.some(route=>routeMatcher(route)(path));}
 // Only fetch/XHR data moves hosts. HTML, JavaScript, and game documents keep
