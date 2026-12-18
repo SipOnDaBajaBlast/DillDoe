@@ -72,7 +72,7 @@ export async function serveRoblox(request,env){
  return new Response(text,{status:response.status,statusText:response.statusText,headers:out});
 }
 
-export default {async fetch(request,env){
+export default {async fetch(request,env,ctx){
  const path=new URL(request.url).pathname;
  if(path==='/relay'||path.startsWith('/relay/'))return handleRelay(request,env);
  // Webblox (/blox/) reaches Roblox's APIs through this Roblox-only Wisp relay.
@@ -84,7 +84,7 @@ export default {async fetch(request,env){
  if(path.startsWith(ROBLOX_PREFIX))return serveRoblox(request,env);
  if(path==='/bridge')return proxyPjskBridge(request,env);
  if(path.startsWith('/api/pjsk-616/')||path.startsWith('/games/projectsekai/')){
-  const pjsk=await servePjsk(request,env);
+  const pjsk=await servePjsk(request,env,ctx);
   if(pjsk)return pjsk;
  }
  const result=await migrationRouter(request,env);
