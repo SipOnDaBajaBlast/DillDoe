@@ -15,14 +15,14 @@ const NEW_SOCKET='wss://dilldoe-games.pages.dev';
  * with CORS headers; the page decompresses them in the browser. GitHub release assets send no CORS headers, so the
  * browser cannot read them directly. */
 const PJSK_FILES=[
- {name:'index.wasm',asset:'index.wasm.br',size:132691288,raw:1071924207},
- {name:'index.data',asset:'index.data.br',size:169620808,raw:629519103},
+ {key:'index.wasm',name:'index.wasm.br',size:132691288,raw:1071924207},
+ {key:'index.data',name:'index.data.br',size:169620808,raw:629519103},
 ];
 const pjskStore=createReleaseStore('https://github.com/SipOnDaBajaBlast/DillDoe/releases/download/pjsk-616-v1/',PJSK_FILES);
 const PJSK_CORS={'Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'Content-Length, Content-Range, X-Original-Content-Length','Cross-Origin-Resource-Policy':'cross-origin'};
 export async function servePjskFile(request){
  const name=new URL(request.url).pathname.slice('/api/pjsk-616/'.length);
- const index=PJSK_FILES.findIndex(entry=>entry.name===name);
+ const index=PJSK_FILES.findIndex(entry=>entry.key===name);
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...PJSK_CORS,'Access-Control-Allow-Methods':'GET, HEAD, OPTIONS','Access-Control-Allow-Headers':'Range','Access-Control-Max-Age':'86400'}});
  if(index<0)return new Response('Not found',{status:404,headers:{...PJSK_CORS,'Cache-Control':'no-store'}});
  const entry=PJSK_FILES[index];
