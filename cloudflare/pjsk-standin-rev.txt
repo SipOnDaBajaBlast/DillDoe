@@ -1,1 +1,1 @@
-worker-side stand-in (pjsk-616-v1 api + master packs in release); bridge ws blob fix; 4 MB window fetch
+worker-side stand-in (pjsk-616-v1 api + master packs in release); bridge ws blob fix; 4 MB window fetch; bufferedAmount pacing + diag
