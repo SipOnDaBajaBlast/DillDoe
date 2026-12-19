@@ -28,35 +28,25 @@
     <p>Browser port of the Project SEKAI Android game, run with WebAssembly. It is an offline test build: the game talks only to its own local stand-in server, not to SEGA servers.</p>
     <p class="status" id="status" role="status">Checking the game files…</p>
     <a class="play" id="open" href="/api/pjsk-616/game/" rel="noopener">Open Project Sekai</a>
-    <p class="small">All game files (game code, data, APK assets and songs) are stored on this website and load from it. The game's small stand-in server still runs on a helper computer through a tunnel, so the game needs that computer online. The first load takes a few minutes; the game files then stay in this browser. Use a desktop Chrome or Edge browser (64-bit WebAssembly memory and threads).</p>
+    <p class="small">All game files (game code, data, APK assets and songs) are stored on this website and load from it. The game's stand-in server also runs on this website, so no other computer is needed. The first load takes a few minutes; the game files then stay in this browser. Use a desktop Chrome or Edge browser (64-bit WebAssembly memory and threads).</p>
     <nav><a class="plain" href="/games.html">Game library</a></nav>
   </main>
   <script>
     // The game opens in this top-level window, so its own cross-origin isolation headers (COOP/COEP) apply and
     // SharedArrayBuffer works. The wrapper only checks that the game page answers, then opens it.
     const GAME = '/api/pjsk-616/game/';
-    const FALLBACK = 'https://complicated-destinations-encouraged-oldest.trycloudflare.com/';
     const status = document.getElementById('status'), open = document.getElementById('open');
-    function ping() {
-      open.href = GAME;
-      fetch(GAME + 'index.html?ping=' + Date.now(), { cache: 'no-store' })
-        .then((r) => {
-          if (!r.ok) throw new Error('HTTP ' + r.status);
-          status.textContent = 'Game files are online. Opening Project Sekai…';
-          location.replace(GAME);
-        })
-        .catch(() => {
-          status.textContent = 'The website game files did not answer just now. Retrying through the helper computer…';
-          open.href = FALLBACK;
-          fetch(FALLBACK + 'index.html?ping=' + Date.now(), { mode: 'no-cors', cache: 'no-store' })
-            .then(() => { status.textContent = 'Using the helper computer copy…'; location.replace(FALLBACK); })
-            .catch(() => {
-              status.textContent = 'The game server is offline right now. Start the helper computer (serve-pjsk616.py and the tunnel), then reload this page.';
-              open.setAttribute('aria-disabled', 'true');
-            });
-        });
-    }
-    ping();
+    open.href = GAME;
+    fetch(GAME + 'index.html?ping=' + Date.now(), { cache: 'no-store' })
+      .then((r) => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        status.textContent = 'Game files are online. Opening Project Sekai…';
+        location.replace(GAME);
+      })
+      .catch(() => {
+        status.textContent = 'The website game files did not answer just now. Reload this page to try again.';
+        open.setAttribute('aria-disabled', 'true');
+      });
   </script>
 </body>
 </html>
