@@ -11,7 +11,7 @@ permissions:
 jobs:
   upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       TUNNEL: https://complicated-destinations-encouraged-oldest.trycloudflare.com
       GH_TOKEN: ${{ github.token }}
@@ -22,11 +22,13 @@ jobs:
           mkdir -p dl
           up() {
             echo "=== uploading $2 <- $1 ($(date -u +%T))"
-            curl -fL --retry 6 --retry-delay 5 --retry-all-errors --connect-timeout 30 -o "dl/$2" "$TUNNEL$1"
+            curl -fL --retry 6 --retry-delay 5 --retry-all-errors --connect-timeout 30 --speed-limit 20000 --speed-time 60 -o "dl/$2" "$TUNNEL$1"
             ls -l "dl/$2"
             gh release upload pjsk-616-v1 "dl/$2" --repo SipOnDaBajaBlast/DillDoe --clobber
             rm -f "dl/$2"
           }
-          up /_upload/files/pjsk-index-web.json pjsk-index-web.json
-          up /_upload/files/pjsk-web.pack pjsk-web.pack
+          up /_upload/files/pjsk-index-api.json pjsk-index-api.json
+          up /_upload/files/pjsk-api.pack pjsk-api.pack
+          up /_upload/files/pjsk-index-master.json pjsk-index-master.json
+          up /_upload/files/pjsk-master.pack pjsk-master.pack
           echo "=== done ($(date -u +%T))"
