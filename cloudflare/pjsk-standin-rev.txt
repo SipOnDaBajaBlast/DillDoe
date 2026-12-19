@@ -1,1 +1,1 @@
-worker-side stand-in (pjsk-616-v1 api + master packs in release); bridge ws message fix
+worker-side stand-in (pjsk-616-v1 api + master packs in release); bridge ws diag
