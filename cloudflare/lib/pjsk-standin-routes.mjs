@@ -66,6 +66,15 @@ export function createRoutes(deps, log) {
       }
     }
     if (host === S.apiDomain) {
+      const stm = /^\/api\/pjsk-616\/selftest\/(\d+)$/.exec(path);
+      if (get && stm) {
+        const total = Math.min(512, Number(stm[1])) << 20;
+        if (method === 'HEAD') return {status: 200, type: 'application/octet-stream', length: total, stream: null};
+        let doneB = 0;
+        const chunk = new Uint8Array(65536).fill(0x5a);
+        const stream = new ReadableStream({pull(c) { if (doneB >= total) { c.close(); return; } const n = Math.min(chunk.length, total - doneB); c.enqueue(n === chunk.length ? chunk.slice() : chunk.subarray(0, n).slice()); doneB += n; }});
+        return {status: 200, type: 'application/octet-stream', length: total, stream};
+      }
       if (get && path === '/api/suite/master') {
         const midx = await index('pjsk-index-master.json');
         const rec = midx.suite_master;

@@ -73,7 +73,7 @@ export function makePjskBridge(deps) {
     const socks = new Map();
     let nextFd = 1;
     let chain = Promise.resolve();
-    let sendErr = '', maxBa = 0, sentBytes = 0, diagT = 0;
+    let sendErr = '', maxBa = 0, sentBytes = 0, diagT = 0, nudgeAt = 0;
     const send = async (buf) => {
       if (!buf) return;
       // Keep the outgoing WebSocket queue small (it counts toward the 128 MB isolate memory limit).
@@ -88,6 +88,14 @@ export function makePjskBridge(deps) {
         try { ba = server.bufferedAmount; } catch (_) {}
         if (typeof ba === 'number' && ba > maxBa) maxBa = ba;
         server.send(buf); sentBytes += buf.length; diagT++;
+        // Encourage V8 to collect the ArrayBuffers of the stream (isolate memory is limited to 128 MB).
+        if (sentBytes - nudgeAt > (4 << 20)) {
+          nudgeAt = sentBytes;
+          let junk = [];
+          for (let i = 0; i < 40000; i++) junk.push({i, s: 'x' + i});
+          junk = null;
+          if (typeof globalThis.gc === 'function') try { globalThis.gc(); } catch (_) {}
+        }
         return;
       } catch (e) { sendErr = String(e && e.message || e); }
       try { server.send(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)); } catch (e2) {}
