@@ -190,7 +190,36 @@ export function handlePjskBridge(request, env, ctx) {
     for (const key of Object.keys(SIZES.packs)) for (const p of SIZES.packs[key]) FILES.push({key: p.name, name: p.name, size: p.size, raw: p.size});
     const fi = key => { const i = FILES.findIndex(f => f.key === key); if (i < 0) throw new Error('missing file ' + key); return i; };
     const store = createReleaseStore(BASE, FILES);
-    const readStream = (key, start, end, signal) => store([fi(key), 0], start, end, signal);
+    // Big files are fetched from the release in windows. A single long fetch stream buffers far ahead in
+    // isolate memory (the WebSocket bridge drains slowly), and Cloudflare kills an isolate over 128 MB.
+    const WINDOW = 4 << 20;
+    const readStream = (key, start, end, signal) => {
+      const idx = fi(key);
+      if (end - start + 1 <= WINDOW) return store([idx, 0], start, end, signal);
+      let pos = start;
+      return new ReadableStream({
+        async pull(c) {
+          if (signal && signal.aborted) { c.error(new Error('aborted')); return; }
+          if (pos > end) { c.close(); return; }
+          const hi = Math.min(end, pos + WINDOW - 1);
+          let reader;
+          try {
+            const body = await store([idx, 0], pos, hi, signal);
+            reader = body.getReader();
+            for (;;) {
+              const {done, value} = await reader.read();
+              if (done) break;
+              c.enqueue(value);
+            }
+          } catch (e) {
+            try { await reader?.cancel(); } catch (_) {}
+            c.error(e); return;
+          }
+          pos = hi + 1;
+          if (pos > end) c.close();
+        },
+      });
+    };
     const readBytes = async (key, start, end) => {
       const stream = await readStream(key, start, end);
       return new Uint8Array(await new Response(stream).arrayBuffer());
