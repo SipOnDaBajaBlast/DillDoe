@@ -1,4 +1,5 @@
 import {ecdhP256, signPkcs1, signPss, leafCertDer, x25519Keypair} from './pjsk-tls-keys.mjs';
+import {aes128Expand, ghashTable, aesGcmEncrypt, aes128Block} from './aesgcm.mjs';
 import {cat, u16, u24, u32, u64, be16, be24, be32, te, td, b64, subtle, concatAll, hmacSign, parseClientHello, expandLabel, deriveSecret, prf12, importGcm, eqBytes, x25519, X25519_BASE} from './pjsk-crypto.mjs';
 const CT_CCS = 20, CT_ALERT = 21, CT_HANDSHAKE = 22, CT_APPDATA = 23;
 const GROUP_P256 = 0x0017, GROUP_X25519 = 0x001d;
@@ -51,18 +52,24 @@ class TlsServerConn {
 
   // ---- TLS 1.3 record protection
   async t13SetKeys(traffic, hash) {
-    return {hash, key: await importGcm(await expandLabel(hash, traffic, 'key', '', 16)),
+    const raw = await expandLabel(hash, traffic, 'key', '', 16);
+    const rk = aes128Expand(raw);
+    return {hash, key: await importGcm(raw), rk, ghash: ghashTable(aes128Block(rk, new Uint8Array(16))),
       iv: await expandLabel(hash, traffic, 'iv', '', 12), seq: 0};
   }
-  async t13Encrypt(st, innerType, data) {
+  t13Encrypt(st, innerType, data) {
     const nonce = new Uint8Array(st.iv); const sb = u64(st.seq);
     for (let i = 0; i < 8; i++) nonce[4 + i] ^= sb[i];
     st.seq++;
-    const plain = data.length ? cat(data, new Uint8Array([innerType])) : new Uint8Array([innerType]);
-    const len = plain.length + 16;
+    const plen = data.length + 1;
+    const plain = new Uint8Array(plen);
+    plain.set(data, 0); plain[data.length] = innerType;
+    const len = plen + 16;
     const aad = new Uint8Array([CT_APPDATA, 3, 3, (len >> 8) & 255, len & 255]);
-    const ct = new Uint8Array(await subtle.encrypt({name: 'AES-GCM', iv: nonce, additionalData: aad}, st.key, plain));
-    return cat(aad, ct);
+    const out = new Uint8Array(5 + plen + 16);
+    out.set(aad, 0);
+    aesGcmEncrypt(st.rk, st.ghash, nonce, aad, plain, out, 5, out, 5 + plen);
+    return out;
   }
   async t13Decrypt(st, header, payload) {
     const nonce = new Uint8Array(st.iv); const sb = u64(st.seq);
@@ -78,17 +85,22 @@ class TlsServerConn {
 
   // ---- TLS 1.2 record protection
   async t12SetKeys(keyBlock) {
+    const sraw = keyBlock.slice(16, 32), rk = aes128Expand(sraw);
     this.t12 = {
-      ckey: await importGcm(keyBlock.slice(0, 16)), skey: await importGcm(keyBlock.slice(16, 32)),
+      ckey: await importGcm(keyBlock.slice(0, 16)), skey: await importGcm(sraw),
+      rk, ghash: ghashTable(aes128Block(rk, new Uint8Array(16))),
       civ: keyBlock.slice(32, 36), siv: keyBlock.slice(36, 40), cseq: 0, sseq: 0,
     };
   }
-  async t12Encrypt(type, data) {
+  t12Encrypt(type, data) {
     const t = this.t12; const d = t.sseq++;
     const aad = cat(u64(d), new Uint8Array([type, 3, 3]), u16(data.length));
     const nonce = cat(t.siv, u64(d));
-    const ct = new Uint8Array(await subtle.encrypt({name: 'AES-GCM', iv: nonce, additionalData: aad}, t.skey, data));
-    return cat(new Uint8Array([type, 3, 3]), u16(8 + ct.length), u64(d), ct);
+    const out = new Uint8Array(5 + 8 + data.length + 16);
+    out.set([type, 3, 3], 0); out[3] = (8 + data.length + 16) >> 8; out[4] = (8 + data.length + 16) & 255;
+    out.set(u64(d), 5);
+    aesGcmEncrypt(t.rk, t.ghash, nonce, aad, data, out, 13, out, 13 + data.length);
+    return out;
   }
   async t12Decrypt(header, payload) {
     const t = this.t12; const d = t.cseq++;
