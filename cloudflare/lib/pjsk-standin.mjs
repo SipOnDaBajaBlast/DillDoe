@@ -73,7 +73,7 @@ export function makePjskBridge(deps) {
     const socks = new Map();
     let nextFd = 1;
     let chain = Promise.resolve();
-    let evInfo = '', sendErr = '';
+    let sendErr = '';
     const send = (buf) => {
       if (!buf) return;
       try { server.send(buf); return; } catch (e) { sendErr = String(e && e.message || e); }
@@ -86,8 +86,7 @@ export function makePjskBridge(deps) {
       const data = msg.subarray(20);
       let res = -1, err = 95; const outParts = [];
       try {
-        if (op === 0x7fff) { outParts.push(te.encode(evInfo)); res = 1; err = 0; }  // diag
-        else if (op === 1) {                              // DNS
+        if (op === 1) {                                   // DNS
           let z = data.indexOf(0); if (z < 0) z = data.length;
           const host = td.decode(data.subarray(0, z)).toLowerCase();
           const S = await api();
@@ -162,20 +161,18 @@ export function makePjskBridge(deps) {
       return cat(hdr, ...outParts);
     }
     server.addEventListener('message', (ev) => {
-      try {
-        const desc = (v) => { if (v === null) return 'null'; if (v === undefined) return 'undefined'; const t = Object.prototype.toString.call(v); let extra = ''; try { extra = ' len=' + (v.byteLength !== undefined ? v.byteLength : v.length); } catch (e) {} let keys = ''; try { keys = ' keys=' + Object.keys(v).join('/'); } catch (e) {} let ct = ''; try { ct = ' ctor=' + (v.constructor && v.constructor.name); } catch (e) {} return t + ct + extra + keys; };
-        let info = 'EV ' + desc(ev) + ' | DATA ' + (ev && typeof ev === 'object' ? desc(ev.data) : 'n/a') + ' | in=' + ('data' in (ev || {}));
-        try { server.send(info); } catch (e) { try { server.send('senderr ' + (e && e.message)); } catch (e2) {} }
-      } catch (e0) {}
-      const d = ev && ev.data !== undefined ? ev.data : ev;
-      evInfo = 'ev=' + Object.prototype.toString.call(ev) + ' evKeys=' + (ev && typeof ev === 'object' ? Object.keys(ev).join(',') : '') + ' evData=' + (ev && typeof ev === 'object' ? Object.prototype.toString.call(ev.data) : '') + ' d=' + Object.prototype.toString.call(d) + ' dLen=' + (d && d.byteLength !== undefined ? d.byteLength : (d && d.length !== undefined ? d.length : '?')) + ' sendErr=' + sendErr;
-      let msg;
-      if (d instanceof Uint8Array) msg = d;
-      else if (d instanceof ArrayBuffer) msg = new Uint8Array(d);
-      else if (d && d.buffer instanceof ArrayBuffer) msg = new Uint8Array(d.buffer, d.byteOffset || 0, d.byteLength);
-      else { log('bridge msg type', typeof d); return; }
-      if (msg.length < 20) return;
-      chain = chain.then(() => handleOp(msg)).then(send).catch(e => log('bridge msg error', e && e.message));
+      // Cloudflare Workers gives the message data as a Blob; other runtimes give ArrayBuffer or Uint8Array.
+      chain = chain.then(async () => {
+        const d = ev && ev.data !== undefined ? ev.data : ev;
+        let msg;
+        if (d instanceof Uint8Array) msg = d;
+        else if (d instanceof ArrayBuffer) msg = new Uint8Array(d);
+        else if (d && typeof d.arrayBuffer === 'function') msg = new Uint8Array(await d.arrayBuffer());
+        else if (d && d.buffer instanceof ArrayBuffer) msg = new Uint8Array(d.buffer, d.byteOffset || 0, d.byteLength);
+        else { log('bridge msg type', typeof d); return undefined; }
+        if (msg.length < 20) return undefined;
+        return handleOp(msg);
+      }).then(send).catch(e => log('bridge msg error', e && e.message));
     });
     server.addEventListener('close', () => { for (const [, e] of socks) if (e.conn) { e.conn.state = 'closed'; e.conn.notifyDrain(); } socks.clear(); });
     server.addEventListener('error', () => {});
