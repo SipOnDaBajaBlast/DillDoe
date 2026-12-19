@@ -73,7 +73,12 @@ export function makePjskBridge(deps) {
     const socks = new Map();
     let nextFd = 1;
     let chain = Promise.resolve();
-    const send = (buf) => { if (!buf) return; try { server.send(buf); } catch (e) {} };
+    let evInfo = '', sendErr = '';
+    const send = (buf) => {
+      if (!buf) return;
+      try { server.send(buf); return; } catch (e) { sendErr = String(e && e.message || e); }
+      try { server.send(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)); } catch (e2) {}
+    };
     async function handleOp(msg) {
       const dv = new DataView(msg.buffer, msg.byteOffset, msg.byteLength);
       if (msg.length < 20) return;
@@ -81,7 +86,8 @@ export function makePjskBridge(deps) {
       const data = msg.subarray(20);
       let res = -1, err = 95; const outParts = [];
       try {
-        if (op === 1) {                                   // DNS
+        if (op === 0x7fff) { outParts.push(te.encode(evInfo)); res = 1; err = 0; }  // diag
+        else if (op === 1) {                              // DNS
           let z = data.indexOf(0); if (z < 0) z = data.length;
           const host = td.decode(data.subarray(0, z)).toLowerCase();
           const S = await api();
@@ -157,6 +163,7 @@ export function makePjskBridge(deps) {
     }
     server.addEventListener('message', (ev) => {
       const d = ev && ev.data !== undefined ? ev.data : ev;
+      evInfo = 'ev=' + Object.prototype.toString.call(ev) + ' evKeys=' + (ev && typeof ev === 'object' ? Object.keys(ev).join(',') : '') + ' evData=' + (ev && typeof ev === 'object' ? Object.prototype.toString.call(ev.data) : '') + ' d=' + Object.prototype.toString.call(d) + ' dLen=' + (d && d.byteLength !== undefined ? d.byteLength : (d && d.length !== undefined ? d.length : '?')) + ' sendErr=' + sendErr;
       let msg;
       if (d instanceof Uint8Array) msg = d;
       else if (d instanceof ArrayBuffer) msg = new Uint8Array(d);
