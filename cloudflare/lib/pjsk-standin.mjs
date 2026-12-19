@@ -162,6 +162,11 @@ export function makePjskBridge(deps) {
       return cat(hdr, ...outParts);
     }
     server.addEventListener('message', (ev) => {
+      try {
+        const desc = (v) => { if (v === null) return 'null'; if (v === undefined) return 'undefined'; const t = Object.prototype.toString.call(v); let extra = ''; try { extra = ' len=' + (v.byteLength !== undefined ? v.byteLength : v.length); } catch (e) {} let keys = ''; try { keys = ' keys=' + Object.keys(v).join('/'); } catch (e) {} let ct = ''; try { ct = ' ctor=' + (v.constructor && v.constructor.name); } catch (e) {} return t + ct + extra + keys; };
+        let info = 'EV ' + desc(ev) + ' | DATA ' + (ev && typeof ev === 'object' ? desc(ev.data) : 'n/a') + ' | in=' + ('data' in (ev || {}));
+        try { server.send(info); } catch (e) { try { server.send('senderr ' + (e && e.message)); } catch (e2) {} }
+      } catch (e0) {}
       const d = ev && ev.data !== undefined ? ev.data : ev;
       evInfo = 'ev=' + Object.prototype.toString.call(ev) + ' evKeys=' + (ev && typeof ev === 'object' ? Object.keys(ev).join(',') : '') + ' evData=' + (ev && typeof ev === 'object' ? Object.prototype.toString.call(ev.data) : '') + ' d=' + Object.prototype.toString.call(d) + ' dLen=' + (d && d.byteLength !== undefined ? d.byteLength : (d && d.length !== undefined ? d.length : '?')) + ' sendErr=' + sendErr;
       let msg;
