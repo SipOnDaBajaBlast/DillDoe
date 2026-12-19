@@ -73,10 +73,23 @@ export function makePjskBridge(deps) {
     const socks = new Map();
     let nextFd = 1;
     let chain = Promise.resolve();
-    let sendErr = '';
-    const send = (buf) => {
+    let sendErr = '', maxBa = 0, sentBytes = 0, diagT = 0;
+    const send = async (buf) => {
       if (!buf) return;
-      try { server.send(buf); return; } catch (e) { sendErr = String(e && e.message || e); }
+      // Keep the outgoing WebSocket queue small (it counts toward the 128 MB isolate memory limit).
+      for (let i = 0; i < 20000; i++) {
+        const ba = server.bufferedAmount;
+        if (typeof ba !== 'number' || ba < (1 << 20)) break;
+        if (ba > maxBa) maxBa = ba;
+        await new Promise(r => setTimeout(r, 1));
+      }
+      try {
+        let ba;
+        try { ba = server.bufferedAmount; } catch (_) {}
+        if (typeof ba === 'number' && ba > maxBa) maxBa = ba;
+        server.send(buf); sentBytes += buf.length; diagT++;
+        return;
+      } catch (e) { sendErr = String(e && e.message || e); }
       try { server.send(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)); } catch (e2) {}
     };
     async function handleOp(msg) {
@@ -153,6 +166,12 @@ export function makePjskBridge(deps) {
           sdv.setUint16(0, 2, true); sdv.setUint16(2, op === 13 ? 50000 : 443, false); sa.set(op === 13 ? [127, 0, 0, 1] : [127, 0, 0, 2], 4);
           res = 0; err = 0; outParts.push(sa);
         } else if (op === 15) { res = 0; err = 0; }
+        else if (op === 0x7fff) {                          // diag
+          const e = socks.get(a);
+          const info = `ba=${server.bufferedAmount} maxba=${maxBa} sent=${sentBytes} n=${diagT} out=${e && e.conn ? e.conn.outBytes : -1} socks=${socks.size}`;
+          const b = te.encode(info);
+          res = b.length; err = 0; outParts.push(b);
+        }
         else if (op === 6 || op === 7) { res = -1; err = 101; }
         else { res = -1; err = 95; }
       } catch (e) { log('op error', op, e && e.message); res = -1; err = 22; outParts.length = 0; }
