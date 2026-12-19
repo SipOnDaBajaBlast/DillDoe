@@ -73,7 +73,7 @@ export function makePjskBridge(deps) {
     const socks = new Map();
     let nextFd = 1;
     let chain = Promise.resolve();
-    const send = (buf) => { try { server.send(buf); } catch (e) {} };
+    const send = (buf) => { if (!buf) return; try { server.send(buf); } catch (e) {} };
     async function handleOp(msg) {
       const dv = new DataView(msg.buffer, msg.byteOffset, msg.byteLength);
       if (msg.length < 20) return;
@@ -156,7 +156,13 @@ export function makePjskBridge(deps) {
       return cat(hdr, ...outParts);
     }
     server.addEventListener('message', (ev) => {
-      const msg = ev.data instanceof Uint8Array ? ev.data : new Uint8Array(ev.data);
+      const d = ev && ev.data !== undefined ? ev.data : ev;
+      let msg;
+      if (d instanceof Uint8Array) msg = d;
+      else if (d instanceof ArrayBuffer) msg = new Uint8Array(d);
+      else if (d && d.buffer instanceof ArrayBuffer) msg = new Uint8Array(d.buffer, d.byteOffset || 0, d.byteLength);
+      else { log('bridge msg type', typeof d); return; }
+      if (msg.length < 20) return;
       chain = chain.then(() => handleOp(msg)).then(send).catch(e => log('bridge msg error', e && e.message));
     });
     server.addEventListener('close', () => { for (const [, e] of socks) if (e.conn) { e.conn.state = 'closed'; e.conn.notifyDrain(); } socks.clear(); });
