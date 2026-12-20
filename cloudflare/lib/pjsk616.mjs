@@ -167,6 +167,8 @@ export async function servePjsk(request, env, ctx) {
 
   if (!path.startsWith(GAME_PREFIX)) return new Response('Not found', {status: 404, headers: {...CORS, 'Cache-Control': 'no-store'}});
   let rel = path.slice(GAME_PREFIX.length);
+  // Browsers percent-encode names such as 'assets/bin/Data/unity default resources' before sending them.
+  try { rel = decodeURIComponent(rel); } catch (e) { return new Response('Bad path', {status: 400, headers: ISO}); }
   if (rel.includes('..') || rel.includes('\\') || rel.includes('\0')) return new Response('Bad path', {status: 400, headers: ISO});
   if (rel.startsWith('overlay/')) {
     return servePacked(request, 'pjsk-index-overlay.json', rel.slice('overlay/'.length), 'public, max-age=31536000, immutable', {}, ctx);
