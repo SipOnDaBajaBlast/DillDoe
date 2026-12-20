@@ -2,7 +2,7 @@ import {migrationRouter} from './lib/migration-router.mjs';
 import {handleRelay} from './lib/relay.mjs';
 import {POLLING_RELAY_CLIENT} from './lib/roblox-polling-client.mjs';
 import {handleWisp,isolateWebbloxPage,WEBBLOX_PAGES,WISP_PATH} from './lib/wisp.mjs';
-import {servePjsk,proxyPjskBridge} from './lib/pjsk616.mjs';
+import {servePjsk} from './lib/pjsk616.mjs';
 
 const ROBLOX_PREFIX='/ports/roblox-march-2007/';
 const OLD_ORIGIN='https://desktop-33lh8ah.tail4210dd.ts.net';
@@ -82,11 +82,7 @@ export default {async fetch(request,env,ctx){
  // Roblox's source files live in the retained game manifest, so rewrite them
  // before the migration router resolves the static asset.
  if(path.startsWith(ROBLOX_PREFIX))return serveRoblox(request,env);
- if(path==='/bridge'||path==='/api/pjsk-616/bridge')return proxyPjskBridge(request,env,ctx);
- if(path.startsWith('/api/pjsk-616/')){
-  const pjsk=await servePjsk(request,env,ctx);
-  if(pjsk)return pjsk;
- }
+ if(path.startsWith('/api/pjsk-616/'))return servePjsk(request,env,ctx);
  const result=await migrationRouter(request,env);
  if(result)return result;
  return env.ASSETS.fetch(request);
