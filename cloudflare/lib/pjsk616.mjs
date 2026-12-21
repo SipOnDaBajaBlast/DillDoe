@@ -21,12 +21,13 @@ const V1_FILES = [
 // Files that change in a release update get a new asset name (name) while the index key (key) stays
 // the same, so the old worker keeps reading the old assets until the new worker is live.
 const V2_FILES = [
-  {key: 'pjsk-web.pack', name: 'pjsk-web-1221.pack', size: 2100077},
+  {key: 'pjsk-web.pack', name: 'pjsk-web-1221b.pack', size: 2100477},
   {key: 'pjsk-assets-extra.pack', name: 'pjsk-assets-extra.pack', size: 171},
   {key: 'pjsk-cold.pack', name: 'pjsk-cold-1221.pack', size: 891230806},
   {key: 'pjsk-overlay-extra-0.pack', name: 'pjsk-overlay-extra-0.pack', size: 1571670097},
   {key: 'pjsk-overlay-extra-1.pack', name: 'pjsk-overlay-extra-1.pack', size: 1536056798},
   {key: 'pjsk-overlay-extra-2.pack', name: 'pjsk-overlay-extra-2-1221.pack', size: 79700748},
+  {key: 'pjsk-overlay-extra-3.pack', name: 'pjsk-overlay-extra-3-1221b.pack', size: 9160381},
   {key: 'pjsk-api.pack', name: 'pjsk-api-1221.pack', size: 25727010},
   {key: 'pjsk-master.pack', name: 'pjsk-master-1221.pack', size: 142198896},
   {key: 'base.apk', name: 'base.apk', size: 387007231},
@@ -35,8 +36,8 @@ const V2_FILES = [
 ];
 // Mutable JSON indexes are versioned the same way; pjsk-index-assets.json did not change.
 const INDEX_ASSETS = {
-  'pjsk-index-web.json': 'pjsk-index-web-1221.json',
-  'pjsk-index-overlay.json': 'pjsk-index-overlay-1221.json',
+  'pjsk-index-web.json': 'pjsk-index-web-1221b.json',
+  'pjsk-index-overlay.json': 'pjsk-index-overlay-1221b.json',
   'pjsk-index-cold.json': 'pjsk-index-cold-1221.json',
   'pjsk-index-assets.json': 'pjsk-index-assets.json',
 };
@@ -150,8 +151,12 @@ async function serveAsset(request, key, extra, contentType, rawHeader) {
   const entry = ASSETS.get(key);
   if (!entry) return new Response('Not found', {status: 404, headers: {...CORS, ...extra}});
   let start = 0, end = entry.size - 1, partial = false;
+  // Rebuilt files (game code/data, stand-in packs) carry a build version (?v=...) on their URLs; without
+  // it they must not be cached as immutable, or a later build stays hidden behind the old copy.
+  const versioned = new URL(request.url).searchParams.has('v');
+  const rebuilt = ['index.wasm.br', 'index.data.br', 'pjsk-api.pack', 'pjsk-master.pack'].includes(key);
   const headers = {...CORS, ...extra, 'Content-Type': contentType || typeOf(entry.name),
-    'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=31536000, immutable'};
+    'Accept-Ranges': 'bytes', 'Cache-Control': rebuilt && !versioned ? 'no-cache' : 'public, max-age=31536000, immutable'};
   try {
     if (request.headers.has('Range')) {
       [start, end] = byteRange(request, entry.size); partial = true;
@@ -188,13 +193,18 @@ export async function servePjsk(request, env, ctx) {
   try { rel = decodeURIComponent(rel); } catch (e) { return new Response('Bad path', {status: 400, headers: ISO}); }
   if (rel.includes('..') || rel.includes('\\') || rel.includes('\0')) return new Response('Bad path', {status: 400, headers: ISO});
   if (rel.startsWith('overlay/')) {
-    return servePacked(request, 'pjsk-index-overlay.json', rel.slice('overlay/'.length), 'public, max-age=31536000, immutable', {}, ctx);
+    const key = rel.slice('overlay/'.length);
+    // Bundle files have content-hash names and never change; the cache record (AssetBundleInfo) does.
+    const immutable = /(?:^|\/)[0-9a-f]{32}$/i.test(key);
+    return servePacked(request, 'pjsk-index-overlay.json', key, immutable ? 'public, max-age=31536000, immutable' : 'no-cache', {}, ctx);
   }
   if (rel.startsWith('assets/')) {
     return servePacked(request, 'pjsk-index-assets.json', rel.slice('assets/'.length), 'public, max-age=31536000, immutable', {}, ctx);
   }
   if (rel.startsWith('cold/')) {
-    return servePacked(request, 'pjsk-index-cold.json', rel.slice('cold/'.length), 'public, max-age=31536000, immutable', {}, ctx);
+    // Cold chunks are rebuilt with the game; only a versioned URL (?v=...) may be cached as immutable.
+    const immutable = new URL(request.url).searchParams.has('v');
+    return servePacked(request, 'pjsk-index-cold.json', rel.slice('cold/'.length), immutable ? 'public, max-age=31536000, immutable' : 'no-cache', {}, ctx);
   }
   if (rel === 'base.apk') return serveAsset(request, 'base.apk', ISO);
   if (rel === 'index.wasm.br') return serveAsset(request, 'index.wasm.br', ISO, 'application/octet-stream', true);
