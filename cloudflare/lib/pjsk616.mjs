@@ -19,7 +19,7 @@ const V1_FILES = [
   {key: 'pjsk-overlay-8.pack', name: 'pjsk-overlay-8.pack', size: 292491150},
 ];
 const V2_FILES = [
-  {key: 'pjsk-web.pack', name: 'pjsk-web.pack', size: 2204622},
+  {key: 'pjsk-web.pack', name: 'pjsk-web.pack', size: 2204619},
   {key: 'pjsk-assets-extra.pack', name: 'pjsk-assets-extra.pack', size: 171},
   {key: 'pjsk-cold.pack', name: 'pjsk-cold.pack', size: 891246504},
   {key: 'pjsk-overlay-extra-0.pack', name: 'pjsk-overlay-extra-0.pack', size: 1571670097},
@@ -112,14 +112,16 @@ async function servePacked(request, indexName, rel, cacheControl, extra, ctx) {
   }
   headers['Content-Length'] = String(end - start + 1);
   if (request.method === 'HEAD') return new Response(null, {status: partial ? 206 : 200, headers});
-  if (!partial) {
+  // no-cache files (the page and the stand-in indexes) are read from the release on every request, never from the edge.
+  const cacheable = !cacheControl.includes('no-cache');
+  if (!partial && cacheable) {
     const hit = await edgeGet(request.url);
     if (hit) return new Response(hit.body, {status: 200, headers});
   }
   try {
     const body = await read(rec, start, end, request.signal);
     const res = new Response(body, {status: partial ? 206 : 200, headers});
-    if (!partial) edgePut(request.url, res, ctx);
+    if (!partial && cacheable) edgePut(request.url, res, ctx);
     return res;
   } catch (e) {
     console.error('pjsk pack read failed', rel, e instanceof Error ? e.message : String(e));
