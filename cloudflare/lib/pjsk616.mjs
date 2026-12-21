@@ -18,18 +18,28 @@ const V1_FILES = [
   {key: 'pjsk-overlay-7.pack', name: 'pjsk-overlay-7.pack', size: 524280653},
   {key: 'pjsk-overlay-8.pack', name: 'pjsk-overlay-8.pack', size: 292491150},
 ];
+// Files that change in a release update get a new asset name (name) while the index key (key) stays
+// the same, so the old worker keeps reading the old assets until the new worker is live.
 const V2_FILES = [
-  {key: 'pjsk-web.pack', name: 'pjsk-web.pack', size: 2204619},
+  {key: 'pjsk-web.pack', name: 'pjsk-web-1221.pack', size: 2100077},
   {key: 'pjsk-assets-extra.pack', name: 'pjsk-assets-extra.pack', size: 171},
-  {key: 'pjsk-cold.pack', name: 'pjsk-cold.pack', size: 891246504},
+  {key: 'pjsk-cold.pack', name: 'pjsk-cold-1221.pack', size: 891230806},
   {key: 'pjsk-overlay-extra-0.pack', name: 'pjsk-overlay-extra-0.pack', size: 1571670097},
   {key: 'pjsk-overlay-extra-1.pack', name: 'pjsk-overlay-extra-1.pack', size: 1536056798},
-  {key: 'pjsk-api.pack', name: 'pjsk-api.pack', size: 25481696},
-  {key: 'pjsk-master.pack', name: 'pjsk-master.pack', size: 193237312},
+  {key: 'pjsk-overlay-extra-2.pack', name: 'pjsk-overlay-extra-2-1221.pack', size: 79700748},
+  {key: 'pjsk-api.pack', name: 'pjsk-api-1221.pack', size: 25727010},
+  {key: 'pjsk-master.pack', name: 'pjsk-master-1221.pack', size: 142198896},
   {key: 'base.apk', name: 'base.apk', size: 387007231},
-  {key: 'index.wasm.br', name: 'index.wasm.br', size: 27021576, raw: 192980078},
-  {key: 'index.data.br', name: 'index.data.br', size: 35043051, raw: 242831235},
+  {key: 'index.wasm.br', name: 'index-1221.wasm.br', size: 27033294, raw: 192982613},
+  {key: 'index.data.br', name: 'index-1221.data.br', size: 34740601, raw: 122043524},
 ];
+// Mutable JSON indexes are versioned the same way; pjsk-index-assets.json did not change.
+const INDEX_ASSETS = {
+  'pjsk-index-web.json': 'pjsk-index-web-1221.json',
+  'pjsk-index-overlay.json': 'pjsk-index-overlay-1221.json',
+  'pjsk-index-cold.json': 'pjsk-index-cold-1221.json',
+  'pjsk-index-assets.json': 'pjsk-index-assets.json',
+};
 
 let stores = null;
 const ASSETS = new Map();
@@ -67,7 +77,7 @@ const indexCache = new Map();
 const uncachedIndexes = new Set(['pjsk-index-web.json']);
 async function fetchIndex(name) {
   for (let attempt = 0; attempt < 2; attempt++) {
-    const r = await fetch(V2 + name, {headers: {'Accept-Encoding': 'identity'}, cache: 'no-store'});
+    const r = await fetch(V2 + (INDEX_ASSETS[name] || name), {headers: {'Accept-Encoding': 'identity'}, cache: 'no-store'});
     if (r.ok) return JSON.parse(await r.text());
     await r.body?.cancel();
   }
