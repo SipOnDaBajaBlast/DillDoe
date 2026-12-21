@@ -61,18 +61,23 @@ const typeOf = name => TYPES[name.slice(name.lastIndexOf('.') + 1).toLowerCase()
 const unavailable = headers => new Response('File temporarily unavailable', {status: 503, headers: {...CORS, ...headers, 'Cache-Control': 'no-store', 'Retry-After': '2'}});
 
 // JSON indexes (small, one file each) are kept in the worker isolate for ten minutes.
+// The web pack index is not kept: the web pack can be replaced at any time, so its index
+// is read from the release on every request and a new pack is served at once.
 const indexCache = new Map();
+const uncachedIndexes = new Set(['pjsk-index-web.json']);
+async function fetchIndex(name) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const r = await fetch(V2 + name, {headers: {'Accept-Encoding': 'identity'}, cache: 'no-store'});
+    if (r.ok) return JSON.parse(await r.text());
+    await r.body?.cancel();
+  }
+  throw new Error('index unavailable ' + name);
+}
 async function loadIndex(name) {
+  if (uncachedIndexes.has(name)) return fetchIndex(name);
   const hit = indexCache.get(name);
   if (hit && hit.exp > Date.now()) return hit.promise;
-  const promise = (async () => {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const r = await fetch(V2 + name, {headers: {'Accept-Encoding': 'identity'}, cache: 'no-store'});
-      if (r.ok) return JSON.parse(await r.text());
-      await r.body?.cancel();
-    }
-    throw new Error('index unavailable ' + name);
-  })();
+  const promise = fetchIndex(name);
   indexCache.set(name, {promise, exp: Date.now() + 600000});
   try { return await promise; } catch (e) { indexCache.delete(name); throw e; }
 }
@@ -113,15 +118,15 @@ async function servePacked(request, indexName, rel, cacheControl, extra, ctx) {
   headers['Content-Length'] = String(end - start + 1);
   if (request.method === 'HEAD') return new Response(null, {status: partial ? 206 : 200, headers});
   // no-cache files (the page and the stand-in indexes) are read from the release on every request, never from the edge.
-  const cacheable = !cacheControl.includes('no-cache');
-  if (!partial && cacheable) {
+  const cacheable = !partial && !cacheControl.includes('no-cache');
+  if (cacheable) {
     const hit = await edgeGet(request.url);
     if (hit) return new Response(hit.body, {status: 200, headers});
   }
   try {
     const body = await read(rec, start, end, request.signal);
     const res = new Response(body, {status: partial ? 206 : 200, headers});
-    if (!partial && cacheable) edgePut(request.url, res, ctx);
+    if (cacheable) edgePut(request.url, res, ctx);
     return res;
   } catch (e) {
     console.error('pjsk pack read failed', rel, e instanceof Error ? e.message : String(e));
