@@ -21,7 +21,7 @@ const V1_FILES = [
 // Files that change in a release update get a new asset name (name) while the index key (key) stays
 // the same, so the old worker keeps reading the old assets until the new worker is live.
 const V2_FILES = [
-  {key: 'pjsk-web.pack', name: 'pjsk-web-1221b.pack', size: 2100477},
+  {key: 'pjsk-web.pack', name: 'pjsk-web-1222.pack', size: 2101580},
   {key: 'pjsk-assets-extra.pack', name: 'pjsk-assets-extra.pack', size: 171},
   {key: 'pjsk-cold.pack', name: 'pjsk-cold-1221.pack', size: 891230806},
   {key: 'pjsk-overlay-extra-0.pack', name: 'pjsk-overlay-extra-0.pack', size: 1571670097},
@@ -36,7 +36,7 @@ const V2_FILES = [
 ];
 // Mutable JSON indexes are versioned the same way; pjsk-index-assets.json did not change.
 const INDEX_ASSETS = {
-  'pjsk-index-web.json': 'pjsk-index-web-1221b.json',
+  'pjsk-index-web.json': 'pjsk-index-web-1222.json',
   'pjsk-index-overlay.json': 'pjsk-index-overlay-1221b.json',
   'pjsk-index-cold.json': 'pjsk-index-cold-1221.json',
   'pjsk-index-assets.json': 'pjsk-index-assets.json',
