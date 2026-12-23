@@ -21,9 +21,9 @@ const V1_FILES = [
 // Files that change in a release update get a new asset name (name) while the index key (key) stays
 // the same, so the old worker keeps reading the old assets until the new worker is live.
 const V2_FILES = [
-  {key: 'pjsk-web.pack', name: 'pjsk-web-1222c.pack', size: 2125920},
+  {key: 'pjsk-web.pack', name: 'pjsk-web-1223.pack', size: 2142120},
   {key: 'pjsk-assets-extra.pack', name: 'pjsk-assets-extra.pack', size: 171},
-  {key: 'pjsk-cold.pack', name: 'pjsk-cold-1222.pack', size: 884283298},
+  {key: 'pjsk-cold.pack', name: 'pjsk-cold-1223.pack', size: 884403953},
   {key: 'pjsk-overlay-extra-0.pack', name: 'pjsk-overlay-extra-0.pack', size: 1571670097},
   {key: 'pjsk-overlay-extra-1.pack', name: 'pjsk-overlay-extra-1.pack', size: 1536056798},
   {key: 'pjsk-overlay-extra-2.pack', name: 'pjsk-overlay-extra-2-1221.pack', size: 79700748},
@@ -32,16 +32,18 @@ const V2_FILES = [
   {key: 'pjsk-api.pack', name: 'pjsk-api-1222.pack', size: 24525869},
   {key: 'pjsk-master.pack', name: 'pjsk-master-1222.pack', size: 142092416},
   {key: 'base.apk', name: 'base.apk', size: 387007231},
-  {key: 'index.wasm.br', name: 'index-1222.wasm.br', size: 25998974, raw: 168087394},
+  {key: 'index.wasm.br', name: 'index-1223.wasm.br', size: 25835838, raw: 167788099},
   {key: 'index.data.br', name: 'index-1221.data.br', size: 34740601, raw: 122043524},
   // APK boot pack: the 16 KB blocks of base.apk the game reads from boot to the home screen, one Brotli file.
   {key: 'apk-boot.bin.br', name: 'apk-boot-1222.bin.br', size: 32560933, raw: 129024767},
+  // Second APK pack: the blocks read after the home screen (song select, song, results), one Brotli file.
+  {key: 'apk-more.bin.br', name: 'apk-more-1223.bin.br', size: 16224395, raw: 66617344},
 ];
 // Mutable JSON indexes are versioned the same way; pjsk-index-assets.json did not change.
 const INDEX_ASSETS = {
-  'pjsk-index-web.json': 'pjsk-index-web-1222c.json',
+  'pjsk-index-web.json': 'pjsk-index-web-1223.json',
   'pjsk-index-overlay.json': 'pjsk-index-overlay-1222.json',
-  'pjsk-index-cold.json': 'pjsk-index-cold-1222.json',
+  'pjsk-index-cold.json': 'pjsk-index-cold-1223.json',
   'pjsk-index-assets.json': 'pjsk-index-assets.json',
 };
 
@@ -170,7 +172,7 @@ async function serveAsset(request, key, extra, contentType, rawHeader) {
   // Rebuilt files (game code/data, stand-in packs) carry a build version (?v=...) on their URLs; without
   // it they must not be cached as immutable, or a later build stays hidden behind the old copy.
   const versioned = new URL(request.url).searchParams.has('v');
-  const rebuilt = ['index.wasm.br', 'index.data.br', 'apk-boot.bin.br', 'pjsk-api.pack', 'pjsk-master.pack'].includes(key);
+  const rebuilt = ['index.wasm.br', 'index.data.br', 'apk-boot.bin.br', 'apk-more.bin.br', 'pjsk-api.pack', 'pjsk-master.pack'].includes(key);
   const headers = {...CORS, ...extra, 'Content-Type': contentType || typeOf(entry.name),
     'Accept-Ranges': 'bytes', 'Cache-Control': rebuilt && !versioned ? 'no-cache' : 'public, max-age=31536000, immutable'};
   try {
@@ -226,6 +228,7 @@ export async function servePjsk(request, env, ctx) {
   if (rel === 'index.wasm.br') return serveAsset(request, 'index.wasm.br', ISO, 'application/octet-stream', true);
   if (rel === 'index.data.br') return serveAsset(request, 'index.data.br', ISO, 'application/octet-stream', true);
   if (rel === 'apk-boot.bin.br') return serveAsset(request, 'apk-boot.bin.br', ISO, 'application/octet-stream', true);
+  if (rel === 'apk-more.bin.br') return serveAsset(request, 'apk-more.bin.br', ISO, 'application/octet-stream', true);
   if (rel.startsWith('standin-data/')) {
     const name = rel.slice('standin-data/'.length);
     if (name === 'pjsk-master.pack') return serveAsset(request, 'pjsk-master.pack', ISO);
