@@ -38,6 +38,8 @@ const V2_FILES = [
   {key: 'apk-boot.bin.br', name: 'apk-boot-1222.bin.br', size: 32560933, raw: 129024767},
   // Second APK pack: the blocks read after the home screen (song select, song, results), one Brotli file.
   {key: 'apk-more.bin.br', name: 'apk-more-1223.bin.br', size: 16224395, raw: 66617344},
+  // Saved-data seed pack: the finished first-run saved files the page writes to IndexedDB for a new player.
+  {key: 'pjsk-seed.pack', name: 'pjsk-seed-1223.pack', size: 84682832},
 ];
 // Mutable JSON indexes are versioned the same way; pjsk-index-assets.json did not change.
 const INDEX_ASSETS = {
@@ -45,6 +47,7 @@ const INDEX_ASSETS = {
   'pjsk-index-overlay.json': 'pjsk-index-overlay-1222.json',
   'pjsk-index-cold.json': 'pjsk-index-cold-1223.json',
   'pjsk-index-assets.json': 'pjsk-index-assets.json',
+  'pjsk-index-seed.json': 'pjsk-index-seed-1223.json',
 };
 
 let stores = null;
@@ -229,6 +232,10 @@ export async function servePjsk(request, env, ctx) {
   if (rel === 'index.data.br') return serveAsset(request, 'index.data.br', ISO, 'application/octet-stream', true);
   if (rel === 'apk-boot.bin.br') return serveAsset(request, 'apk-boot.bin.br', ISO, 'application/octet-stream', true);
   if (rel === 'apk-more.bin.br') return serveAsset(request, 'apk-more.bin.br', ISO, 'application/octet-stream', true);
+  if (rel.startsWith('save-seed/')) {
+    // Saved-data seed files have content-hash names and never change.
+    return servePacked(request, 'pjsk-index-seed.json', rel.slice('save-seed/'.length), 'public, max-age=31536000, immutable', {}, ctx);
+  }
   if (rel.startsWith('standin-data/')) {
     const name = rel.slice('standin-data/'.length);
     if (name === 'pjsk-master.pack') return serveAsset(request, 'pjsk-master.pack', ISO);
