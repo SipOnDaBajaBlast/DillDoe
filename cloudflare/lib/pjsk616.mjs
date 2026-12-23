@@ -79,13 +79,26 @@ const unavailable = headers => new Response('File temporarily unavailable', {sta
 // is read from the release on every request and a new pack is served at once.
 const indexCache = new Map();
 const uncachedIndexes = new Set(['pjsk-index-web.json']);
+// Last good parsed index per name: if the release cannot be read for a moment, the game still gets its page.
+const lastGoodIndex = new Map();
 async function fetchIndex(name) {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const r = await fetch(V2 + (INDEX_ASSETS[name] || name), {headers: {'Accept-Encoding': 'identity'}, cache: 'no-store'});
-    if (r.ok) return JSON.parse(await r.text());
-    await r.body?.cancel();
+  let lastError;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt) await new Promise(resolve => setTimeout(resolve, 150 * attempt));
+    try {
+      const r = await fetch(V2 + (INDEX_ASSETS[name] || name), {headers: {'Accept-Encoding': 'identity'}, cache: 'no-store'});
+      if (r.ok) {
+        const index = JSON.parse(await r.text());
+        lastGoodIndex.set(name, index);
+        return index;
+      }
+      await r.body?.cancel();
+      lastError = new Error('index HTTP ' + r.status);
+    } catch (e) { lastError = e; }
   }
-  throw new Error('index unavailable ' + name);
+  const fallback = lastGoodIndex.get(name);
+  if (fallback) return fallback;
+  throw lastError || new Error('index unavailable ' + name);
 }
 async function loadIndex(name) {
   if (uncachedIndexes.has(name)) return fetchIndex(name);
