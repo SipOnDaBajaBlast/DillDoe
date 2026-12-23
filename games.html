@@ -1019,7 +1019,7 @@
         </a>
 
         <!-- PROJECT SEKAI -->
-        <a href="games/ProjectSekai.html" class="game-card" data-pin="top">
+        <a href="games/ProjectSekai.html" class="game-card">
             <div class="img-wrapper">
                 <img loading="lazy" decoding="async" src="https://upload.wikimedia.org/wikipedia/en/6/61/Project_SEKAI_title_screen.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original" alt="Project Sekai">
             </div>
@@ -2109,12 +2109,13 @@
         // --- SORTING ---
         // Most popular uses the site's play totals (players who opened each game, then total time). Newest and
         // oldest use the date each card first appeared, which the build adds as data-added; a card without one
-        // is new, so it counts as newest. The request card always stays first, and a card marked
-        // data-pin="top" (Project Sekai) stays at the top of Most popular, above the play totals.
+        // is new, so it counts as newest. The request card always stays first, and the PIN_TOP games
+        // (Project Sekai) stay at the top of Most popular, above the play totals.
         const sortSelect = document.getElementById('sortSelect');
         const SORT_KEY = 'dilldoe-library-sort';
         const originalOrder = [...gamesGrid.querySelectorAll('.game-card')];
         let popularity = null;
+        const PIN_TOP = new Set(['ProjectSekai']);
         function cardSlug(card) {
             const file = (card.getAttribute('href') || '').split(/[?#]/)[0].split('/').pop() || '';
             try { return decodeURIComponent(file).replace(/\.html$/, '').replace(/-play$/, ''); } catch (error) { return file; }
@@ -2132,17 +2133,14 @@
                 games = games.map((card, index) => ({ card, index, time: addedTime(card) }))
                     .sort((a, b) => (a.time === b.time ? a.index - b.index : (a.time < b.time ? -1 : 1) * sign))
                     .map(entry => entry.card);
-            } else {
-                // Cards marked data-pin="top" stay above the play-total order; the rest follow Most popular.
-                const pinned = games.filter(card => card.dataset.pin === 'top');
-                games = games.filter(card => card.dataset.pin !== 'top');
-                if (popularity) {
-                    const stats = card => popularity[cardSlug(card)] || { players: 0, seconds: 0 };
-                    games = games.map((card, index) => ({ card, index, s: stats(card) }))
-                        .sort((a, b) => b.s.players - a.s.players || b.s.seconds - a.s.seconds || a.index - b.index)
-                        .map(entry => entry.card);
-                }
-                games = [...pinned, ...games];
+            } else if (popularity) {
+                const stats = card => popularity[cardSlug(card)] || { players: 0, seconds: 0 };
+                games = games.map((card, index) => ({ card, index, s: stats(card) }))
+                    .sort((a, b) => b.s.players - a.s.players || b.s.seconds - a.s.seconds || a.index - b.index)
+                    .map(entry => entry.card);
+            }
+            if (mode === 'popular') {
+                games = [...games.filter(card => PIN_TOP.has(cardSlug(card))), ...games.filter(card => !PIN_TOP.has(cardSlug(card)))];
             }
             [...fixed, ...games].forEach(card => gamesGrid.appendChild(card));
         }
