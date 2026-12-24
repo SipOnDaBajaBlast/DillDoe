@@ -21,9 +21,9 @@ const V1_FILES = [
 // Files that change in a release update get a new asset name (name) while the index key (key) stays
 // the same, so the old worker keeps reading the old assets until the new worker is live.
 const V2_FILES = [
-  {key: 'pjsk-web.pack', name: 'pjsk-web-1223.pack', size: 2142120},
+  {key: 'pjsk-web.pack', name: 'pjsk-web-1224.pack', size: 2142446},
   {key: 'pjsk-assets-extra.pack', name: 'pjsk-assets-extra.pack', size: 171},
-  {key: 'pjsk-cold.pack', name: 'pjsk-cold-1223.pack', size: 884403953},
+  {key: 'pjsk-cold.pack', name: 'pjsk-cold-1224.pack', size: 884403322},
   {key: 'pjsk-overlay-extra-0.pack', name: 'pjsk-overlay-extra-0.pack', size: 1571670097},
   {key: 'pjsk-overlay-extra-1.pack', name: 'pjsk-overlay-extra-1.pack', size: 1536056798},
   {key: 'pjsk-overlay-extra-2.pack', name: 'pjsk-overlay-extra-2-1221.pack', size: 79700748},
@@ -32,7 +32,7 @@ const V2_FILES = [
   {key: 'pjsk-api.pack', name: 'pjsk-api-1222.pack', size: 24525869},
   {key: 'pjsk-master.pack', name: 'pjsk-master-1222.pack', size: 142092416},
   {key: 'base.apk', name: 'base.apk', size: 387007231},
-  {key: 'index.wasm.br', name: 'index-1223.wasm.br', size: 25835838, raw: 167788099},
+  {key: 'index.wasm.br', name: 'index-1224.wasm.br', size: 25834497, raw: 167788207},
   {key: 'index.data.br', name: 'index-1221.data.br', size: 34740601, raw: 122043524},
   // APK boot pack: the 16 KB blocks of base.apk the game reads from boot to the home screen, one Brotli file.
   {key: 'apk-boot.bin.br', name: 'apk-boot-1222.bin.br', size: 32560933, raw: 129024767},
@@ -43,9 +43,9 @@ const V2_FILES = [
 ];
 // Mutable JSON indexes are versioned the same way; pjsk-index-assets.json did not change.
 const INDEX_ASSETS = {
-  'pjsk-index-web.json': 'pjsk-index-web-1223.json',
+  'pjsk-index-web.json': 'pjsk-index-web-1224.json',
   'pjsk-index-overlay.json': 'pjsk-index-overlay-1222.json',
-  'pjsk-index-cold.json': 'pjsk-index-cold-1223.json',
+  'pjsk-index-cold.json': 'pjsk-index-cold-1224.json',
   'pjsk-index-assets.json': 'pjsk-index-assets.json',
   'pjsk-index-seed.json': 'pjsk-index-seed-1223.json',
 };
