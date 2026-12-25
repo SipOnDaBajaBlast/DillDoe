@@ -2133,8 +2133,9 @@
         // --- SORTING ---
         // Most popular uses the site's play totals (players who opened each game, then total time). Newest and
         // oldest use the date each card first appeared, which the build adds as data-added; a card without one
-        // is new, so it counts as newest. The request card always stays first, and the PIN_TOP games
-        // (Project Sekai) stay at the top of Most popular, above the play totals.
+        // is new, so it counts as newest. Project Sekai has the newest date, so it tops Newest first
+        // until a game added after it takes its place. The request card always stays first, and the
+        // PIN_TOP games (Project Sekai) stay at the top of Most popular, above the play totals.
         const sortSelect = document.getElementById('sortSelect');
         const SORT_KEY = 'dilldoe-library-sort';
         const originalOrder = [...gamesGrid.querySelectorAll('.game-card')];
