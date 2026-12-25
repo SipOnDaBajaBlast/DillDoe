@@ -1,0 +1,247 @@
+name: Update Post Void
+
+# The upstream port ships a prebuilt GameMaker site whose game data file is 254 MB, split into 99 MB pieces for
+# GitHub Pages. Cloudflare Pages allows at most 25 MiB per file, so this workflow downloads the pinned commit,
+# strips the Google ads tag and the GitHub-fetching extra page, re-splits the game data into 20 MiB pieces and
+# rewrites the service worker that joins them, checks the result against the Pages limits, deploys it to its own
+# Pages project and checks the live copy.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [App]
+    paths:
+      - '.github/workflows/post-void.yml'
+      - 'post-void-pin.txt'
+      - 'games/PostVoid.html'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: post-void-production
+  cancel-in-progress: false
+
+env:
+  PAGES_PROJECT: dilldoe-post-void
+  UPSTREAM: spawndotenter/post-void-webport
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Read the pinned revision
+        id: pin
+        run: echo "sha=$(tr -d '[:space:]' < post-void-pin.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Download the pinned port
+        run: |
+          set -euo pipefail
+          curl -fsSL -o port.tar.gz "https://codeload.github.com/$UPSTREAM/tar.gz/${{ steps.pin.outputs.sha }}"
+          rm -rf dist-postvoid port
+          mkdir port
+          tar -xzf port.tar.gz -C port --strip-components=1
+          mv port dist-postvoid
+          rm -f dist-postvoid/README.md dist-postvoid/postvoidsinglefile.html
+          test -f dist-postvoid/index.html
+          test -f dist-postvoid/game.unx.part0
+          du -sh dist-postvoid
+
+      - name: Prepare the static site
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import fsp from 'node:fs/promises';
+          import path from 'node:path';
+          const root = 'dist-postvoid';
+          const page = path.join(root, 'index.html');
+          let html = await fsp.readFile(page, 'utf8');
+          html = html.replace(/\s*<script async\s+data-ad-client="ca-pub-123"[\s\S]*?<\/script>/, '');
+          html = html.replace(/<title>Created with GameMaker:Studio<\/title>/, '<title>Post Void</title>');
+          if (/pagead2|googlesyndication|githubusercontent|api\.github\.com/i.test(html)) throw new Error('The Post Void page still references an external host');
+          await fsp.writeFile(page, html);
+          const LIMIT = 20 * 1024 * 1024;
+          const dirFiles = (await fsp.readdir(root)).sort();
+          const parts = dirFiles.filter(name => /^game\.unx\.part\d+$/.test(name));
+          if (!parts.length) throw new Error('No split game parts found');
+          const chunkNames = [];
+          let total = 0, index = 0, out = null, outSize = 0;
+          const openChunk = () => {
+            out = fs.createWriteStream(path.join(root, `game.unx.part${String(index++).padStart(3, '0')}`));
+            chunkNames.push(path.basename(out.path));
+            outSize = 0;
+          };
+          for (const name of parts) {
+            for await (const chunk of fs.createReadStream(path.join(root, name))) {
+              total += chunk.length;
+              if (out && outSize + chunk.length > LIMIT) {
+                await new Promise((resolve, reject) => out.end(resolve));
+                out = null;
+              }
+              if (!out) openChunk();
+              outSize += chunk.length;
+              if (!out.write(chunk)) await new Promise(resolve => out.once('drain', resolve));
+            }
+            await fsp.rm(path.join(root, name));
+          }
+          if (out) await new Promise(resolve => out.end(resolve));
+          if (total !== 253931932) throw new Error('Unexpected game size ' + total);
+          const sw = `// Rebuilds game.unx from the pieces it was split into (Cloudflare Pages allows
+// at most 25 MiB per file). The runner asks for "game.unx" as usual and this
+// service worker answers with the pieces joined back together, byte for byte.
+const PARTS = ${JSON.stringify(chunkNames)};
+const TOTAL = ${total};
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener("fetch", (e) => {
+  const url = new URL(e.request.url);
+  if (url.origin !== self.location.origin || !url.pathname.endsWith("/game.unx")) return;
+  const base = url.pathname.slice(0, url.pathname.length - "game.unx".length);
+  const headers = { "Content-Type": "application/octet-stream", "Content-Length": String(TOTAL) };
+  if (e.request.method === "HEAD") { e.respondWith(new Response(null, { status: 200, headers })); return; }
+  const body = new ReadableStream({
+    async start(controller) {
+      try {
+        for (const p of PARTS) {
+          const r = await fetch(base + p);
+          if (!r.ok) throw new Error("Could not load " + p + " (" + r.status + ")");
+          const reader = r.body.getReader();
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            controller.enqueue(value);
+          }
+        }
+        controller.close();
+      } catch (err) { controller.error(err); }
+    }
+  });
+  e.respondWith(new Response(body, { status: 200, headers }));
+});
+`;
+          await fsp.writeFile(path.join(root, 'unx-sw.js'), sw);
+          await fsp.writeFile(path.join(root, '_headers'), [
+            '/*',
+            '  Cross-Origin-Opener-Policy: same-origin',
+            '  Cross-Origin-Embedder-Policy: require-corp',
+            '  Cross-Origin-Resource-Policy: cross-origin',
+            '  X-Content-Type-Options: nosniff',
+            '  Permissions-Policy: fullscreen=(self), gamepad=(self)',
+            '',
+            '/index.html',
+            '  Cache-Control: no-cache',
+            '',
+            '/unx-sw.js',
+            '  Cache-Control: no-cache',
+            '',
+            '/runner.js',
+            '  Cache-Control: no-cache',
+            '',
+            '/runner.data',
+            '  Content-Type: application/octet-stream',
+            '',
+            '/runner.wasm',
+            '  Content-Type: application/wasm',
+            '',
+            '/game.unx.part*',
+            '  Content-Type: application/octet-stream',
+            ''
+          ].join('\n'));
+          console.log(`Split game.unx into ${chunkNames.length} pieces of at most 20 MiB.`);
+          NODE
+
+      - name: Check the site against the Pages limits
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const root = 'dist-postvoid';
+          const walk = dir => fs.readdirSync(dir, {withFileTypes: true})
+            .flatMap(entry => entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]);
+          const files = walk(root);
+          let total = 0;
+          let largest = ['', 0];
+          for (const file of files) {
+            const size = fs.statSync(file).size;
+            total += size;
+            if (size > largest[1]) largest = [file, size];
+          }
+          console.log(`${files.length} files, ${(total / 1024 / 1024).toFixed(0)} MB, largest ${largest[0]} ${(largest[1] / 1024 / 1024).toFixed(1)} MB`);
+          if (files.length > 20000) throw new Error('The port has more than 20000 files.');
+          if (largest[1] > 25 * 1024 * 1024) throw new Error('A port file is over the 25 MiB limit.');
+          NODE
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: cloudflare/package-lock.json
+
+      - name: Install deploy tooling
+        working-directory: cloudflare
+        run: npm ci
+
+      - name: Ensure the Pages project exists
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          const account = '7d0845823ccbb7316078275c24c2658c';
+          const base = `https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects`;
+          const headers = {Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`, 'Content-Type': 'application/json'};
+          const name = 'dilldoe-post-void';
+          const current = await fetch(`${base}/${name}`, {headers, signal: AbortSignal.timeout(30000)});
+          const existing = await current.json();
+          if (current.ok && existing.success) console.log(`${name} is available.`);
+          else if (current.status === 404 || existing.errors?.some(error => error.code === 8000007)) {
+            const created = await fetch(base, {method: 'POST', headers, body: JSON.stringify({name, production_branch: 'main'}), signal: AbortSignal.timeout(30000)});
+            const result = await created.json();
+            if (!created.ok || !result.success) throw new Error('Cloudflare project creation failed: ' + JSON.stringify(result.errors));
+            console.log(`Created ${name}.pages.dev.`);
+          } else throw new Error('Cloudflare project check failed: ' + JSON.stringify(existing.errors));
+          NODE
+
+      - name: Publish Post Void
+        working-directory: cloudflare
+        run: npx wrangler pages deploy ../dist-postvoid --project-name dilldoe-post-void --branch main --commit-hash "$GITHUB_SHA"
+        env:
+          CLOUDFLARE_ACCOUNT_ID: 7d0845823ccbb7316078275c24c2658c
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+
+      - name: Check the published game
+        run: |
+          set -euo pipefail
+          origin="https://$PAGES_PROJECT.pages.dev"
+          fetch() {
+            local url=$1 out=${2:-/dev/null}
+            for attempt in 1 2 3 4 5 6 7 8 9 10; do
+              if curl -fsS -o "$out" -m 180 "$url"; then return 0; fi
+              sleep 15
+            done
+            return 1
+          }
+          fetch "$origin/" /tmp/postvoid-index.html
+          grep -q 'unx-sw.js' /tmp/postvoid-index.html
+          fetch "$origin/unx-sw.js" /tmp/postvoid-sw.js
+          grep -q 'game.unx.part012' /tmp/postvoid-sw.js
+          fetch "$origin/runner.js"
+          fetch "$origin/runner.wasm"
+          fetch "$origin/game.unx.part000"
+          fetch "$origin/game.unx.part012"
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if curl -fsS -m 60 -D /tmp/postvoid-headers.txt -o /dev/null "$origin/"; then
+              grep -qi '^cross-origin-opener-policy: same-origin' /tmp/postvoid-headers.txt && grep -qi '^cross-origin-embedder-policy: require-corp' /tmp/postvoid-headers.txt && break
+            fi
+            sleep 15
+            [ "$attempt" -lt 10 ]
+          done
+          grep -qi '^cross-origin-opener-policy: same-origin' /tmp/postvoid-headers.txt
+          echo "The page, runner, re-split game data and isolation headers all serve."
