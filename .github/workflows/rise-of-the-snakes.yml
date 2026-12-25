@@ -147,7 +147,7 @@ jobs:
           fetch() {
             local url=$1 out=${2:-/dev/null}
             for attempt in 1 2 3 4 5 6 7 8 9 10; do
-              if curl -fsS -o "$out" -m 180 "$url"; then return 0; fi
+              if curl -fsSL -o "$out" -m 180 "$url"; then return 0; fi
               sleep 15
             done
             return 1
