@@ -1,1017 +1,146 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> GAMES</title>
-    <meta name="description" content="Browse the DillDoe game library, find a game, read playing tips, and open it in your browser.">
-    <link rel="canonical" href="https://dilldoe-games.pages.dev/games">
-    <script>
-        // Apply the saved theme before first paint so there is no flash of the wrong colors.
-        (function () {
-            try {
-                var saved = localStorage.getItem('dilldoe-theme');
-                if (saved === 'frutiger' || saved === 'pink' || saved === 'ps2' || saved === 'dark' || saved === 'flesh' || saved === 'hub' || saved === 'weezer' || saved === 'modern' || saved === 'cardboard') {
-                    document.documentElement.setAttribute('data-theme', saved);
-                }
-            } catch (error) { /* Storage may be blocked; the default theme still works. */ }
-        })();
-    </script>
-    <style>
-        /* Frutiger Aero theme (default) */
-
-        :root {
-            --aqua-light: #d6f5ff;
-            --aqua-bright: #00d2ff;
-            --aqua-deep: #0072ff;
-            --aqua-dark: #003366;
-            --gel-green: #3cd070;
-            --glass-white: rgba(255, 255, 255, 0.4);
-            --glass-border: rgba(255, 255, 255, 0.85);
-            --glass-shadow: rgba(0, 100, 200, 0.35);
-
-            /* Classic early 2000s font stacks */
-            --font-heading: 'Trebuchet MS', 'Lucida Grande', 'Segoe UI', Tahoma, sans-serif;
-            --font-body: 'Lucida Grande', Tahoma, 'Segoe UI', Verdana, sans-serif;
-        }
-
-        /* CUSTOM AQUA CLEAR BLUE MOUSE CURSOR */
-        body, a, button, input {
-            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><defs><linearGradient id="aqua" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff" stop-opacity="1"/><stop offset="100%" stop-color="#00d2ff" stop-opacity="1"/></linearGradient></defs><path d="M6 3 L18 15 L12 18 L15 28 L10 30 L7 19 L2 22 Z" fill="url(#aqua)" stroke="#003366" stroke-width="1.5"/><circle cx="10" cy="10" r="2" fill="#ffffff" opacity="0.8"/></svg>') 4 4, auto;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            user-select: none;
-        }
-
-        body {
-            /* Authentic Frutiger Aero Background image + gradient tint */
-            background: linear-gradient(180deg, rgba(0, 110, 200, 0.25) 0%, rgba(0, 190, 255, 0.15) 100%),
-                        url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWn06EKF4l8vPj4NNF6Da7XtkAnR3tWl_K3fZQLjvSwSJVmlqV6jLgFHX6&s=10") center/cover no-repeat fixed;
-            color: var(--aqua-dark);
-            min-height: 100vh;
-            font-family: var(--font-body);
-            padding: 25px 20px 60px 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-            overflow-x: hidden;
-        }
-
-        #bubbleCanvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        .bg-meme-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            pointer-events: none;
-            z-index: 2;
-            overflow: hidden;
-        }
-
-        .nyan-cat {
-            position: absolute;
-            top: 10%;
-            width: 180px;
-            height: auto;
-            filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.9));
-            animation: flyNyan 11s linear infinite;
-        }
-
-        @keyframes flyNyan {
-            0% { left: -220px; transform: translateY(0px) scale(0.95); }
-            50% { transform: translateY(25px) scale(1.05); }
-            100% { left: 100vw; transform: translateY(0px) scale(0.95); }
-        }
-
-        .doge-meme {
-            position: absolute;
-            bottom: 4%;
-            left: 2%;
-            width: 135px;
-            opacity: 0.88;
-            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.8));
-            animation: floatDoge 5s ease-in-out infinite alternate;
-        }
-
-        @keyframes floatDoge {
-            0% { transform: translateY(0) rotate(-6deg); }
-            100% { transform: translateY(-22px) rotate(6deg); }
-        }
-
-        .troll-face {
-            position: absolute;
-            top: 18%;
-            right: 3%;
-            width: 125px;
-            opacity: 0.8;
-            filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.85));
-            animation: floatTroll 4.5s ease-in-out infinite alternate;
-        }
-
-        @keyframes floatTroll {
-            0% { transform: translateY(0) scale(0.98); }
-            100% { transform: translateY(22px) scale(1.08); }
-        }
-
-        .sad-bart {
-            position: absolute;
-            bottom: 5%;
-            right: 3%;
-            width: 115px;
-            opacity: 0.8;
-            filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.85));
-            animation: floatBart 6s ease-in-out infinite alternate;
-        }
-
-        @keyframes floatBart {
-            0% { transform: translateY(0) rotate(4deg); }
-            100% { transform: translateY(-18px) rotate(-4deg); }
-        }
-
-        header, main, .search-container, .top-nav {
-            position: relative;
-            z-index: 3;
-        }
-
-        .top-nav {
-            width: 100%;
-            max-width: 1100px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 20px;
-            /* Keep the theme dropdown above the game grid, which also uses z-index 3. */
-            z-index: 40;
-        }
-
-        /* Early 2000s Aqua Capsule Button */
-        .back-btn {
-            font-family: var(--font-heading);
-            color: #003055;
-            font-weight: 700;
-            text-decoration: none;
-            font-size: 0.95rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 24px;
-            background: linear-gradient(180deg, #ffffff 0%, #d4f2ff 45%, #7bd7ff 50%, #20b0ff 85%, #0088e0 100%);
-            border-radius: 20px;
-            border: 1.5px solid #ffffff;
-            box-shadow: 0 4px 12px rgba(0, 70, 150, 0.35), inset 0 1px 1px #ffffff, inset 0 -2px 3px rgba(0, 50, 120, 0.4);
-            transition: all 0.2s ease;
-            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
-        }
-
-        .back-btn:hover {
-            background: linear-gradient(180deg, #ffffff 0%, #e8f8ff 45%, #9ee3ff 50%, #4cc3ff 85%, #00a0f0 100%);
-            box-shadow: 0 6px 18px rgba(0, 170, 255, 0.6), inset 0 1px 2px #ffffff;
-            transform: translateY(-2px);
-        }
-
-        /* Early 2000s Trebuchet MS Glass Banner Title */
-        header {
-            text-align: center;
-            margin-bottom: 22px;
-            background: rgba(255, 255, 255, 0.25);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            padding: 18px 45px;
-            border-radius: 40px;
-            border: 2px solid rgba(255, 255, 255, 0.8);
-            box-shadow: 0 10px 30px rgba(0, 90, 180, 0.25), inset 0 2px 4px rgba(255, 255, 255, 0.9);
-            position: relative;
-            overflow: hidden;
-        }
-
-        /* Title Gloss Reflection Overlay */
-        header::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; height: 50%;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 100%);
-            border-radius: 40px 40px 0 0;
-            pointer-events: none;
-        }
-
-        .aero-title {
-            font-family: var(--font-heading);
-            font-size: 3.2rem;
-            font-weight: 800;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            background: linear-gradient(180deg, #ffffff 0%, #e0f4ff 35%, #1ac0ff 65%, #0055b8 100%);
-            background-clip: text;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 3px 6px rgba(0, 40, 100, 0.4)) drop-shadow(0 1px 0 #ffffff);
-        }
-
-        .search-container {
-            width: 100%;
-            max-width: 680px;
-            margin-bottom: 35px;
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-        }
-
-        .search-container .search-bar { flex: 1 1 auto; min-width: 0; }
-        .search-container .sort-select { flex: 0 0 auto; width: auto; padding: 14px 20px; text-align: left; cursor: pointer; }
-        .search-container .sort-select:focus { transform: none; }
-        @media (max-width: 560px) {
-            .search-container { flex-direction: column; }
-        }
-
-        .search-bar {
-            width: 100%;
-            padding: 14px 28px;
-            font-family: var(--font-heading);
-            font-weight: 700;
-            font-size: 1.1rem;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(230, 245, 255, 0.6) 100%);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 2px solid rgba(255, 255, 255, 0.9);
-            color: #003366;
-            border-radius: 30px;
-            outline: none;
-            transition: all 0.25s ease;
-            box-shadow: inset 0 2px 5px rgba(0, 60, 130, 0.25), 0 8px 20px rgba(0, 100, 200, 0.2);
-            text-align: center;
-        }
-
-        .search-bar::placeholder {
-            color: rgba(0, 60, 120, 0.65);
-            font-weight: 600;
-        }
-
-        .search-bar:focus {
-            background: linear-gradient(180deg, #ffffff 0%, #e6f7ff 100%);
-            border-color: #00d2ff;
-            box-shadow: inset 0 2px 4px rgba(0, 60, 130, 0.15), 0 0 25px rgba(0, 210, 255, 0.8);
-            transform: scale(1.02);
-        }
-
-        .games-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-            gap: 28px;
-            width: 100%;
-            max-width: 1100px;
-        }
-
-        /* Skeuomorphic Glass Card */
-        .game-card {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(210, 240, 255, 0.25) 100%);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 2px solid rgba(255, 255, 255, 0.8);
-            padding: 14px;
-            text-decoration: none;
-            color: #003366;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            border-radius: 22px;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            box-shadow: 0 10px 25px rgba(0, 70, 150, 0.25), inset 0 2px 2px rgba(255, 255, 255, 0.95);
-        }
-
-        /* 2000s Gel/Glass Top Sheen Reflector */
-        .game-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; height: 48%;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 100%);
-            border-radius: 20px 20px 0 0;
-            pointer-events: none;
-            z-index: 2;
-        }
-
-        .game-card:hover {
-            transform: translateY(-8px) scale(1.03);
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(180, 230, 255, 0.45) 100%);
-            border-color: #ffffff;
-            box-shadow: 0 18px 38px rgba(0, 140, 255, 0.4), 0 0 22px rgba(0, 210, 255, 0.6), inset 0 2px 4px #ffffff;
-        }
-
-        .img-wrapper {
-            width: 100%;
-            height: 160px;
-            position: relative;
-            overflow: hidden;
-            border-radius: 14px;
-            box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.3), 0 3px 8px rgba(0, 50, 100, 0.2);
-            border: 1.5px solid rgba(255, 255, 255, 0.8);
-        }
-
-        .game-card img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            background-color: #cbeaff;
-            transition: transform 0.4s ease;
-        }
-
-        .game-card:hover img {
-            transform: scale(1.08);
-        }
-
-        /* Sweep lens light beam */
-        .img-wrapper::after {
-            content: '';
-            position: absolute;
-            top: -100%;
-            left: -100%;
-            width: 200%;
-            height: 200%;
-            background: linear-gradient(135deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.5) 50%, rgba(255,255,255,0) 100%);
-            transform: rotate(25deg);
-            transition: all 0.6s ease;
-            pointer-events: none;
-        }
-
-        .game-card:hover .img-wrapper::after {
-            top: 50%;
-            left: 50%;
-        }
-
-        /* Early 2000s Typography: Lucida Grande / Tahoma with bevel shadow */
-        .game-title {
-            margin-top: 14px;
-            font-family: var(--font-body);
-            font-weight: 700;
-            font-size: 1.05rem;
-            text-align: center;
-            line-height: 1.3;
-            color: #002b55;
-            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
-            transition: color 0.2s ease;
-        }
-
-        .game-card:hover .game-title {
-            color: #0066d6;
-        }
-        .library-count {
-            position: relative; z-index: 3;
-            display: flex; align-items: center; justify-content: center;
-            flex-wrap: wrap; gap: 9px; margin: -18px 0 25px;
-            padding: 11px 26px; border-radius: 30px;
-            color: #003b70; font-family: var(--font-heading);
-            font-size: 1.05rem; font-weight: 700;
-            background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(156,222,255,.65) 50%, rgba(48,167,239,.65));
-            border: 2px solid rgba(255,255,255,.95);
-            box-shadow: 0 7px 20px rgba(0,75,150,.25), inset 0 2px 3px #fff;
-            text-shadow: 0 1px 0 rgba(255,255,255,.8);
-        }
-        .library-count strong { font-size: 1.25em; }
-        .count-orb { color: #008ed6; }
-        .count-search { font-size: .88rem; font-weight: 600; opacity: .85; }
-        .count-search[hidden], .no-results[hidden] { display: none; }
-        .no-results { position: relative; z-index: 3; padding: 25px; font-weight: 700; text-align: center; }
-        .library-privacy { position: relative; z-index: 3; margin: 32px 0 0; }
-        .library-privacy a { color: #003366; background: #edf8fff2; padding: 8px 14px; border-radius: 14px; }
-        .library-privacy { margin-top: 35px; }
-        .library-privacy a { color: #003366; }
-        @media (max-width: 600px) {
-            body { padding: 18px 12px 45px; }
-            header { padding: 16px 24px; max-width: 100%; }
-            .aero-title { font-size: clamp(1.7rem, 8vw, 3.2rem); }
-            .games-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
-            .game-card { padding: 9px; }
-            .img-wrapper { height: 125px; }
-            .game-title { font-size: .9rem; }
-            .search-container { margin-bottom: 32px; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .nyan-cat, .doge-meme, .troll-face, .sad-bart { animation: none; }
-            .game-card, .game-card img { transition: none; }
-        }
-
-        /* ============================= THEME MENU ============================= */
-
-        .theme-menu {
-            position: relative;
-            font-family: var(--font-heading);
-            margin-left: auto;
-        }
-
-        .theme-btn {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            font-family: var(--font-heading);
-            font-weight: 700;
-            font-size: 0.92rem;
-            color: #003055;
-            padding: 8px 16px 8px 12px;
-            background: linear-gradient(180deg, #ffffff 0%, #d4f2ff 45%, #7bd7ff 50%, #20b0ff 85%, #0088e0 100%);
-            border-radius: 20px;
-            border: 1.5px solid #ffffff;
-            box-shadow: 0 4px 12px rgba(0, 70, 150, 0.35), inset 0 1px 1px #ffffff, inset 0 -2px 3px rgba(0, 50, 120, 0.4);
-            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
-            transition: all 0.2s ease;
-        }
-
-        .theme-btn:hover {
-            transform: translateY(-2px);
-            background: linear-gradient(180deg, #ffffff 0%, #e8f8ff 45%, #9ee3ff 50%, #4cc3ff 85%, #00a0f0 100%);
-            box-shadow: 0 6px 18px rgba(0, 170, 255, 0.6), inset 0 1px 2px #ffffff;
-        }
-
-        .theme-btn .chevron { transition: transform 0.2s ease; }
-        .theme-btn[aria-expanded="true"] .chevron { transform: rotate(180deg); }
-
-        .theme-swatch {
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            flex: 0 0 auto;
-            border: 1.5px solid #ffffff;
-            box-shadow: 0 0 0 1px rgba(0, 60, 120, 0.3), 0 0 9px rgba(0, 210, 255, 0.9);
-            background: linear-gradient(135deg, #9fe8ff 0%, #00a2ff 60%, #0058c8 100%);
-        }
-
-        .theme-dropdown {
-            position: absolute;
-            top: calc(100% + 10px);
-            right: 0;
-            z-index: 30;
-            min-width: 250px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            padding: 10px;
-            border-radius: 20px;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(214, 242, 255, 0.95) 100%);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 2px solid rgba(255, 255, 255, 0.95);
-            box-shadow: 0 18px 40px rgba(0, 60, 140, 0.35), inset 0 2px 2px #ffffff;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-8px) scale(0.97);
-            transform-origin: top right;
-            transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
-        }
-
-        .theme-dropdown.open {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0) scale(1);
-        }
-
-        .theme-option {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            width: 100%;
-            padding: 9px 12px;
-            border-radius: 14px;
-            border: 1.5px solid transparent;
-            background: transparent;
-            color: #003055;
-            font-family: var(--font-heading);
-            font-size: 0.9rem;
-            font-weight: 700;
-            text-align: left;
-            transition: all 0.18s ease;
-        }
-
-        .theme-option:hover {
-            background: rgba(255, 255, 255, 0.85);
-            border-color: #8fd8ff;
-            transform: translateX(2px);
-        }
-
-        .theme-option.active {
-            background: linear-gradient(180deg, #ffffff 0%, #bfe9ff 100%);
-            border-color: #3aa6ff;
-            box-shadow: 0 3px 10px rgba(0, 140, 255, 0.3), inset 0 1px 0 #ffffff;
-        }
-
-        .theme-option .dot {
-            width: 16px;
-            height: 16px;
-            flex: 0 0 auto;
-            border-radius: 50%;
-            border: 1.5px solid #ffffff;
-            box-shadow: 0 0 0 1px rgba(0, 50, 120, 0.3), 0 0 7px rgba(0, 0, 0, 0.25);
-        }
-
-        .theme-option .meta {
-            display: flex;
-            flex-direction: column;
-            gap: 1px;
-            line-height: 1.2;
-        }
-
-        .theme-option small {
-            font-size: 0.72rem;
-            font-weight: 600;
-            opacity: 0.7;
-        }
-
-        .theme-option .check {
-            margin-left: auto;
-            color: #0088e0;
-            font-size: 0.95rem;
-            opacity: 0;
-            transition: opacity 0.18s ease;
-        }
-
-        .theme-option.active .check { opacity: 1; }
-
-        /* Music mute toggle sits beside the theme menu. */
-        .mute-btn {
-            padding: 8px 14px;
-        }
-
-        .mute-btn[aria-pressed="true"] {
-            filter: saturate(0.6);
-        }
-
-        @media (max-width: 600px) {
-            .mute-btn { padding: 8px 12px; }
-            .mute-btn #musicMuteLabel { display: none; }
-        }
-
-        /* ============================= PINK & GREEN THEME ============================= */
-
-        html[data-theme="pink"] body {
-            background: linear-gradient(180deg, rgba(255, 190, 220, 0.85) 0%, rgba(210, 250, 225, 0.85) 100%),
-                        url("Bg_stream_%281%29.webp") center/cover no-repeat fixed;
-            color: #3b172a;
-        }
-
-        html[data-theme="pink"] .back-btn {
-            color: #3d1428;
-            background: linear-gradient(180deg, #ffffff 0%, #ffe3f1 45%, #ff9ecd 50%, #ff52a4 85%, #d9237c 100%);
-            border-color: #ffffff;
-            box-shadow: 0 4px 12px rgba(180, 50, 110, 0.35), inset 0 1px 1px #ffffff, inset 0 -2px 3px rgba(120, 20, 70, 0.3);
-            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
-        }
-
-        html[data-theme="pink"] .back-btn:hover {
-            background: linear-gradient(180deg, #ffffff 0%, #ffebf5 45%, #ffb3d7 50%, #ff6cb3 85%, #ea318b 100%);
-            box-shadow: 0 6px 18px rgba(255, 80, 160, 0.6), inset 0 1px 2px #ffffff;
-        }
-
-        html[data-theme="pink"] header {
-            background: rgba(255, 255, 255, 0.55);
-            border: 2px solid rgba(255, 255, 255, 0.95);
-            box-shadow: 0 10px 30px rgba(255, 100, 170, 0.3), inset 0 2px 4px rgba(255, 255, 255, 0.95);
-        }
-
-        html[data-theme="pink"] .aero-title {
-            background: linear-gradient(180deg, #ffffff 0%, #ffd6eb 35%, #ff5ba8 65%, #25a851 100%);
-            background-clip: text;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 3px 6px rgba(180, 30, 100, 0.4)) drop-shadow(0 1px 0 #ffffff);
-        }
-
-        html[data-theme="pink"] .search-bar {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 220, 238, 0.8) 100%);
-            border-color: rgba(255, 255, 255, 0.95);
-            color: #3b172a;
-            box-shadow: inset 0 2px 5px rgba(220, 80, 150, 0.25), 0 8px 20px rgba(255, 120, 180, 0.25);
-        }
-
-        html[data-theme="pink"] .search-bar:focus {
-            background: linear-gradient(180deg, #ffffff 0%, #fff0f7 100%);
-            border-color: #ff52a4;
-            box-shadow: inset 0 2px 4px rgba(200, 50, 120, 0.15), 0 0 25px rgba(255, 100, 170, 0.85);
-        }
-
-        html[data-theme="pink"] .game-card {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 210, 232, 0.55) 100%);
-            border-color: rgba(255, 255, 255, 0.95);
-            box-shadow: 0 10px 25px rgba(200, 70, 130, 0.25), inset 0 2px 2px rgba(255, 255, 255, 0.95);
-        }
-
-        html[data-theme="pink"] .game-card:hover {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(220, 255, 230, 0.75) 100%);
-            border-color: #ffffff;
-            box-shadow: 0 18px 38px rgba(255, 90, 160, 0.4), 0 0 22px rgba(91, 227, 140, 0.6), inset 0 2px 4px #ffffff;
-        }
-
-        html[data-theme="pink"] .game-title { color: #4a1532; }
-        html[data-theme="pink"] .game-card:hover .game-title { color: #d9237c; }
-
-        html[data-theme="pink"] .library-count {
-            color: #3b172a;
-            background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,190,220,.8) 50%, rgba(255,110,175,.75));
-            border-color: rgba(255,255,255,.95);
-            box-shadow: 0 7px 20px rgba(200,60,120,.25), inset 0 2px 3px #fff;
-        }
-
-        html[data-theme="pink"] .count-orb { color: #2fc260; }
-
-        html[data-theme="pink"] .theme-btn {
-            color: #3d1428;
-            background: linear-gradient(180deg, #ffffff 0%, #ffe3f1 45%, #ff9ecd 50%, #ff52a4 85%, #d9237c 100%);
-            border-color: #ffffff;
-            box-shadow: 0 4px 12px rgba(180, 50, 110, 0.35), inset 0 1px 1px #ffffff, inset 0 -2px 3px rgba(120, 20, 70, 0.3);
-            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
-        }
-
-        html[data-theme="pink"] .theme-btn:hover {
-            background: linear-gradient(180deg, #ffffff 0%, #ffebf5 45%, #ffb3d7 50%, #ff6cb3 85%, #ea318b 100%);
-            box-shadow: 0 6px 18px rgba(255, 80, 160, 0.6), inset 0 1px 2px #ffffff;
-        }
-
-        html[data-theme="pink"] .theme-swatch {
-            background: linear-gradient(135deg, #ffb3da 0%, #ff3b9a 60%, #5be38c 100%);
-            box-shadow: 0 0 0 1px rgba(150, 30, 80, 0.3), 0 0 9px rgba(255, 90, 170, 0.9);
-        }
-
-        html[data-theme="pink"] .theme-dropdown {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 215, 235, 0.96) 100%);
-            border-color: rgba(255, 255, 255, 0.95);
-            box-shadow: 0 18px 40px rgba(200, 60, 120, 0.35), inset 0 2px 2px #ffffff;
-        }
-
-        html[data-theme="pink"] .theme-option.active {
-            background: linear-gradient(180deg, #ffffff 0%, #ffd4ea 100%);
-            border-color: #ff52a4;
-            box-shadow: 0 3px 10px rgba(255, 80, 160, 0.3), inset 0 1px 0 #ffffff;
-        }
-
-        html[data-theme="pink"] .theme-option .check { color: #ea318b; }
-
-                /* ============================= XBOX 360 THEME (pitch black / electric green) ============================= */
-
-        html[data-theme="dark"] {
-            scrollbar-color: #7cff1a #050805;
-        }
-
-        html[data-theme="dark"] body {
-            background:
-                radial-gradient(120% 92% at 8% -4%, rgba(124, 255, 26, 0.32) 0%, rgba(58, 168, 0, 0.16) 24%, rgba(0, 0, 0, 0) 56%),
-                radial-gradient(70% 52% at 102% -6%, rgba(124, 255, 26, 0.13) 0%, rgba(0, 0, 0, 0) 62%),
-                radial-gradient(85% 70% at 94% 104%, rgba(57, 255, 20, 0.15) 0%, rgba(0, 0, 0, 0) 60%),
-                linear-gradient(180deg, #000000 0%, #020402 44%, #000000 100%);
-            background-color: #000000;
-            background-attachment: fixed;
-            color: #e6ffd6;
-        }
-
-        /* Sweeping energy blades, like the dashboard light burst */
-        html[data-theme="dark"] body::before {
-            content: '';
-            position: fixed;
-            inset: -12%;
-            z-index: -1;
-            pointer-events: none;
-            background: repeating-conic-gradient(from 196deg at 6% -8%,
-                rgba(124, 255, 26, 0) 0deg 4.3deg,
-                rgba(124, 255, 26, 0.11) 4.7deg 5.3deg,
-                rgba(124, 255, 26, 0) 5.7deg 8.6deg,
-                rgba(210, 255, 160, 0.07) 9deg 9.4deg,
-                rgba(124, 255, 26, 0) 9.8deg 13deg);
-            -webkit-mask-image: radial-gradient(78% 78% at 9% 0%, #000 0%, rgba(0, 0, 0, 0.4) 46%, transparent 80%);
-            mask-image: radial-gradient(78% 78% at 9% 0%, #000 0%, rgba(0, 0, 0, 0.4) 46%, transparent 80%);
-            mix-blend-mode: screen;
-            opacity: 0.9;
-        }
-
-        html[data-theme="dark"] header {
-            position: relative;
-            overflow: hidden;
-            border-radius: 3px;
-            border: 1px solid rgba(124, 255, 26, 0.5);
-            background: linear-gradient(180deg, rgba(19, 32, 10, 0.96) 0%, rgba(4, 9, 2, 0.98) 46%, #000000 100%);
-            box-shadow:
-                0 0 0 1px #000000,
-                0 0 28px rgba(124, 255, 26, 0.24),
-                0 18px 40px rgba(0, 0, 0, 0.9),
-                inset 0 1px 0 rgba(200, 255, 150, 0.22);
-        }
-
-        html[data-theme="dark"] header::before {
-            height: 100%;
-            border-radius: 2px;
-            background:
-                linear-gradient(180deg, rgba(190, 255, 130, 0.16) 0%, rgba(124, 255, 26, 0.04) 40%, rgba(0, 0, 0, 0) 64%),
-                repeating-linear-gradient(0deg, rgba(160, 255, 90, 0.05) 0 1px, transparent 1px 3px);
-        }
-
-        html[data-theme="dark"] .aero-title {
-            background: linear-gradient(180deg, #ffffff 0%, #eaffd0 16%, #b6ff5c 42%, #63d600 64%, #1f6b00 100%);
-            background-clip: text;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: 0.12em;
-            filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.95)) drop-shadow(0 0 24px rgba(124, 255, 26, 0.55));
-        }
-
-        html[data-theme="dark"] .back-btn,
-        html[data-theme="dark"] .theme-btn,
-        html[data-theme="dark"] .library-privacy a {
-            color: #e9ffd8;
-            background: linear-gradient(180deg, #1b2c10 0%, #0c1607 48%, #030703 100%);
-            border: 1px solid rgba(124, 255, 26, 0.45);
-            border-radius: 3px;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(200, 255, 150, 0.2);
-            text-shadow: 0 0 10px rgba(124, 255, 26, 0.35);
-        }
-
-        html[data-theme="dark"] .back-btn:hover,
-        html[data-theme="dark"] .theme-btn:hover,
-        html[data-theme="dark"] .library-privacy a:hover {
-            background: linear-gradient(180deg, #2a4516 0%, #13230b 48%, #050a04 100%);
-            border-color: #a6ff3d;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85), 0 0 26px rgba(124, 255, 26, 0.5), inset 0 1px 0 rgba(220, 255, 180, 0.35);
-        }
-
-        html[data-theme="dark"] .search-bar {
-            background: linear-gradient(180deg, rgba(10, 18, 6, 0.95) 0%, rgba(0, 0, 0, 0.96) 100%);
-            border: 1px solid rgba(124, 255, 26, 0.42);
-            border-radius: 3px;
-            color: #eaffdb;
-            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.95), 0 0 18px rgba(124, 255, 26, 0.1);
-            text-shadow: 0 0 10px rgba(124, 255, 26, 0.25);
-        }
-
-        html[data-theme="dark"] .search-bar::placeholder { color: rgba(170, 255, 110, 0.5); }
-
-        html[data-theme="dark"] .search-bar:focus {
-            background: linear-gradient(180deg, rgba(14, 26, 8, 0.98) 0%, #000000 100%);
-            border-color: #9dff3d;
-            box-shadow: inset 0 2px 6px #000000, 0 0 28px rgba(124, 255, 26, 0.55);
-            transform: scale(1.015);
-        }
-
-        html[data-theme="dark"] .library-count {
-            color: #dfffcd;
-            background: linear-gradient(180deg, rgba(20, 34, 10, 0.96) 0%, rgba(4, 9, 3, 0.97) 55%, #000000 100%);
-            border: 1px solid rgba(124, 255, 26, 0.42);
-            border-radius: 3px;
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.8), 0 0 20px rgba(124, 255, 26, 0.16), inset 0 1px 0 rgba(200, 255, 150, 0.18);
-            text-shadow: none;
-        }
-
-        html[data-theme="dark"] .count-orb { color: #a6ff3d; text-shadow: 0 0 12px rgba(124, 255, 26, 0.9); }
-        html[data-theme="dark"] .no-results { color: #dfffcd; }
-
-        /* Game blades: black panels that flood with dashboard green on hover */
-        html[data-theme="dark"] .game-card {
-            background: linear-gradient(155deg, rgba(24, 44, 12, 0.92) 0%, rgba(6, 12, 3, 0.96) 45%, #000000 100%);
-            border: 1px solid rgba(124, 255, 26, 0.3);
-            border-radius: 4px;
-            color: #e9ffd8;
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(180, 255, 120, 0.12);
-        }
-
-        html[data-theme="dark"] .game-card::before {
-            height: 52%;
-            border-radius: 3px 3px 0 0;
-            background: linear-gradient(180deg, rgba(190, 255, 130, 0.16) 0%, rgba(124, 255, 26, 0.04) 55%, rgba(124, 255, 26, 0) 100%);
-        }
-
-        html[data-theme="dark"] .game-card::after {
-            content: '';
-            position: absolute;
-            top: -60%;
-            left: -130%;
-            width: 220%;
-            height: 220%;
-            background: linear-gradient(102deg, rgba(160, 255, 90, 0) 44%, rgba(160, 255, 90, 0.12) 50%, rgba(160, 255, 90, 0) 56%);
-            transform: rotate(8deg);
-            transition: left 0.55s ease, top 0.55s ease;
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        html[data-theme="dark"] .game-card:hover::after {
-            left: -10%;
-            top: -40%;
-        }
-
-        html[data-theme="dark"] .game-card:hover,
-        html[data-theme="dark"] .game-card:focus-visible {
-            background: linear-gradient(155deg, #b6ff5c 0%, #7cff1a 34%, #3fae00 72%, #14530a 100%);
-            border-color: #e6ffbf;
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.9), 0 0 34px rgba(124, 255, 26, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.65);
-        }
-
-        html[data-theme="dark"] .img-wrapper {
-            border: 1px solid rgba(124, 255, 26, 0.35);
-            border-radius: 2px;
-            box-shadow: inset 0 0 10px #000000, 0 2px 8px rgba(0, 0, 0, 0.8);
-        }
-
-        html[data-theme="dark"] .game-card img { background-color: #050a04; }
-
-        html[data-theme="dark"] .img-wrapper::after {
-            background: linear-gradient(135deg, rgba(124, 255, 26, 0) 0%, rgba(190, 255, 130, 0.35) 50%, rgba(124, 255, 26, 0) 100%);
-        }
-
-        html[data-theme="dark"] .game-title {
-            color: #e4ffd2;
-            font-family: 'Segoe UI', Tahoma, var(--font-body);
-            font-weight: 700;
-            letter-spacing: 0.01em;
-            text-shadow: 0 1px 0 #000000, 0 0 14px rgba(124, 255, 26, 0.25);
-        }
-
-        html[data-theme="dark"] .game-card:hover .game-title {
-            color: #050f04;
-            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
-        }
-
-        html[data-theme="dark"] .theme-swatch {
-            border-color: rgba(190, 255, 150, 0.6);
-            box-shadow: 0 0 0 1px #000000, 0 0 10px rgba(124, 255, 26, 0.95);
-        }
-
-        html[data-theme="dark"] .theme-dropdown {
-            background: linear-gradient(180deg, rgba(10, 18, 6, 0.985) 0%, rgba(0, 0, 0, 0.99) 100%);
-            border: 1px solid rgba(124, 255, 26, 0.45);
-            border-radius: 4px;
-            box-shadow: 0 20px 46px rgba(0, 0, 0, 0.9), 0 0 26px rgba(124, 255, 26, 0.22);
-        }
-
-        html[data-theme="dark"] .theme-option { color: #e4ffd2; border-radius: 2px; }
-        html[data-theme="dark"] .theme-option small { opacity: 0.68; }
-
-        html[data-theme="dark"] .theme-option:hover {
-            background: rgba(124, 255, 26, 0.12);
-            border-color: rgba(124, 255, 26, 0.5);
-        }
-
-        html[data-theme="dark"] .theme-option.active {
-            background: linear-gradient(180deg, #8cff1a 0%, #4dbb00 100%);
-            border-color: #d9ffb0;
-            color: #051003;
-            box-shadow: 0 0 18px rgba(124, 255, 26, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-        }
-
-        html[data-theme="dark"] .theme-option .check { color: #a6ff3d; }
-        html[data-theme="dark"] .theme-option.active .check { color: #061004; }
-
-        html[data-theme="dark"] :focus-visible { outline: 2px solid #a6ff3d; outline-offset: 3px; }
-
-        /* Xbox 360 wallpaper: the classic sphere fills the background */
-        .xbox-watermark {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0.62;
-            pointer-events: none;
-            filter: saturate(1.1) brightness(1.08) drop-shadow(0 0 40px rgba(124, 255, 26, 0.35));
-        }
-
-        html[data-theme="dark"] .xbox-watermark { display: block; }
-
-        @media (prefers-reduced-motion: reduce) {
-            html[data-theme="dark"] .game-card::after { transition: none; }
-        }
-
-        @media (max-width: 600px) {
-            .xbox-watermark { opacity: 0.5; }
-        }
-
-    </style>
-    <link rel="stylesheet" href="/assets/library-console-themes.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#075a8a">
+  <title>Games · DillDoe</title>
+  <meta name="description" content="Browse all 134 free browser games on DillDoe. Search by name, filter by genre and sort by popularity or release date.">
+  <link rel="canonical" href="https://dilldoe-games.pages.dev/games.html">
+  <link rel="icon" type="image/png" href="/assets/logo-natsuki.png">
+  <link rel="apple-touch-icon" href="/assets/logo-natsuki.png">
+  <script src="/assets/site-theme.js?v=3"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site-theme.css?v=6">
+  <link rel="stylesheet" href="/assets/store.css?v=2">
+  <link rel="stylesheet" href="/assets/game-guide.css?v=5">
 </head>
-
-<body>
-
-    <!-- Water Bubbles Background Canvas -->
-    <canvas id="bubbleCanvas"></canvas>
-
-    <div class="bg-meme-container">
-        <img class="nyan-cat" src="https://freepngimg.com/save/15407-nyan-cat-picture/512x512" alt="Nyan Cat">
-        <img class="doge-meme" src="https://pngimg.com/uploads/doge_meme/doge_meme_PNG112723.png" alt="Doge">
-        <img class="troll-face" src="https://www.pngkey.com/png/full/22-226917_memes-unhappy-troll-sticker-sad-trollface.png" alt="Sad Trollface">
-        <img class="sad-bart" src="https://www.nicepng.com/png/full/136-1362322_sad-simpsons-and-bart-image-bart-simpson-sad.png" alt="Sad Bart Simpson">
+<body class="store-body">
+<a class="skip-link" href="#main">Skip to content</a>
+<canvas id="bubbleCanvas" aria-hidden="true"></canvas>
+<header class="store-header">
+  <div class="store-topbar">
+    <div class="store-topbar-inner">
+      <span class="topbar-note"><span class="pulse-dot" aria-hidden="true"></span>Free browser games. No downloads. Just press play.</span>
+      <nav class="topbar-links" aria-label="Quick links">
+        <a href="/games.html">Browse all</a>
+        <a href="/Tools.html">Fun stuff</a>
+        <a href="/privacy.html">Privacy</a>
+      </nav>
     </div>
-
-    <img class="xbox-watermark" id="xboxWatermark" data-src="/assets/xbox-360-logo.gif" alt="" aria-hidden="true" decoding="async" width="429" height="428">
-
-    <!-- NAVIGATION BAR -->
-    <div class="top-nav">
-        <a href="/" class="back-btn">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-            Home
-        </a>
-
-        <!-- THEME MENU -->
+  </div>
+  <div class="store-nav">
+    <div class="store-nav-inner">
+      <a class="store-brand" href="/" aria-label="DillDoe home">
+        <span class="brand-mark" aria-hidden="true"><img class="brand-logo" src="/assets/logo-natsuki.png" alt="" width="512" height="512" decoding="async"></span>
+        <span class="brand-copy"><span class="brand-name">DillDoe</span><span class="brand-sub">Unblocked Games</span></span>
+      </a>
+      <nav class="store-links" aria-label="Primary">
+        <a class="store-link" href="/">Games</a>
+        <a class="store-link is-active" href="/games.html" aria-current="page">Library</a>
+        <a class="store-link" href="/games.html#browse">Browse</a>
+        <a class="store-link" href="/Tools.html">Fun Stuff</a>
+      </nav>
+      <div class="store-actions">
+        <form class="nav-search" role="search" action="/games.html" method="get" data-library-search-form>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 3a5.5 5.5 0 1 0 3.4 9.8l4.1 4.1 1.4-1.4-4.1-4.1A5.5 5.5 0 0 0 8.5 3Zm0 2a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z"/></svg>
+      <input id="navSearchInput" data-game-search name="q" type="search" placeholder="Search 134 games…" aria-label="Search games" autocomplete="off">
+    </form>
         <div class="theme-menu">
-            <button type="button" class="theme-btn" id="themeBtn" aria-haspopup="true" aria-expanded="false" aria-controls="themeDropdown">
-                <span class="theme-swatch" id="themeSwatch" aria-hidden="true"></span>
-                <span id="themeLabel">Frutiger Aero</span>
-                <svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            <div class="theme-dropdown" id="themeDropdown" role="menu" aria-label="Theme">
-                <button type="button" class="theme-option" role="menuitemradio" data-theme-option="frutiger" aria-checked="true">
-                    <span class="dot" style="background: linear-gradient(135deg, #9fe8ff 0%, #00a2ff 60%, #0058c8 100%);" aria-hidden="true"></span>
-                    <span class="meta">Frutiger Aero<small>Default aqua glass</small></span>
-                    <span class="check" aria-hidden="true">✔</span>
-                </button>
-                <button type="button" class="theme-option" role="menuitemradio" data-theme-option="pink" aria-checked="false">
-                    <span class="dot" style="background: linear-gradient(135deg, #ffb3da 0%, #ff3b9a 60%, #5be38c 100%);" aria-hidden="true"></span>
-                    <span class="meta">Pink and GREEN<small>for someone kewlll 0:</small></span>
-                    <span class="check" aria-hidden="true">✔</span>
-                </button>
-                <button type="button" class="theme-option" role="menuitemradio" data-theme-option="ps2" aria-checked="false">
-                    <span class="dot" style="background:linear-gradient(135deg,#bcdcff,#125dcc,#050916)" aria-hidden="true"></span>
-                    <span class="meta">Retro PS2<small>Midnight blue / memory card era</small></span>
-                    <span class="check" aria-hidden="true">✔</span>
-                </button>
-                <button type="button" class="theme-option" role="menuitemradio" data-theme-option="dark" aria-checked="false">
-                    <span class="dot" style="background: linear-gradient(135deg, #f2ffe0 0%, #a6ff3d 38%, #2f8b00 72%, #000000 100%);" aria-hidden="true"></span>
-                    <span class="meta">Xbox 360<small>Pitch black / electric green</small></span>
-                    <span class="check" aria-hidden="true">✔</span>
-                </button>
-                <button type="button" class="theme-option" role="menuitemradio" data-theme-option="flesh" aria-checked="false">
-                    <span class="dot" style="background: radial-gradient(circle at 32% 28%, #ffc9c2 0%, #c95056 42%, #7d1a20 72%, #3a0408 100%);" aria-hidden="true"></span>
-                    <span class="meta">Flesh<small>Raw, wet and wrong</small></span>
-                    <span class="check" aria-hidden="true">✔</span>
-                </button>
-                <button type="button" class="theme-option" role="menuitemradio" data-theme-option="hub" aria-checked="false">
-                    <span class="dot" style="background: linear-gradient(135deg, #ffffff 0 33%, #ff9000 33% 66%, #000000 66% 100%);" aria-hidden="true"></span>
-                    <span class="meta">The Hub<small>Black, orange and white</small></span>
-                    <span class="check" aria-hidden="true">✔</span>
-                </button>
-                <button type="button" class="theme-option" role="menuitemradio" data-theme-option="weezer" aria-checked="false">
-                    <span class="dot" style="background: #189bcc;" aria-hidden="true"></span>
-                    <span class="meta">Weezer Blue<small>Flat blue and white</small></span>
-                    <span class="check" aria-hidden="true">✔</span>
-                </button>
-                <button type="button" class="theme-option" role="menuitemradio" data-theme-option="modern" aria-checked="false">
-                    <span class="dot" style="background: #111318;" aria-hidden="true"></span>
-                    <span class="meta">Modern<small>Light, quiet and clean</small></span>
-                    <span class="check" aria-hidden="true">✔</span>
-                </button>
-                <button type="button" class="theme-option" role="menuitemradio" data-theme-option="cardboard" aria-checked="false">
-                    <span class="dot" style="background: linear-gradient(135deg, #d9c8a4 0%, #8a4a2b 38%, #3a332a 68%, #0c0a08 100%);" aria-hidden="true"></span>
-                    <span class="meta">Cardboard<small>Rust, scrap metal and old boxes</small></span>
-                    <span class="check" aria-hidden="true">✔</span>
-                </button>
-            </div>
+  <button type="button" class="theme-btn" id="themeBtn" aria-haspopup="true" aria-expanded="false" aria-controls="themeDropdown" title="Change theme">
+    <span class="dot" id="themeSwatch" aria-hidden="true"></span>
+    <span class="theme-label" id="themeLabel">Frutiger Aero</span>
+    <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4z"/></svg>
+  </button>
+  <div class="theme-dropdown" id="themeDropdown" role="menu" aria-label="Choose a page theme">
+    <div class="theme-dropdown-head"><strong>Page theme</strong><span>Nine themes, one site. Your pick is saved on this device.</span></div>
+    <button type="button" class="theme-option" role="menuitemradio" data-theme-option="frutiger" aria-checked="false"><span class="dot" style="background:radial-gradient(circle at 35% 28%, #fff 0%, #8fe9ff 30%, #00a9ee 68%, #0756a4 100%)"></span><span class="theme-opt-text">Frutiger Aero<span class="theme-opt-sub">Glass earth & blue skies</span></span><svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6 2.8 8.2l1.4-1.4 2 2 5.6-5.6 1.4 1.4z"/></svg></button>
+    <button type="button" class="theme-option" role="menuitemradio" data-theme-option="pink" aria-checked="false"><span class="dot" style="background:linear-gradient(135deg, #ff8cbd 0%, #ff3f8e 46%, #59d98c 100%)"></span><span class="theme-opt-text">Pink & Green Aero<span class="theme-opt-sub">Blossoms, pink glass & green</span></span><svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6 2.8 8.2l1.4-1.4 2 2 5.6-5.6 1.4 1.4z"/></svg></button>
+    <button type="button" class="theme-option" role="menuitemradio" data-theme-option="ps2" aria-checked="false"><span class="dot" style="background:radial-gradient(circle at 50% 42%, #7db2ff 0%, #1d4fc2 38%, #02091f 78%)"></span><span class="theme-opt-text">Retro PS2<span class="theme-opt-sub">Boot-screen midnight blue</span></span><svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6 2.8 8.2l1.4-1.4 2 2 5.6-5.6 1.4 1.4z"/></svg></button>
+    <button type="button" class="theme-option" role="menuitemradio" data-theme-option="dark" aria-checked="false"><span class="dot" style="background:radial-gradient(circle at 50% 45%, #b6ff82 0%, #3c9c1c 32%, #050805 78%)"></span><span class="theme-opt-text">Xbox 360<span class="theme-opt-sub">Glossy black & green glow</span></span><svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6 2.8 8.2l1.4-1.4 2 2 5.6-5.6 1.4 1.4z"/></svg></button>
+    <button type="button" class="theme-option" role="menuitemradio" data-theme-option="flesh" aria-checked="false"><span class="dot" style="background:radial-gradient(circle at 50% 42%, #ffb0a8 0%, #d22a2a 34%, #1c0204 78%)"></span><span class="theme-opt-text">Flesh<span class="theme-opt-sub">Wet skin & raw meat</span></span><svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6 2.8 8.2l1.4-1.4 2 2 5.6-5.6 1.4 1.4z"/></svg></button>
+    <button type="button" class="theme-option" role="menuitemradio" data-theme-option="hub" aria-checked="false"><span class="dot" style="background:radial-gradient(circle at 50% 44%, #ffb04a 0%, #ff9000 34%, #080808 74%)"></span><span class="theme-opt-text">The Hub<span class="theme-opt-sub">Black, orange & lowercase</span></span><svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6 2.8 8.2l1.4-1.4 2 2 5.6-5.6 1.4 1.4z"/></svg></button>
+    <button type="button" class="theme-option" role="menuitemradio" data-theme-option="weezer" aria-checked="false"><span class="dot" style="background:linear-gradient(135deg, #5ec8ea 0%, #189bcc 48%, #0a4d6e 100%)"></span><span class="theme-opt-text">Weezer Blue<span class="theme-opt-sub">Flat blue & Rockwell serif</span></span><svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6 2.8 8.2l1.4-1.4 2 2 5.6-5.6 1.4 1.4z"/></svg></button>
+    <button type="button" class="theme-option" role="menuitemradio" data-theme-option="modern" aria-checked="false"><span class="dot" style="background:linear-gradient(135deg, #ffffff 0%, #e5e7eb 44%, #94a3b8 100%)"></span><span class="theme-opt-text">Modern<span class="theme-opt-sub">Clean white & calm air</span></span><svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6 2.8 8.2l1.4-1.4 2 2 5.6-5.6 1.4 1.4z"/></svg></button>
+    <button type="button" class="theme-option" role="menuitemradio" data-theme-option="cardboard" aria-checked="false"><span class="dot" style="background:radial-gradient(circle at 50% 42%, #e6a15e 0%, #a65920 38%, #1c0f07 78%)"></span><span class="theme-opt-text">Cardboard<span class="theme-opt-sub">Rust roof & hard shadows</span></span><svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6 2.8 8.2l1.4-1.4 2 2 5.6-5.6 1.4 1.4z"/></svg></button>
+  </div>
+</div>
+        <button type="button" class="icon-btn music-btn" id="musicMuteBtn" aria-pressed="false" aria-label="Mute music" title="Mute music"><span id="musicMuteIcon" class="mute-icon" aria-hidden="true">🔊</span><span class="music-label" id="musicMuteLabel">Music</span></button>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="library-banner shell" aria-labelledby="libraryTitle">
+    <img class="library-banner-bg" src="/assets/hero-gta5.jpg" alt="" width="1920" height="620" decoding="async" fetchpriority="high">
+    <div class="library-banner-inner">
+      <span class="kicker">DillDoe Games · Library</span>
+      <h1 id="libraryTitle">Find your next game</h1>
+      <p>Every game on DillDoe in one place. Search the whole library, filter by genre, or sort by what people are playing right now.</p>
+      <div class="library-stats">
+        <span><strong data-game-total>134</strong> games</span>
+        <span><strong>0</strong> installs</span>
+        <span><strong>100%</strong> free</span>
+        <span><strong>9</strong> themes</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="library-ad-row shell">
+    <aside class="dd-ad dd-ad-library dd-ad-waiting" data-ad="/ads/banner.html" aria-label="Advertisement">
+      <span class="dd-ad-label">Advertisement</span>
+    </aside>
+  </div>
+
+  <div class="library-layout shell" id="browse">
+    <aside class="library-sidebar" aria-label="Library filters">
+      <section class="genre-panel panel" aria-labelledby="genreTitle">
+        <h2 id="genreTitle">Browse by genre</h2>
+        <div class="genre-list" id="genreFilters">
+          <button type="button" class="genre-btn is-active" data-genre="All" aria-pressed="true"><span>All</span><span class="genre-count" data-game-total>134</span></button>
         </div>
+      </section>
+      <section class="sidebar-perks panel" aria-labelledby="perksTitle">
+        <h2 id="perksTitle">Why DillDoe</h2>
+        <ul>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6 2.8 8.2l1.4-1.4 2 2 5.6-5.6 1.4 1.4z"/></svg><div>Free to play<span>No purchases, no installs, no launcher.</span></div></li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 2h13A1.5 1.5 0 0 1 16 3.5v7a1.5 1.5 0 0 1-1.5 1.5H9.5v1.5H12V15H4v-1.5h2.5V12H1.5A1.5 1.5 0 0 1 0 10.5v-7A1.5 1.5 0 0 1 1.5 2Zm.5 2v6h12V4H2Z"/></svg><div>Runs in your browser<span>Open a game and it starts in the tab.</span></div></li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l1.7 4.6L14.5 7l-4.8 1.4L8 13l-1.7-4.6L1.5 7l4.8-1.4L8 1Zm5 9 .8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z"/></svg><div>Nine page themes<span>Your theme and music choice follow you around.</span></div></li>
+        </ul>
+      </section>
+    </aside>
 
-        <!-- MUSIC MUTE -->
-        <button type="button" class="theme-btn mute-btn" id="musicMuteBtn" aria-pressed="false" aria-label="Mute music" title="Mute music">
-            <span id="musicMuteIcon" aria-hidden="true">🔊</span>
-            <span id="musicMuteLabel">Music</span>
-        </button>
-    </div>
+    <section class="library-main" aria-label="Games">
+      <div class="library-toolbar panel">
+        <div class="search-box">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 3a5.5 5.5 0 1 0 3.4 9.8l4.1 4.1 1.4-1.4-4.1-4.1A5.5 5.5 0 0 0 8.5 3Zm0 2a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z"/></svg>
+          <input id="searchInput" data-game-search type="search" name="q" placeholder="Search 134 games…" aria-label="Search games by name or genre" autocomplete="off">
+        </div>
+        <label class="toolbar-field" for="sortSelect">Sort by
+          <span class="select-wrap">
+            <select id="sortSelect">
+              <option value="popular">Most popular</option>
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4z"/></svg>
+          </span>
+        </label>
+      </div>
 
-    <header>        <h1 class="aero-title">GAME LIBRARY</h1>
-    </header>
+      <div class="library-results-head">
+        <div>
+          <span class="kicker">Browse results</span>
+          <h2 id="libraryHeading">All games</h2>
+        </div>
+        <div class="library-count" role="status" aria-live="polite"><strong id="gameCount">134</strong> games<span id="searchCount" class="count-search" hidden></span></div>
+      </div>
 
-    <!-- SEARCH BAR -->
-    <div class="search-container">
-        <input 
-            type="text" 
-            id="searchInput" 
-            class="search-bar" 
-            placeholder="🔍 Search game collection..." 
-            autocomplete="off" aria-label="Search games"
-        >
-        <select id="sortSelect" class="search-bar sort-select" aria-label="Sort games">
-            <option value="popular">Most popular</option>
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-        </select>
-    </div>
+      <div class="games-grid" id="gamesGrid">
 
-    <div class="library-count" id="libraryCount" role="status" aria-live="polite">
-        <span class="count-orb" aria-hidden="true">✦</span>
-        <span><strong id="gameCount">0</strong> Games Available</span>
-        <span class="count-search" id="searchCount" hidden></span>
-    </div>
-
-    <main class="games-grid" id="gamesGrid">
-
-        <a href="games/Submit.html" class="game-card" data-not-game="true">
+<a href="games/Submit.html" class="game-card" data-not-game="true">
             <div class="img-wrapper">
                 <img loading="eager" decoding="async" src="/assets/game-thumbnails/game-request.jpg" alt="Custom request thumbnail">
             </div>
@@ -1983,459 +1112,62 @@
             <div class="game-title">Post Void</div>
         </a>
 
-    </main>
-
-    <p id="noResults" class="no-results" hidden>No games found. Try another search.</p>
-    <footer class="library-privacy"><a href="/privacy.html">Privacy</a></footer>
-
-    <!-- WIN98 AD WINDOW -->
-    <div id="win98-ad" class="win98-window">
-        <div class="win98-titlebar" id="win98-titlebar">
-            <span class="win98-titlebar-icon">📢</span>
-            <span class="win98-titlebar-text">Advertisement</span>
-            <div class="win98-titlebar-buttons">
-                <button class="win98-btn win98-minimize" title="Minimize" onclick="document.getElementById('win98-ad-body').hidden=!document.getElementById('win98-ad-body').hidden">_</button>
-                <button class="win98-btn win98-close" title="Close" onclick="document.getElementById('win98-ad').style.display='none'">×</button>
             </div>
-        </div>
-        <div class="win98-body" id="win98-ad-body">
-            <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/6da1f3a49b8cb6e893544d180f21b9f2"></script>
-            <div id="container-6da1f3a49b8cb6e893544d180f21b9f2"></div>
-        </div>
+
+      <p id="noResults" class="no-results" hidden><strong>No games found</strong>Try another search or genre.<br><button type="button" class="btn btn-ghost btn-sm" data-clear-filters>Clear filters</button></p>
+      <p class="library-footnote">Missing a game? Use the Submit card at the top of the grid to send a request.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="footer-about">
+      <a class="footer-brand" href="/">
+        <span class="brand-mark" aria-hidden="true"><img class="brand-logo" src="/assets/logo-natsuki.png" alt="" width="512" height="512" decoding="async"></span>
+        <span class="brand-copy"><span class="brand-name">DillDoe</span><span class="brand-sub">Unblocked Games</span></span>
+      </a>
+      <p>A hand-built arcade of free browser games. Pick a game, press play, and switch themes whenever the mood changes. No downloads, no installs.</p>
     </div>
-    <style>
-        .win98-window {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 9999;
-            width: 340px;
-            background: #c0c0c0;
-            border-top: 2px solid #fff;
-            border-left: 2px solid #fff;
-            border-right: 2px solid #404040;
-            border-bottom: 2px solid #404040;
-            box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080, 4px 4px 10px rgba(0,0,0,.35);
-            font-family: 'MS Sans Serif', 'Microsoft Sans Serif', Tahoma, Geneva, sans-serif;
-            user-select: none;
-        }
-        .win98-titlebar {
-            background: linear-gradient(90deg, #000080, #1084d0);
-            color: #fff;
-            display: flex;
-            align-items: center;
-            padding: 2px 3px;
-            gap: 4px;
-            cursor: grab;
-            height: 22px;
-        }
-        .win98-titlebar:active { cursor: grabbing; }
-        .win98-titlebar-icon { font-size: 12px; line-height: 1; }
-        .win98-titlebar-text { flex: 1; font-size: 12px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .win98-titlebar-buttons { display: flex; gap: 2px; }
-        .win98-btn {
-            width: 16px; height: 14px; font-size: 10px; line-height: 1;
-            background: #c0c0c0; color: #000; border: none; padding: 0;
-            border-top: 1px solid #fff; border-left: 1px solid #fff;
-            border-right: 1px solid #404040; border-bottom: 1px solid #404040;
-            box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
-            cursor: pointer; display: flex; align-items: center; justify-content: center;
-            font-family: inherit; font-weight: 700;
-        }
-        .win98-btn:active {
-            border-top: 1px solid #404040; border-left: 1px solid #404040;
-            border-right: 1px solid #fff; border-bottom: 1px solid #fff;
-            box-shadow: inset 1px 1px 0 #808080;
-        }
-        .win98-body {
-            padding: 6px;
-            background: #c0c0c0;
-            border-top: 1px solid #808080;
-            min-height: 60px;
-            overflow: hidden;
-        }
-        @media (max-width: 500px) {
-            .win98-window { width: calc(100vw - 20px); right: 10px; bottom: 10px; }
-        }
-    </style>
-    <script>
-        (function() {
-            const win = document.getElementById('win98-ad');
-            const bar = document.getElementById('win98-titlebar');
-            let dragging = false, ox, oy;
-            bar.addEventListener('mousedown', function(e) {
-                if (e.target.closest('.win98-btn')) return;
-                dragging = true;
-                const rect = win.getBoundingClientRect();
-                ox = e.clientX - rect.left;
-                oy = e.clientY - rect.top;
-                win.style.right = 'auto';
-                win.style.bottom = 'auto';
-                win.style.left = rect.left + 'px';
-                win.style.top = rect.top + 'px';
-            });
-            document.addEventListener('mousemove', function(e) {
-                if (!dragging) return;
-                win.style.left = Math.max(0, Math.min(window.innerWidth - 50, e.clientX - ox)) + 'px';
-                win.style.top = Math.max(0, Math.min(window.innerHeight - 30, e.clientY - oy)) + 'px';
-            });
-            document.addEventListener('mouseup', function() { dragging = false; });
-            bar.addEventListener('touchstart', function(e) {
-                if (e.target.closest('.win98-btn')) return;
-                dragging = true;
-                const rect = win.getBoundingClientRect();
-                const t = e.touches[0];
-                ox = t.clientX - rect.left;
-                oy = t.clientY - rect.top;
-                win.style.right = 'auto';
-                win.style.bottom = 'auto';
-                win.style.left = rect.left + 'px';
-                win.style.top = rect.top + 'px';
-            }, {passive: true});
-            document.addEventListener('touchmove', function(e) {
-                if (!dragging) return;
-                const t = e.touches[0];
-                win.style.left = Math.max(0, Math.min(window.innerWidth - 50, t.clientX - ox)) + 'px';
-                win.style.top = Math.max(0, Math.min(window.innerHeight - 30, t.clientY - oy)) + 'px';
-            }, {passive: true});
-            document.addEventListener('touchend', function() { dragging = false; });
-        })();
-    </script>
-
-    <!-- LIBRARY MUSIC -->
-    <audio id="musicDefault" src="sycxphant%20-%20Nirvana%20-%20Something%20In%20The%20Way%20slowed%20x%20reverb.m4a" loop preload="none"></audio>
-    <audio id="musicWeezer" src="Weezer%20-%20Across%20The%20Sea.mp3" loop preload="none"></audio>
-    <audio id="musicFrutiger" src="%D8%B2%DB%8C%DA%A9%20-%20Frutiger%20Aero.m4a" loop preload="none"></audio>
-
-    <script>
-        // Count actual game cards automatically, including cards added later.
-        // Mark non-game cards with data-not-game="true".
-        const gamesGrid = document.getElementById('gamesGrid');
-        const searchInput = document.getElementById('searchInput');
-        const gameCount = document.getElementById('gameCount');
-        const searchCount = document.getElementById('searchCount');
-        const noResults = document.getElementById('noResults');
-
-        function filterGames() {
-            const query = searchInput.value.trim().toLocaleLowerCase();
-            const cards = gamesGrid.querySelectorAll('.game-card');
-            let total = 0;
-            let matching = 0;
-            cards.forEach(card => {
-                const isGame = card.dataset.notGame !== 'true';
-                if (isGame) total++;
-                const title = (card.querySelector('.game-title')?.textContent || '').toLocaleLowerCase();
-                const visible = title.includes(query);
-                card.style.display = visible ? 'flex' : 'none';
-                if (visible && isGame) matching++;
-            });
-            gameCount.textContent = total.toLocaleString();
-            searchCount.hidden = !query;
-            searchCount.textContent = query ? `• ${matching} matching` : '';
-            noResults.hidden = !query || [...cards].some(card => card.style.display !== 'none');
-        }
-        searchInput.addEventListener('input', filterGames);
-        new MutationObserver(filterGames).observe(gamesGrid, { childList: true, subtree: false });
-        filterGames();
-
-        // --- SORTING ---
-        // Most popular uses the site's play totals (players who opened each game, then total time). Newest and
-        // oldest use the date each card first appeared, which the build adds as data-added; a card without one
-        // is new, so it counts as newest. Project Sekai has the newest date, so it tops Newest first
-        // until a game added after it takes its place. The request card always stays first, and the
-        // PIN_TOP games (Project Sekai) stay at the top of Most popular, above the play totals.
-        const sortSelect = document.getElementById('sortSelect');
-        const SORT_KEY = 'dilldoe-library-sort';
-        const originalOrder = [...gamesGrid.querySelectorAll('.game-card')];
-        let popularity = null;
-        const PIN_TOP = new Set(['ProjectSekai']);
-        function cardSlug(card) {
-            const file = (card.getAttribute('href') || '').split(/[?#]/)[0].split('/').pop() || '';
-            try { return decodeURIComponent(file).replace(/\.html$/, '').replace(/-play$/, ''); } catch (error) { return file; }
-        }
-        function addedTime(card) {
-            const time = Date.parse(card.dataset.added || '');
-            return Number.isNaN(time) ? Infinity : time;
-        }
-        function sortGames() {
-            const mode = sortSelect.value;
-            const fixed = originalOrder.filter(card => card.dataset.notGame === 'true');
-            let games = originalOrder.filter(card => card.dataset.notGame !== 'true');
-            if (mode === 'newest' || mode === 'oldest') {
-                const sign = mode === 'newest' ? -1 : 1;
-                games = games.map((card, index) => ({ card, index, time: addedTime(card) }))
-                    .sort((a, b) => (a.time === b.time ? a.index - b.index : (a.time < b.time ? -1 : 1) * sign))
-                    .map(entry => entry.card);
-            } else if (popularity) {
-                const stats = card => popularity[cardSlug(card)] || { players: 0, seconds: 0 };
-                games = games.map((card, index) => ({ card, index, s: stats(card) }))
-                    .sort((a, b) => b.s.players - a.s.players || b.s.seconds - a.s.seconds || a.index - b.index)
-                    .map(entry => entry.card);
-            }
-            if (mode === 'popular') {
-                games = [...games.filter(card => PIN_TOP.has(cardSlug(card))), ...games.filter(card => !PIN_TOP.has(cardSlug(card)))];
-            }
-            [...fixed, ...games].forEach(card => gamesGrid.appendChild(card));
-        }
-        try { if (['popular', 'newest', 'oldest'].includes(localStorage.getItem(SORT_KEY))) sortSelect.value = localStorage.getItem(SORT_KEY); } catch (error) { /* Storage is optional. */ }
-        sortSelect.addEventListener('change', () => {
-            try { localStorage.setItem(SORT_KEY, sortSelect.value); } catch (error) { /* Storage is optional. */ }
-            sortGames();
-        });
-        sortGames();
-        fetch('/api/player/popular')
-            .then(response => (response.ok ? response.json() : null))
-            .then(data => {
-                if (!data || !data.games) return;
-                popularity = data.games;
-                if (sortSelect.value === 'popular') sortGames();
-            })
-            .catch(() => { /* Without play totals the library keeps its own order. */ });
-
-        // Audio is initialized after the first user interaction to avoid autoplay restrictions.
-        let audioCtx;
-        function playAquaSound() {
-            try {
-                if (!audioCtx) {
-                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                    if (!AudioContextClass) return;
-                    audioCtx = new AudioContextClass();
-                }
-                if (audioCtx.state !== 'running') return;
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(900, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(1800, audioCtx.currentTime + 0.07);
-                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.07);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.07);
-            } catch (error) { /* Audio is optional. */ }
-        }
-        document.addEventListener('pointerdown', () => {
-            if (!audioCtx) {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (AudioContextClass) audioCtx = new AudioContextClass();
-            }
-            if (audioCtx?.state === 'suspended') audioCtx.resume().catch(() => {});
-            // Browsers may block music until the first interaction; this is also that retry.
-            syncThemeMusic();
-        }, { passive: true });
-
-        // --- LIBRARY MUSIC ---
-        // Frutiger Aero and Weezer Blue have their own tracks; every other theme gets Nirvana.
-        const defaultMusic = document.getElementById('musicDefault');
-        const weezerMusic = document.getElementById('musicWeezer');
-        const frutigerMusic = document.getElementById('musicFrutiger');
-        const themeMusic = { frutiger: frutigerMusic, weezer: weezerMusic };
-        const allMusic = [defaultMusic, weezerMusic, frutigerMusic];
-        const muteBtn = document.getElementById('musicMuteBtn');
-        const muteIcon = document.getElementById('musicMuteIcon');
-        const muteLabel = document.getElementById('musicMuteLabel');
-        const MUSIC_KEY = 'dilldoe-music-muted';
-        allMusic.forEach(track => { track.volume = 0.4; });
-
-        let musicMuted = false;
-        try { musicMuted = localStorage.getItem(MUSIC_KEY) === '1'; } catch (error) { /* Storage is optional. */ }
-
-        function renderMusicMute() {
-            muteBtn.setAttribute('aria-pressed', musicMuted ? 'true' : 'false');
-            muteBtn.setAttribute('aria-label', musicMuted ? 'Unmute music' : 'Mute music');
-            muteBtn.title = musicMuted ? 'Unmute music' : 'Mute music';
-            muteIcon.textContent = musicMuted ? '🔇' : '🔊';
-            muteLabel.textContent = musicMuted ? 'Muted' : 'Music';
-        }
-
-        function syncThemeMusic() {
-            const wanted = themeMusic[activeTheme] || defaultMusic;
-            allMusic.forEach(track => {
-                if (track !== wanted || musicMuted) track.pause();
-            });
-            if (musicMuted || !wanted.paused) return;
-            const attempt = wanted.play();
-            if (attempt && typeof attempt.catch === 'function') attempt.catch(() => { /* Autoplay may be blocked until a click. */ });
-        }
-
-        muteBtn.addEventListener('click', () => {
-            musicMuted = !musicMuted;
-            try { localStorage.setItem(MUSIC_KEY, musicMuted ? '1' : '0'); } catch (error) { /* Storage is optional. */ }
-            renderMusicMute();
-            syncThemeMusic();
-        });
-
-        renderMusicMute();
-
-        document.addEventListener('mouseover', event => {
-            const target = event.target.closest?.('.game-card, .back-btn');
-            if (target && !target.contains(event.relatedTarget)) playAquaSound();
-        });
-
-        // --- THEME MENU ---
-        const THEME_KEY = 'dilldoe-theme';
-        const THEMES = {
-            frutiger: {
-                label: 'Frutiger Aero',
-                bubbles: { highlight: '255, 255, 255', mid: '0, 210, 255', edge: '0, 100, 220' }
-            },
-            pink: {
-                label: 'Pink & Green Aero',
-                bubbles: { highlight: '255, 235, 245', mid: '255, 120, 185', edge: '60, 210, 110' }
-            },
-            ps2: {
-                label: 'Retro PS2',
-                bubbles: { highlight: '210, 230, 255', mid: '45, 100, 220', edge: '10, 30, 100' }
-            },
-            dark: {
-                label: 'Xbox 360',
-                bubbles: { highlight: '235, 255, 210', mid: '124, 255, 26', edge: '10, 48, 0' }
-            },
-            flesh: {
-                label: 'Flesh',
-                bubbles: { highlight: '255, 214, 208', mid: '190, 62, 70', edge: '60, 6, 12' }
-            },
-            hub: {
-                label: 'The Hub',
-                bubbles: { highlight: '255, 255, 255', mid: '255, 144, 0', edge: '12, 5, 0' }
-            },
-            weezer: {
-                label: 'Weezer Blue',
-                bubbles: { highlight: '245, 254, 255', mid: '24, 155, 204', edge: '10, 100, 132' }
-            },
-            modern: {
-                label: 'Modern',
-                bubbles: { highlight: '255, 255, 255', mid: '200, 204, 210', edge: '30, 32, 38' }
-            },
-            cardboard: {
-                label: 'Cardboard',
-                bubbles: { highlight: '216, 201, 168', mid: '138, 74, 43', edge: '12, 10, 8' }
-            }
-        };
-        const DEFAULT_THEME = 'frutiger';
-
-        const themeBtn = document.getElementById('themeBtn');
-        const themeDropdown = document.getElementById('themeDropdown');
-        const themeLabel = document.getElementById('themeLabel');
-        const themeSwatch = document.getElementById('themeSwatch');
-        const themeOptions = [...themeDropdown.querySelectorAll('[data-theme-option]')];
-        let activeTheme = THEMES[document.documentElement.getAttribute('data-theme')] ? document.documentElement.getAttribute('data-theme') : DEFAULT_THEME;
-
-        function applyTheme(name, remember) {
-            if (!THEMES[name]) name = DEFAULT_THEME;
-            activeTheme = name;
-            document.documentElement.setAttribute('data-theme', name);
-            const watermark = document.getElementById('xboxWatermark');
-            if (name === 'dark' && watermark && !watermark.getAttribute('src')) {
-                watermark.src = watermark.dataset.src;
-            }
-            themeLabel.textContent = THEMES[name].label;
-            themeOptions.forEach(option => {
-                const active = option.dataset.themeOption === name;
-                option.classList.toggle('active', active);
-                option.setAttribute('aria-checked', active ? 'true' : 'false');
-            });
-            const dot = themeOptions.find(option => option.dataset.themeOption === name)?.querySelector('.dot');
-            if (dot) themeSwatch.style.background = dot.style.background;
-            if (remember) {
-                try { localStorage.setItem(THEME_KEY, name); } catch (error) { /* Storage is optional. */ }
-                document.dispatchEvent(new CustomEvent('dilldoe-theme-change', { detail: { theme: name } }));
-            }
-            syncThemeMusic();
-        }
-
-        function closeThemeMenu() {
-            themeDropdown.classList.remove('open');
-            themeBtn.setAttribute('aria-expanded', 'false');
-        }
-
-        themeBtn.addEventListener('click', event => {
-            event.stopPropagation();
-            const open = themeDropdown.classList.toggle('open');
-            themeBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        });
-
-        themeOptions.forEach(option => {
-            option.addEventListener('click', () => {
-                applyTheme(option.dataset.themeOption, true);
-                closeThemeMenu();
-            });
-        });
-
-        document.addEventListener('click', event => {
-            if (!themeDropdown.contains(event.target) && !themeBtn.contains(event.target)) closeThemeMenu();
-        });
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && themeDropdown.classList.contains('open')) {
-                closeThemeMenu();
-                themeBtn.focus();
-            }
-        });
-
-        applyTheme(activeTheme, false);
-
-        // --- FLOATING CLEAR WATER BUBBLES ---
-        const canvas = document.getElementById('bubbleCanvas');
-        const ctx = canvas.getContext('2d');
-
-        let bubbles = [];
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        for (let i = 0; i < 30; i++) {
-            bubbles.push({
-                x: Math.random() * window.innerWidth,
-                y: Math.random() * window.innerHeight,
-                radius: Math.random() * 16 + 5,
-                vy: - (Math.random() * 0.75 + 0.25),
-                vx: (Math.random() - 0.5) * 0.4,
-                opacity: Math.random() * 0.45 + 0.25
-            });
-        }
-
-        function animateBubbles() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            const palette = (THEMES[activeTheme] || THEMES[DEFAULT_THEME]).bubbles;
-
-            bubbles.forEach((b) => {
-                b.y += b.vy;
-                b.x += b.vx;
-
-                if (b.y + b.radius < 0) {
-                    b.y = canvas.height + b.radius;
-                    b.x = Math.random() * canvas.width;
-                }
-
-                // Render Glassy Water Bubble with High Gloss Highlight
-                ctx.beginPath();
-                ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
-
-                let grad = ctx.createRadialGradient(
-                    b.x - b.radius * 0.35, b.y - b.radius * 0.35, b.radius * 0.1,
-                    b.x, b.y, b.radius
-                );
-                grad.addColorStop(0, `rgba(${palette.highlight}, ${b.opacity + 0.35})`);
-                grad.addColorStop(0.5, `rgba(${palette.mid}, ${b.opacity * 0.4})`);
-                grad.addColorStop(1, `rgba(${palette.edge}, ${b.opacity * 0.65})`);
-
-                ctx.fillStyle = grad;
-                ctx.fill();
-
-                ctx.lineWidth = 1.2;
-                ctx.strokeStyle = `rgba(${palette.highlight}, ${b.opacity * 0.9})`;
-                ctx.stroke();
-            });
-
-            requestAnimationFrame(animateBubbles);
-        }
-        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) animateBubbles();
-    </script>
+    <div class="footer-col">
+      <h3>Explore</h3>
+      <a href="/">Home</a>
+      <a href="/games.html">All games</a>
+      <a href="/games.html#browse">Browse by genre</a>
+      <a href="/Tools.html">Fun Stuff</a>
+    </div>
+    <div class="footer-col">
+      <h3>Info</h3>
+      <a href="/privacy.html">Privacy policy</a>
+      <a href="/assets/theme-credits.txt">Theme image credits</a>
+      <a href="/games.html?category=Action">Action picks</a>
+      <a href="/games.html?category=Horror">Horror picks</a>
+    </div>
+  </div>
+  <div class="site-footer-bottom">
+    <span>© 2026 DillDoe. Free browser games for everyone.</span>
+    <span>Game art and music belong to their respective owners.</span>
+  </div>
+</footer>
+<!-- AD DOCK -->
+<div id="win98-ad" class="ad-dock" role="complementary" aria-label="Advertisement">
+  <div class="ad-dock-bar">
+    <span>Advertisement</span>
+    <button type="button" class="ad-dock-btn" data-ad-toggle aria-expanded="true" aria-label="Minimize advertisement" title="Minimize">–</button>
+    <button type="button" class="ad-dock-btn" data-ad-close aria-label="Close advertisement" title="Close">×</button>
+  </div>
+  <div class="ad-dock-body" id="win98-ad-body">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/6da1f3a49b8cb6e893544d180f21b9f2"></script>
+    <div id="container-6da1f3a49b8cb6e893544d180f21b9f2"></div>
+  </div>
+</div>
+<!-- THEME MUSIC -->
+<audio id="musicDefault" src="/sycxphant%20-%20Nirvana%20-%20Something%20In%20The%20Way%20slowed%20x%20reverb.m4a" loop preload="none"></audio>
+<audio id="musicWeezer" src="/Weezer%20-%20Across%20The%20Sea.mp3" loop preload="none"></audio>
+<audio id="musicFrutiger" src="/%D8%B2%DB%8C%DA%A9%20-%20Frutiger%20Aero.m4a" loop preload="none"></audio>
+<script src="/assets/store.js?v=1"></script>
+<script src="/assets/library.js?v=2"></script>
+<script src="/assets/ad-slots.js?v=2" defer></script>
 <script src="/assets/popunder.js?v=1" defer></script>
 </body>
 </html>

@@ -18,7 +18,7 @@ const publicRoot=path.join(project,'public');
 if(path.resolve(output)!==path.resolve(project,'dist')||path.dirname(output)!==project)throw new Error('Unsafe build directory');
 function addPlayerGate(html){
  if(html.includes('/assets/player-gate.js'))return html;
- const script='<script src="/assets/player-gate.js?v=6" defer></script>';
+ const script='<script src="/assets/player-gate.js?v=7" defer></script>';
  return /<\/body\s*>/i.test(html)?html.replace(/<\/body\s*>/i,script+'</body>'):html+script;
 }
 // The theme is picked on the library page, and every other page has to paint
@@ -26,7 +26,7 @@ function addPlayerGate(html){
 // its own hand-tuned per-theme styles, and players-admin is admin-only.
 function addSiteTheme(html){
  if(html.includes('/assets/site-theme.css'))return html;
- const tags='<link rel="stylesheet" href="/assets/site-theme.css?v=3"><script src="/assets/site-theme.js?v=2"></script>';
+ const tags='<link rel="stylesheet" href="/assets/site-theme.css?v=6"><script src="/assets/site-theme.js?v=3"></script>';
  return /<\/head\s*>/i.test(html)?html.replace(/<\/head\s*>/i,tags+'</head>'):tags+html;
 }
 // The popunder belongs on browsing pages only. Game files under games/, blox/

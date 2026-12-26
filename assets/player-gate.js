@@ -546,6 +546,64 @@
       --pg-chip-color: #d9c8a4;
     }
 
+    /* DillDoe store themes: map the gate onto the shared theme tokens so it
+       always matches the current photo, glass, font and radius. */
+    html[data-theme] .dd-player-gate {
+      --pg-gate-bg: var(--st-gate-bg);
+      --pg-gate-color: var(--st-gate-text);
+      --pg-gate-font: 16px/1.5 var(--st-font-body);
+      --pg-deco: none;
+      --pg-card-bg: var(--st-gate-card-bg);
+      --pg-card-border: var(--st-gate-card-border);
+      --pg-card-radius: var(--st-gate-radius);
+      --pg-card-shadow: var(--st-gate-shadow);
+      --pg-title-color: var(--st-gate-text);
+      --pg-title-shadow: none;
+      --pg-orb-bg: var(--st-gate-orb-bg);
+      --pg-dot-bg: linear-gradient(var(--st-gate-accent), var(--st-gate-accent));
+      --pg-content-bg: transparent;
+      --pg-content-border: 1px solid transparent;
+      --pg-content-shadow: none;
+      --pg-h1-color: var(--st-gate-text);
+      --pg-h1-shadow: none;
+      --pg-h1-size: clamp(1.5rem, 5vw, 2rem);
+      --pg-h1-font: var(--st-font-title);
+      --pg-h1-transform: var(--st-heading-transform);
+      --pg-h1-spacing: var(--st-heading-spacing);
+      --pg-text-color: var(--st-gate-muted);
+      --pg-note-bg: var(--st-surface-bg);
+      --pg-note-border: var(--st-surface-border);
+      --pg-note-color: var(--st-gate-text);
+      --pg-ban-bg: var(--st-surface-bg);
+      --pg-ban-border: var(--st-surface-border);
+      --pg-ban-color: var(--st-gate-text);
+      --pg-label-color: var(--st-gate-text);
+      --pg-label-shadow: none;
+      --pg-input-bg: var(--st-input-bg);
+      --pg-input-border: var(--st-input-border);
+      --pg-input-color: var(--st-input-color);
+      --pg-focus: var(--st-gate-accent);
+      --pg-btn-bg: var(--st-gate-btn-bg);
+      --pg-btn-color: var(--st-gate-btn-color);
+      --pg-btn-border: var(--st-gate-btn-border);
+      --pg-btn-radius: var(--st-btn-radius);
+      --pg-btn-shadow: var(--st-btn-shadow);
+      --pg-btn-text-shadow: var(--st-btn-text-shadow);
+      --pg-btn-hover-filter: brightness(1.06);
+      --pg-error-color: var(--st-gate-accent);
+      --pg-hint-color: var(--st-gate-muted);
+      --pg-chip-bg: var(--st-menu-bg);
+      --pg-chip-border: var(--st-menu-border);
+      --pg-chip-color: var(--st-menu-color);
+    }
+    html[data-theme] .dd-player-gate::before { display: none; }
+    html[data-theme] .dd-player-card {
+      -webkit-backdrop-filter: blur(var(--st-gate-blur));
+      backdrop-filter: blur(var(--st-gate-blur));
+    }
+    html[data-theme] .dd-player-card input { border-radius: var(--st-ghost-radius); }
+    html[data-theme] .dd-player-chip { font-family: var(--st-font-body); border-radius: var(--st-chip-radius); }
+
     @media (max-width: 520px) {
       .dd-player-gate { padding: 12px; }
       .dd-player-content { padding: 18px 16px 20px; }

@@ -1,549 +1,501 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="canonical" href="https://dilldoe-games.pages.dev/">
-    <title>Dill Doe | Unblocked Games</title>
-    <script src="assets/site-theme.js"></script>
-    <link rel="stylesheet" href="assets/site-theme.css">
-    <link rel="stylesheet" href="assets/home-layout.css">
-    <script src="assets/home-window.js" defer></script>
-    
-    <!-- Early 2000s Frutiger Aero / Web 2.0 Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Trebuchet+MS&display=swap" rel="stylesheet">
-
-    <style>
-        :root {
-            --text-dark: #072a4a;
-            --aqua-blue: #00a8ff;
-            --aqua-green: #00e676;
-            --glass-border: rgba(255, 255, 255, 0.85);
-            --glass-shine: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0) 51%, rgba(255,255,255,0.25) 100%);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            /* Early 2000s Clear Blue Aqua Mouse Cursor */
-            cursor: url('https://skeuoss.net/cdn/shop/files/aqua-mouse-clear-blue-main.webp?v=1722070790&width=1946'), auto !important;
-        }
-
-        body {
-            /* Frutiger Aero Sky & Nature Background */
-            background: #80d2ff url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWn06EKF4l8vPj4NNF6Da7XtkAnR3tWl_K3fZQLjvSwSJVmlqV6jLgFHX6&s=10') no-repeat center center fixed;
-            background-size: cover;
-            color: var(--text-dark);
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-            font-family: 'Trebuchet MS', 'Segoe UI', 'Lucida Grande', Tahoma, sans-serif;
-            transition: opacity 0.5s ease;
-            position: relative;
-        }
-
-        /* --- WATER RIPPLE OVERLAY --- */
-        .water-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at 50% 50%, rgba(0, 168, 255, 0.12) 0%, rgba(255, 255, 255, 0) 70%);
-            pointer-events: none;
-            z-index: 1;
-            animation: waterPulse 6s ease-in-out infinite alternate;
-        }
-
-        @keyframes waterPulse {
-            0% { transform: scale(1); opacity: 0.5; }
-            100% { transform: scale(1.08); opacity: 0.9; }
-        }
-
-        /* --- GRASS BOTTOM BORDER --- */
-        .grass-bottom {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 45px;
-            background: linear-gradient(0deg, #1b8a00 0%, #3cd000 60%, rgba(60, 208, 0, 0) 100%);
-            z-index: 2;
-            pointer-events: none;
-        }
-
-        /* --- RISING FRUTIGER BUBBLES --- */
-        .bubble {
-            position: absolute;
-            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.25) 60%, rgba(0, 168, 255, 0.5));
-            border-radius: 50%;
-            box-shadow: inset -2px -2px 6px rgba(0, 40, 80, 0.2), inset 2px 2px 8px rgba(255,255,255,0.9), 0 4px 12px rgba(0,100,200,0.25);
-            pointer-events: none;
-            z-index: 2;
-            animation: rise 9s infinite linear;
-        }
-
-        @keyframes rise {
-            0% { transform: translateY(105vh) scale(0.7); opacity: 0; }
-            20% { opacity: 0.8; }
-            80% { opacity: 0.8; }
-            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
-        }
-
-        /* --- LOADING SCREEN --- */
-        #loader-wrapper {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at center, #e0f5ff 0%, #6ec2ff 100%);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            transition: opacity 0.6s ease, visibility 0.6s ease;
-        }
-
-        .loader-box {
-            padding: 30px 60px;
-            background: rgba(255, 255, 255, 0.55);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            border: 2px solid rgba(255, 255, 255, 0.9);
-            border-radius: 25px;
-            box-shadow: 0 15px 40px rgba(0, 80, 180, 0.35), inset 0 2px 6px rgba(255, 255, 255, 0.9);
-            text-align: center;
-        }
-
-        .loader-text {
-            font-family: 'Trebuchet MS', sans-serif;
-            font-size: 2.5rem;
-            font-weight: bold;
-            color: #033666;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            text-shadow: 0 2px 6px rgba(255, 255, 255, 0.9);
-            animation: pulse-glow 1.2s infinite alternate;
-        }
-
-        @keyframes pulse-glow {
-            0% { opacity: 0.65; transform: scale(0.97); }
-            100% { opacity: 1; transform: scale(1.03); }
-        }
-
-        .loaded #loader-wrapper {
-            opacity: 0;
-            visibility: hidden;
-        }
-
-        body.fade-out {
-            opacity: 0;
-        }
-
-        /* --- MAIN AERO GLASS WINDOW CONTAINER --- */
-        .aero-window {
-            position: absolute;
-            width: 90%;
-            max-width: 680px;
-            background: rgba(255, 255, 255, 0.35);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1.5px solid rgba(255, 255, 255, 0.85);
-            border-radius: 14px;
-            box-shadow: 0 20px 50px rgba(0, 60, 130, 0.35), inset 0 1.5px 3px rgba(255, 255, 255, 0.95);
-            z-index: 5;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            user-select: none;
-            touch-action: none;
-            transition: box-shadow 0.2s ease;
-        }
-
-        .aero-window.is-dragging {
-            box-shadow: 0 30px 70px rgba(0, 80, 180, 0.5), inset 0 1.5px 3px rgba(255, 255, 255, 0.95);
-        }
-
-        /* Window Titlebar (Draggable Handle) */
-        .window-titlebar {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(200, 235, 255, 0.6) 45%, rgba(120, 195, 255, 0.7) 50%, rgba(175, 225, 255, 0.8) 100%);
-            padding: 10px 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.7);
-            cursor: grab !important;
-        }
-
-        .window-titlebar:active {
-            cursor: grabbing !important;
-        }
-
-        .window-title-text {
-            font-size: 0.85rem;
-            font-weight: bold;
-            color: #003366;
-            text-shadow: 0 1px 1px rgba(255, 255, 255, 0.8);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            pointer-events: none;
-        }
-
-        /* Mac / Vista Control Buttons */
-        .window-controls {
-            display: flex;
-            gap: 7px;
-        }
-
-        .win-btn {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            border: 1px solid rgba(0,0,0,0.25);
-            box-shadow: inset 0 1px 2px rgba(255,255,255,0.8);
-            cursor: pointer !important;
-        }
-
-        .win-close { background: linear-gradient(180deg, #ff7b7b, #e60000); }
-        .win-min { background: linear-gradient(180deg, #ffea7b, #e6a100); }
-        .win-max { background: linear-gradient(180deg, #7bff8a, #00c81b); }
-
-        .window-content {
-            padding: 35px 25px 40px 25px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-            background: var(--glass-shine);
-        }
-
-        /* --- HEADER & TITLE --- */
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .metal-title {
-            font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
-            font-size: 3.5rem;
-            font-weight: 900;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            background: linear-gradient(180deg, #ffffff 0%, #d4efff 40%, #0099ff 50%, #004ba8 100%);
-            background-clip: text;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 4px 10px rgba(0, 70, 150, 0.45));
-            text-shadow: 0 2px 8px rgba(255, 255, 255, 0.9);
-        }
-
-        .subtitle {
-            font-family: 'Trebuchet MS', sans-serif;
-            font-size: 0.95rem;
-            font-weight: bold;
-            letter-spacing: 2px;
-            color: #004d99;
-            margin-top: 4px;
-            text-transform: uppercase;
-            text-shadow: 0 1px 3px rgba(255, 255, 255, 0.9);
-        }
-
-        /* --- MAIN & BUTTONS --- */
-        main {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            gap: 26px;
-            width: 100%;
-        }
-
-        .button-container {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            align-items: center;
-            width: 100%;
-        }
-
-        /* Web 2.0 Glossy Crystal Buttons */
-        .start-btn {
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            padding: 16px 50px;
-            font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
-            font-weight: bold;
-            font-size: 1.8rem;
-            text-transform: uppercase;
-            color: #ffffff;
-            text-decoration: none;
-            cursor: pointer !important;
-            border: 2px solid rgba(255, 255, 255, 0.9);
-            text-align: center;
-            width: 80%;
-            max-width: 360px;
-            border-radius: 50px;
-            background: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(0,168,255,0.9) 48%, rgba(0,85,179,0.98) 50%, rgba(0,130,225,1) 100%);
-            box-shadow: 0 10px 25px rgba(0, 80, 160, 0.45), inset 0 2px 4px rgba(255, 255, 255, 1), inset 0 -2px 6px rgba(0, 0, 0, 0.25);
-            text-shadow: 0 -1px 2px rgba(0, 30, 70, 0.8), 0 1px 2px rgba(0, 0, 0, 0.3);
-            transition: all 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            position: relative;
-            overflow: hidden;
-        }
-
-        /* Top Curved Gloss Highlight */
-        .start-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 5%;
-            right: 5%;
-            height: 48%;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.1) 100%);
-            border-radius: 50px 50px 10px 10px;
-            pointer-events: none;
-        }
-
-        .tools-btn {
-            background: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(0,230,118,0.9) 48%, rgba(0,168,80,0.98) 50%, rgba(0,195,95,1) 100%);
-            box-shadow: 0 10px 25px rgba(0, 150, 70, 0.4), inset 0 2px 4px rgba(255, 255, 255, 1), inset 0 -2px 6px rgba(0, 0, 0, 0.25);
-            text-shadow: 0 -1px 2px rgba(0, 50, 20, 0.8), 0 1px 2px rgba(0, 0, 0, 0.3);
-        }
-
-        .start-btn:hover {
-            transform: translateY(-4px) scale(1.04);
-            box-shadow: 0 15px 32px rgba(0, 168, 255, 0.65), inset 0 2px 6px rgba(255, 255, 255, 1);
-            filter: brightness(1.08);
-        }
-
-        .tools-btn:hover {
-            box-shadow: 0 15px 32px rgba(0, 230, 118, 0.65), inset 0 2px 6px rgba(255, 255, 255, 1);
-        }
-
-        .start-btn:active {
-            transform: translateY(2px) scale(0.98);
-            box-shadow: 0 5px 15px rgba(0, 80, 160, 0.4), inset 0 2px 5px rgba(0, 0, 0, 0.3);
-        }
-
-        .window-statusbar {
-            background: rgba(255, 255, 255, 0.5);
-            border-top: 1px solid rgba(255, 255, 255, 0.6);
-            padding: 6px 14px;
-            font-size: 0.75rem;
-            color: #004080;
-            display: flex;
-            justify-content: space-between;
-        }
-
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#075a8a">
+  <title>DillDoe · Free Browser Games</title>
+  <meta name="description" content="Play 134 free browser games at DillDoe. Pick a genre, press play and switch between nine photo-backed page themes.">
+  <link rel="canonical" href="https://dilldoe-games.pages.dev/">
+  <link rel="icon" type="image/png" href="/assets/logo-natsuki.png">
+  <link rel="apple-touch-icon" href="/assets/logo-natsuki.png">
+  <script src="/assets/site-theme.js?v=3"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site-theme.css?v=6">
+  <link rel="stylesheet" href="/assets/store.css?v=2">
 </head>
-<body>
-
-    <div class="homepage-background" aria-hidden="true">
-        <!-- WATER OVERLAY -->
-        <div class="water-overlay"></div>
-
-        <!-- GRASS BOTTOM BORDER -->
-        <div class="grass-bottom"></div>
-
-        <!-- RISING BUBBLES -->
-        <div class="bubble" style="width: 42px; height: 42px; left: 8%; animation-duration: 9s;"></div>
-        <div class="bubble" style="width: 26px; height: 26px; left: 22%; animation-duration: 7s; animation-delay: 2s;"></div>
-        <div class="bubble" style="width: 52px; height: 52px; left: 52%; animation-duration: 11s; animation-delay: 1s;"></div>
-        <div class="bubble" style="width: 32px; height: 32px; left: 74%; animation-duration: 8s; animation-delay: 3s;"></div>
-        <div class="bubble" style="width: 46px; height: 46px; left: 90%; animation-duration: 10s; animation-delay: 0.5s;"></div>
-
+<body class="store-body">
+<a class="skip-link" href="#main">Skip to content</a>
+<canvas id="bubbleCanvas" aria-hidden="true"></canvas>
+<header class="store-header">
+  <div class="store-topbar">
+    <div class="store-topbar-inner">
+      <span class="topbar-note"><span class="pulse-dot" aria-hidden="true"></span>Free browser games. No downloads. Just press play.</span>
+      <nav class="topbar-links" aria-label="Quick links">
+        <a href="/games.html">Browse all</a>
+        <a href="/Tools.html">Fun stuff</a>
+        <a href="/privacy.html">Privacy</a>
+      </nav>
     </div>
-
-    <div class="homepage-layout">
-        <!-- LOADING SCREEN -->
-        <div id="loader-wrapper">
-            <div class="loader-box">
-                <div class="loader-text">DILL DOE</div>
-            </div>
-        </div>
-
-        <!-- AERO GLASS WINDOW CONTAINER -->
-        <div class="aero-window" id="aeroWindow">
-            <!-- Title Bar -->
-            <div class="window-titlebar" id="windowTitlebar" tabindex="0" aria-label="Move main window: drag the title bar or use arrow keys; Home resets its position">
-                <div class="window-title-text">
-                    🌐 DillDoe_Unblocked_v2.0.exe
-                </div>
-                <div class="window-controls">
-                    <div class="win-btn win-min"></div>
-                    <div class="win-btn win-max"></div>
-                    <div class="win-btn win-close"></div>
-                </div>
-            </div>
-
-            <!-- Inner Content -->
-            <div class="window-content">
-                <!-- HEADER -->
-                <header>
-                    <h1 class="metal-title">DILL DOE | UNBLOCKED GAMES</h1>
-                    <p class="subtitle">(very funny name please laugh)</p>
-                </header>
-
-                <!-- MAIN ACTION -->
-                <main>
-                    <div class="button-container">
-                        <a href="games.html" class="start-btn" onclick="navigateToPage(event, this.href)">Games</a>
-                        <a href="Tools.html" class="start-btn tools-btn" onclick="navigateToPage(event, this.href)">Fun Stuff!!!😊</a>
-                    </div>
-                </main>
-            </div>
-
-            <!-- Status Bar -->
-            <div class="window-statusbar">
-                <span>Status: error</span>
-                <span>version 67</span>
-            </div>
-        </div>
+  </div>
+  <div class="store-nav">
+    <div class="store-nav-inner">
+      <a class="store-brand" href="/" aria-label="DillDoe home">
+        <span class="brand-mark" aria-hidden="true"><img class="brand-logo" src="/assets/logo-natsuki.png" alt="" width="512" height="512" decoding="async"></span>
+        <span class="brand-copy"><span class="brand-name">DillDoe</span><span class="brand-sub">Unblocked Games</span></span>
+      </a>
+      <nav class="store-links" aria-label="Primary">
+        <a class="store-link is-active" href="/" aria-current="page">Games</a>
+        <a class="store-link" href="/games.html">Library</a>
+        <a class="store-link" href="/games.html#browse">Browse</a>
+        <a class="store-link" href="/Tools.html">Fun Stuff</a>
+      </nav>
+      <div class="store-actions">
+        <form class="nav-search" role="search" action="/games.html" method="get">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 3a5.5 5.5 0 1 0 3.4 9.8l4.1 4.1 1.4-1.4-4.1-4.1A5.5 5.5 0 0 0 8.5 3Zm0 2a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z"/></svg>
+      <input id="navSearch" name="q" type="search" placeholder="Search 134 games…" aria-label="Search games" autocomplete="off">
+    </form>
+        <div class="theme-menu">
+  <button type="button" class="theme-btn" id="themeBtn" aria-haspopup="true" aria-expanded="false" aria-controls="themeDropdown" title="Change theme">
+    <span class="dot" id="themeSwatch" aria-hidden="true"></span>
+    <span class="theme-label" id="themeLabel">Frutiger Aero</span>
+    <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4z"/></svg>
+  </button>
+  <div class="theme-dropdown" id="themeDropdown" role="menu" aria-label="Choose a page theme">
+    <div class="theme-dropdown-head"><strong>Page theme</strong><span>Nine themes, one site. Your pick is saved on this device.</span></div>
+    <button type="button" class="theme-option" role="menuitemradio" data-theme-option="frutiger" aria-checked="false"><span class="dot" style="background:radial-gradient(circle at 35% 28%, #fff 0%, #8fe9ff 30%, #00a9ee 68%, #0756a4 100%)"></span><span class="theme-opt-text">Frutiger Aero<span class="theme-opt-sub">Glass earth & blue skies</span></span><svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6 2.8 8.2l1.4-1.4 2 2 5.6-5.6 1.4 1.4z"/></svg></button>
+    <button type="button" class="theme-option" role="menuitemradio" data-theme-option="pink" aria-checked="false"><span class="dot" style="background:linear-gradient(135deg, #ff8cbd 0%, #ff3f8e 46%, #59d98c 100%)"></span><span class="theme-opt-text">Pink & Green Aero<span class="theme-opt-sub">Blossoms, pink glass & green</span></span><svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6 2.8 8.2l1.4-1.4 2 2 5.6-5.6 1.4 1.4z"/></svg></button>
+    <button type="button" class="theme-option" role="menuitemradio" data-theme-option="ps2" aria-checked="false"><span class="dot" style="background:radial-gradient(circle at 50% 42%, #7db2ff 0%, #1d4fc2 38%, #02091f 78%)"></span><span class="theme-opt-text">Retro PS2<span class="theme-opt-sub">Boot-screen midnight blue</span></span><svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6 2.8 8.2l1.4-1.4 2 2 5.6-5.6 1.4 1.4z"/></svg></button>
+    <button type="button" class="theme-option" role="menuitemradio" data-theme-option="dark" aria-checked="false"><span class="dot" style="background:radial-gradient(circle at 50% 45%, #b6ff82 0%, #3c9c1c 32%, #050805 78%)"></span><span class="theme-opt-text">Xbox 360<span class="theme-opt-sub">Glossy black & green glow</span></span><svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6 2.8 8.2l1.4-1.4 2 2 5.6-5.6 1.4 1.4z"/></svg></button>
+    <button type="button" class="theme-option" role="menuitemradio" data-theme-option="flesh" aria-checked="false"><span class="dot" style="background:radial-gradient(circle at 50% 42%, #ffb0a8 0%, #d22a2a 34%, #1c0204 78%)"></span><span class="theme-opt-text">Flesh<span class="theme-opt-sub">Wet skin & raw meat</span></span><svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6 2.8 8.2l1.4-1.4 2 2 5.6-5.6 1.4 1.4z"/></svg></button>
+    <button type="button" class="theme-option" role="menuitemradio" data-theme-option="hub" aria-checked="false"><span class="dot" style="background:radial-gradient(circle at 50% 44%, #ffb04a 0%, #ff9000 34%, #080808 74%)"></span><span class="theme-opt-text">The Hub<span class="theme-opt-sub">Black, orange & lowercase</span></span><svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6 2.8 8.2l1.4-1.4 2 2 5.6-5.6 1.4 1.4z"/></svg></button>
+    <button type="button" class="theme-option" role="menuitemradio" data-theme-option="weezer" aria-checked="false"><span class="dot" style="background:linear-gradient(135deg, #5ec8ea 0%, #189bcc 48%, #0a4d6e 100%)"></span><span class="theme-opt-text">Weezer Blue<span class="theme-opt-sub">Flat blue & Rockwell serif</span></span><svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6 2.8 8.2l1.4-1.4 2 2 5.6-5.6 1.4 1.4z"/></svg></button>
+    <button type="button" class="theme-option" role="menuitemradio" data-theme-option="modern" aria-checked="false"><span class="dot" style="background:linear-gradient(135deg, #ffffff 0%, #e5e7eb 44%, #94a3b8 100%)"></span><span class="theme-opt-text">Modern<span class="theme-opt-sub">Clean white & calm air</span></span><svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6 2.8 8.2l1.4-1.4 2 2 5.6-5.6 1.4 1.4z"/></svg></button>
+    <button type="button" class="theme-option" role="menuitemradio" data-theme-option="cardboard" aria-checked="false"><span class="dot" style="background:radial-gradient(circle at 50% 42%, #e6a15e 0%, #a65920 38%, #1c0f07 78%)"></span><span class="theme-opt-text">Cardboard<span class="theme-opt-sub">Rust roof & hard shadows</span></span><svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6 2.8 8.2l1.4-1.4 2 2 5.6-5.6 1.4 1.4z"/></svg></button>
+  </div>
+</div>
+        <button type="button" class="icon-btn music-btn" id="musicMuteBtn" aria-pressed="false" aria-label="Mute music" title="Mute music"><span id="musicMuteIcon" class="mute-icon" aria-hidden="true">🔊</span><span class="music-label" id="musicMuteLabel">Music</span></button>
+      </div>
     </div>
-    <a class="homepage-privacy" href="privacy.html">Privacy</a>
-
-    <script>
-        // Loader Transition
-        window.addEventListener('DOMContentLoaded', () => {
-            setTimeout(() => {
-                document.body.classList.add('loaded');
-            }, 800);
-        });
-
-        // Navigation
-        function navigateToPage(event, destinationUrl) {
-            event.preventDefault();
-            document.body.classList.add('fade-out');
-
-            setTimeout(() => {
-                window.location.href = destinationUrl;
-            }, 400);
-        }
-    </script>
-
-    <!-- WIN98 AD WINDOW -->
-    <div id="win98-ad" class="win98-window">
-        <div class="win98-titlebar" id="win98-titlebar">
-            <span class="win98-titlebar-icon">📢</span>
-            <span class="win98-titlebar-text">Advertisement</span>
-            <div class="win98-titlebar-buttons">
-                <button class="win98-btn win98-minimize" title="Minimize" onclick="document.getElementById('win98-ad-body').hidden=!document.getElementById('win98-ad-body').hidden">_</button>
-                <button class="win98-btn win98-close" title="Close" onclick="document.getElementById('win98-ad').style.display='none'">×</button>
+  </div>
+</header>
+<main id="main">
+  <!-- FEATURED HERO -->
+  <section class="home-hero shell" aria-label="Featured games">
+    <div class="hero-grid">
+      <div class="hero-stage" id="heroStage">
+        <article class="hero-slide is-active" data-hero-slide aria-hidden="false">
+          <img class="hero-art" src="/assets/hero-gta5.jpg" alt="" style="--hero-pos: 78% 50%" width="1920" height="620" decoding="async" fetchpriority="high">
+          <div class="hero-scrim"></div>
+          <div class="hero-content">
+            <span class="hero-kicker">Featured &amp; Recommended</span>
+            <h1 class="hero-title">Grand Theft Auto V</h1>
+            <p class="hero-desc">Welcome to Los Santos. Jump into a huge open-world playground packed with missions, heists, fast cars and chaos.</p>
+            <div class="hero-tags"><span>Action</span><span>Open world</span><span>Adventure</span></div>
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-lg" href="/games/GTA5-play.html">Play now</a>
+              <a class="btn btn-ghost btn-lg" href="/game/GTA5.html">Game details</a>
             </div>
+          </div>
+        </article>
+        <article class="hero-slide" data-hero-slide aria-hidden="true">
+          <img class="hero-art" src="/assets/hero-superliminal.jpg" alt="" style="--hero-pos: 50% 50%" width="1920" height="620" loading="lazy" decoding="async">
+          <div class="hero-scrim"></div>
+          <div class="hero-content">
+            <span class="hero-kicker">Puzzle pick of the week</span>
+            <h2 class="hero-title">Superliminal</h2>
+            <p class="hero-desc">A first-person puzzle game built on forced perspective. Shrink, stretch and rearrange objects until the room finally makes sense.</p>
+            <div class="hero-tags"><span>Puzzle</span><span>First-person</span><span>Brain teaser</span></div>
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-lg" href="/games/Superliminal-play.html">Play now</a>
+              <a class="btn btn-ghost btn-lg" href="/game/Superliminal.html">Game details</a>
+            </div>
+          </div>
+        </article>
+        <article class="hero-slide" data-hero-slide aria-hidden="true">
+          <img class="hero-art" src="/assets/hero-fnaf-into-the-pit.jpg" alt="" style="--hero-pos: 50% 50%" width="1920" height="620" loading="lazy" decoding="async">
+          <div class="hero-scrim"></div>
+          <div class="hero-content">
+            <span class="hero-kicker">After-dark scare</span>
+            <h2 class="hero-title">FNAF: Into the Pit</h2>
+            <p class="hero-desc">Climb into the ball pit and step through time. A compact horror adventure with a hungry yellow rabbit waiting on the other side.</p>
+            <div class="hero-tags"><span>Horror</span><span>Adventure</span></div>
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-lg" href="/games/FnafIntoThePit-play.html">Play now</a>
+              <a class="btn btn-ghost btn-lg" href="/game/FnafIntoThePit.html">Game details</a>
+            </div>
+          </div>
+        </article>
+        <article class="hero-slide" data-hero-slide aria-hidden="true">
+          <img class="hero-art" src="/assets/hero-webfishing.jpg" alt="" style="--hero-pos: 64% 50%" width="1920" height="620" loading="lazy" decoding="async">
+          <div class="hero-scrim"></div>
+          <div class="hero-content">
+            <span class="hero-kicker">Chill with friends</span>
+            <h2 class="hero-title">WEBFISHING</h2>
+            <p class="hero-desc">Grab a rod, pick a cozy spot and fish the afternoon away. A relaxed multiplayer hangout with cats, snacks and good company.</p>
+            <div class="hero-tags"><span>Casual</span><span>Multiplayer</span><span>Cozy</span></div>
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-lg" href="/games/Webfishing-play.html">Play now</a>
+              <a class="btn btn-ghost btn-lg" href="/game/Webfishing.html">Game details</a>
+            </div>
+          </div>
+        </article>
+        <article class="hero-slide" data-hero-slide aria-hidden="true">
+          <img class="hero-art" src="/assets/game-thumbnails/mario-kart-wii.webp" alt="" style="--hero-pos: 50% 50%" width="640" height="400" loading="lazy" decoding="async">
+          <div class="hero-scrim"></div>
+          <div class="hero-content">
+            <span class="hero-kicker">Racing classic</span>
+            <h2 class="hero-title">Mario Kart Wii</h2>
+            <p class="hero-desc">Tear around Mushroom Kingdom tracks, grab items and settle the rivalry. Works best in Chrome or Edge on a computer.</p>
+            <div class="hero-tags"><span>Racing</span><span>Party</span><span>Classic</span></div>
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-lg" href="/games/MarioKartWii-play.html">Play now</a>
+              <a class="btn btn-ghost btn-lg" href="/game/MarioKartWii.html">Game details</a>
+            </div>
+          </div>
+        </article>
+
+        <button class="hero-arrow prev" type="button" data-hero-prev aria-label="Previous featured game"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.3 2.3 4.6 8l5.7 5.7 1.4-1.4L7.4 8l4.3-4.3z"/></svg></button>
+        <button class="hero-arrow next" type="button" data-hero-next aria-label="Next featured game"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 2.3 4.3 3.7 8.6 8l-4.3 4.3 1.4 1.4L11.4 8z"/></svg></button>
+        <div class="hero-dots" role="group" aria-label="Featured game slides">
+          <button class="hero-dot is-active" type="button" data-hero-dot="0" aria-label="Show Grand Theft Auto V" aria-current="true"></button>
+          <button class="hero-dot" type="button" data-hero-dot="1" aria-label="Show Superliminal" aria-current="false"></button>
+          <button class="hero-dot" type="button" data-hero-dot="2" aria-label="Show FNAF: Into the Pit" aria-current="false"></button>
+          <button class="hero-dot" type="button" data-hero-dot="3" aria-label="Show WEBFISHING" aria-current="false"></button>
+          <button class="hero-dot" type="button" data-hero-dot="4" aria-label="Show Mario Kart Wii" aria-current="false"></button>
         </div>
-        <div class="win98-body" id="win98-ad-body">
-            <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/6da1f3a49b8cb6e893544d180f21b9f2"></script>
-            <div id="container-6da1f3a49b8cb6e893544d180f21b9f2"></div>
+      </div>
+
+      <aside class="hero-side" aria-label="Featured picks">
+        <div class="hero-side-head">
+          <span class="kicker">Now playing</span>
+          <h2>Featured picks</h2>
         </div>
+        <div class="feature-list">
+          <button class="feature-item is-active" type="button" data-hero-to="0" aria-current="true">
+            <img src="/assets/game-thumbnails/gta5.jpg" alt="" loading="lazy" decoding="async">
+            <span class="feature-text"><strong>Grand Theft Auto V</strong><small>Action · Open world</small></span>
+          </button>
+          <button class="feature-item" type="button" data-hero-to="1">
+            <img src="/assets/game-thumbnails/superliminal.webp" alt="" loading="lazy" decoding="async">
+            <span class="feature-text"><strong>Superliminal</strong><small>Puzzle · Forced perspective</small></span>
+          </button>
+          <button class="feature-item" type="button" data-hero-to="2">
+            <img src="/assets/game-thumbnails/fnaf-into-the-pit.webp" alt="" loading="lazy" decoding="async">
+            <span class="feature-text"><strong>FNAF: Into the Pit</strong><small>Horror · Adventure</small></span>
+          </button>
+          <button class="feature-item" type="button" data-hero-to="3">
+            <img src="/assets/game-thumbnails/webfishing.webp" alt="" loading="lazy" decoding="async">
+            <span class="feature-text"><strong>WEBFISHING</strong><small>Casual · Cozy multiplayer</small></span>
+          </button>
+          <button class="feature-item" type="button" data-hero-to="4">
+            <img src="/assets/game-thumbnails/mario-kart-wii.webp" alt="" loading="lazy" decoding="async">
+            <span class="feature-text"><strong>Mario Kart Wii</strong><small>Racing · Party</small></span>
+          </button>
+        </div>
+        <div class="hero-side-foot">
+          <a class="section-link" href="/games.html">Browse all 134 games <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 2.3 8 3.7 11.3 7H2v2h9.3L8 12.3l1.3 1.4L15 8l-5.7-5.7Z"/></svg></a>
+        </div>
+      </aside>
     </div>
-    <style>
-        .win98-window {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 9999;
-            width: 340px;
-            background: #c0c0c0;
-            border-top: 2px solid #fff;
-            border-left: 2px solid #fff;
-            border-right: 2px solid #404040;
-            border-bottom: 2px solid #404040;
-            box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080, 4px 4px 10px rgba(0,0,0,.35);
-            font-family: 'MS Sans Serif', 'Microsoft Sans Serif', Tahoma, Geneva, sans-serif;
-            user-select: none;
-        }
-        .win98-titlebar {
-            background: linear-gradient(90deg, #000080, #1084d0);
-            color: #fff;
-            display: flex;
-            align-items: center;
-            padding: 2px 3px;
-            gap: 4px;
-            cursor: grab;
-            height: 22px;
-        }
-        .win98-titlebar:active { cursor: grabbing; }
-        .win98-titlebar-icon { font-size: 12px; line-height: 1; }
-        .win98-titlebar-text { flex: 1; font-size: 12px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .win98-titlebar-buttons { display: flex; gap: 2px; }
-        .win98-btn {
-            width: 16px; height: 14px; font-size: 10px; line-height: 1;
-            background: #c0c0c0; color: #000; border: none; padding: 0;
-            border-top: 1px solid #fff; border-left: 1px solid #fff;
-            border-right: 1px solid #404040; border-bottom: 1px solid #404040;
-            box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
-            cursor: pointer; display: flex; align-items: center; justify-content: center;
-            font-family: inherit; font-weight: 700;
-        }
-        .win98-btn:active {
-            border-top: 1px solid #404040; border-left: 1px solid #404040;
-            border-right: 1px solid #fff; border-bottom: 1px solid #fff;
-            box-shadow: inset 1px 1px 0 #808080;
-        }
-        .win98-body {
-            padding: 6px;
-            background: #c0c0c0;
-            border-top: 1px solid #808080;
-            min-height: 60px;
-            overflow: hidden;
-        }
-        @media (max-width: 500px) {
-            .win98-window { width: calc(100vw - 20px); right: 10px; bottom: 10px; }
-        }
-    </style>
-    <script>
-        (function() {
-            const win = document.getElementById('win98-ad');
-            const bar = document.getElementById('win98-titlebar');
-            let dragging = false, ox, oy;
-            bar.addEventListener('mousedown', function(e) {
-                if (e.target.closest('.win98-btn')) return;
-                dragging = true;
-                const rect = win.getBoundingClientRect();
-                ox = e.clientX - rect.left;
-                oy = e.clientY - rect.top;
-                win.style.right = 'auto';
-                win.style.bottom = 'auto';
-                win.style.left = rect.left + 'px';
-                win.style.top = rect.top + 'px';
-            });
-            document.addEventListener('mousemove', function(e) {
-                if (!dragging) return;
-                win.style.left = Math.max(0, Math.min(window.innerWidth - 50, e.clientX - ox)) + 'px';
-                win.style.top = Math.max(0, Math.min(window.innerHeight - 30, e.clientY - oy)) + 'px';
-            });
-            document.addEventListener('mouseup', function() { dragging = false; });
-            bar.addEventListener('touchstart', function(e) {
-                if (e.target.closest('.win98-btn')) return;
-                dragging = true;
-                const rect = win.getBoundingClientRect();
-                const t = e.touches[0];
-                ox = t.clientX - rect.left;
-                oy = t.clientY - rect.top;
-                win.style.right = 'auto';
-                win.style.bottom = 'auto';
-                win.style.left = rect.left + 'px';
-                win.style.top = rect.top + 'px';
-            }, {passive: true});
-            document.addEventListener('touchmove', function(e) {
-                if (!dragging) return;
-                const t = e.touches[0];
-                win.style.left = Math.max(0, Math.min(window.innerWidth - 50, t.clientX - ox)) + 'px';
-                win.style.top = Math.max(0, Math.min(window.innerHeight - 30, t.clientY - oy)) + 'px';
-            }, {passive: true});
-            document.addEventListener('touchend', function() { dragging = false; });
-        })();
-    </script>
+  </section>
+
+  <!-- SHELF: TRENDING -->
+  <section class="section shell" data-shelf aria-labelledby="shelf-trending-title">
+    <div class="section-head">
+      <div class="section-head-copy">
+        <span class="kicker">Popular right now</span>
+        <h2 class="section-title" id="shelf-trending-title">Trending now</h2>
+        <p class="section-sub">The games everyone is opening this week.</p>
+      </div>
+      <div class="shelf-tools">
+        <a class="section-link" href="/games.html">View all <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 2.3 8 3.7 11.3 7H2v2h9.3L8 12.3l1.3 1.4L15 8l-5.7-5.7Z"/></svg></a>
+        <button class="shelf-btn" type="button" data-shelf-prev aria-label="Scroll Trending now left"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.3 2.3 4.6 8l5.7 5.7 1.4-1.4L7.4 8l4.3-4.3z"/></svg></button>
+        <button class="shelf-btn" type="button" data-shelf-next aria-label="Scroll Trending now right"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 2.3 4.3 3.7 8.6 8l-4.3 4.3 1.4 1.4L11.4 8z"/></svg></button>
+      </div>
+    </div>
+    <div class="shelf">
+      <a class="capsule-card" href="/game/GTA5.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/gta5.jpg" alt="Grand Theft Auto V cover art" loading="lazy" decoding="async"><span class="capsule-badge">Editor's pick</span></div>
+        <div class="capsule-body"><span class="capsule-title">Grand Theft Auto V</span><span class="capsule-meta"><span class="capsule-cat">Action</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/Superliminal.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/superliminal.webp" alt="Superliminal cover art" loading="lazy" decoding="async"><span class="capsule-badge">Mind bender</span></div>
+        <div class="capsule-body"><span class="capsule-title">Superliminal</span><span class="capsule-meta"><span class="capsule-cat">Puzzle</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/FnafIntoThePit.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/fnaf-into-the-pit.webp" alt="FNAF: Into the Pit cover art" loading="lazy" decoding="async"><span class="capsule-badge">After dark</span></div>
+        <div class="capsule-body"><span class="capsule-title">FNAF: Into the Pit</span><span class="capsule-meta"><span class="capsule-cat">Horror</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/Webfishing.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/webfishing.webp" alt="WEBFISHING cover art" loading="lazy" decoding="async"><span class="capsule-badge">Cozy co-op</span></div>
+        <div class="capsule-body"><span class="capsule-title">WEBFISHING</span><span class="capsule-meta"><span class="capsule-cat">Casual</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/MarioKartWii.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/mario-kart-wii.webp" alt="Mario Kart Wii cover art" loading="lazy" decoding="async"><span class="capsule-badge">Fan favorite</span></div>
+        <div class="capsule-body"><span class="capsule-title">Mario Kart Wii</span><span class="capsule-meta"><span class="capsule-cat">Racing</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/HotlineMiami.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/hotline-miami.jpg" alt="Hotline Miami cover art" loading="lazy" decoding="async"><span class="capsule-badge">Fast-paced</span></div>
+        <div class="capsule-body"><span class="capsule-title">Hotline Miami</span><span class="capsule-meta"><span class="capsule-cat">Action</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="section shell" aria-labelledby="browse-genre-title">
+    <div class="section-head">
+      <div class="section-head-copy">
+        <span class="kicker">Find your lane</span>
+        <h2 class="section-title" id="browse-genre-title">Browse by genre</h2>
+        <p class="section-sub">Eight places to start. The full genre list lives in the library.</p>
+      </div>
+      <a class="section-link" href="/games.html#browse">Open the library <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 2.3 8 3.7 11.3 7H2v2h9.3L8 12.3l1.3 1.4L15 8l-5.7-5.7Z"/></svg></a>
+    </div>
+    <div class="category-grid">
+      <a class="category-tile" href="/games.html?category=Action">
+        <img src="/assets/game-thumbnails/gta5.jpg" alt="" loading="lazy" decoding="async">
+        <span class="category-arrow"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 2.3 8 3.7 11.3 7H2v2h9.3L8 12.3l1.3 1.4L15 8l-5.7-5.7Z"/></svg></span>
+        <span class="category-name">Action</span>
+        <span class="category-desc">Chases, heists and chaos</span>
+      </a>
+      <a class="category-tile" href="/games.html?category=Horror">
+        <img src="/assets/game-thumbnails/fnaf-into-the-pit.webp" alt="" loading="lazy" decoding="async">
+        <span class="category-arrow"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 2.3 8 3.7 11.3 7H2v2h9.3L8 12.3l1.3 1.4L15 8l-5.7-5.7Z"/></svg></span>
+        <span class="category-name">Horror</span>
+        <span class="category-desc">Lights off, volume up</span>
+      </a>
+      <a class="category-tile" href="/games.html?category=Arcade">
+        <img src="/assets/game-thumbnails/nyan-cat.png" alt="" loading="lazy" decoding="async">
+        <span class="category-arrow"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 2.3 8 3.7 11.3 7H2v2h9.3L8 12.3l1.3 1.4L15 8l-5.7-5.7Z"/></svg></span>
+        <span class="category-name">Arcade</span>
+        <span class="category-desc">Quick hits, high scores</span>
+      </a>
+      <a class="category-tile" href="/games.html?category=Puzzle">
+        <img src="/assets/game-thumbnails/superliminal.webp" alt="" loading="lazy" decoding="async">
+        <span class="category-arrow"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 2.3 8 3.7 11.3 7H2v2h9.3L8 12.3l1.3 1.4L15 8l-5.7-5.7Z"/></svg></span>
+        <span class="category-name">Puzzle</span>
+        <span class="category-desc">Think outside the room</span>
+      </a>
+      <a class="category-tile" href="/games.html?category=Racing">
+        <img src="/assets/game-thumbnails/mario-kart-wii.webp" alt="" loading="lazy" decoding="async">
+        <span class="category-arrow"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 2.3 8 3.7 11.3 7H2v2h9.3L8 12.3l1.3 1.4L15 8l-5.7-5.7Z"/></svg></span>
+        <span class="category-name">Racing</span>
+        <span class="category-desc">Karts, laps and rivalries</span>
+      </a>
+      <a class="category-tile" href="/games.html?category=Shooter">
+        <img src="/assets/game-thumbnails/cod4.jpg" alt="" loading="lazy" decoding="async">
+        <span class="category-arrow"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 2.3 8 3.7 11.3 7H2v2h9.3L8 12.3l1.3 1.4L15 8l-5.7-5.7Z"/></svg></span>
+        <span class="category-name">Shooter</span>
+        <span class="category-desc">Aim, cover and reload</span>
+      </a>
+      <a class="category-tile" href="/games.html?category=Sandbox">
+        <img src="/assets/game-thumbnails/worldbox.jpg" alt="" loading="lazy" decoding="async">
+        <span class="category-arrow"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 2.3 8 3.7 11.3 7H2v2h9.3L8 12.3l1.3 1.4L15 8l-5.7-5.7Z"/></svg></span>
+        <span class="category-name">Sandbox</span>
+        <span class="category-desc">Build it, break it, repeat</span>
+      </a>
+      <a class="category-tile" href="/games.html?category=Simulation">
+        <img src="/assets/game-thumbnails/webfishing.webp" alt="" loading="lazy" decoding="async">
+        <span class="category-arrow"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 2.3 8 3.7 11.3 7H2v2h9.3L8 12.3l1.3 1.4L15 8l-5.7-5.7Z"/></svg></span>
+        <span class="category-name">Simulation</span>
+        <span class="category-desc">Slow down and settle in</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- SHELF: PLAY TOGETHER -->
+  <section class="section shell" data-shelf aria-labelledby="shelf-together-title">
+    <div class="section-head">
+      <div class="section-head-copy">
+        <span class="kicker">Better with friends</span>
+        <h2 class="section-title" id="shelf-together-title">Play together</h2>
+        <p class="section-sub">Local and online picks for a group.</p>
+      </div>
+      <div class="shelf-tools">
+        <a class="section-link" href="/games.html?category=Party">View all <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 2.3 8 3.7 11.3 7H2v2h9.3L8 12.3l1.3 1.4L15 8l-5.7-5.7Z"/></svg></a>
+        <button class="shelf-btn" type="button" data-shelf-prev aria-label="Scroll Play together left"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.3 2.3 4.6 8l5.7 5.7 1.4-1.4L7.4 8l4.3-4.3z"/></svg></button>
+        <button class="shelf-btn" type="button" data-shelf-next aria-label="Scroll Play together right"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 2.3 4.3 3.7 8.6 8l-4.3 4.3 1.4 1.4L11.4 8z"/></svg></button>
+      </div>
+    </div>
+    <div class="shelf">
+      <a class="capsule-card" href="/game/GangBeast.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/gangbeast.jpg" alt="Gang Beasts cover art" loading="lazy" decoding="async"><span class="capsule-badge">Party chaos</span></div>
+        <div class="capsule-body"><span class="capsule-title">Gang Beasts</span><span class="capsule-meta"><span class="capsule-cat">Party</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/JustVolleyball.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/justvolleyball.png" alt="Just Volleyball cover art" loading="lazy" decoding="async"><span class="capsule-badge">Two players</span></div>
+        <div class="capsule-body"><span class="capsule-title">Just Volleyball</span><span class="capsule-meta"><span class="capsule-cat">Casual</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/GambleWithYourFriends.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/gamblewithyourfriends.jpg" alt="Gamble With Your Friends cover art" loading="lazy" decoding="async"><span class="capsule-badge">Game night</span></div>
+        <div class="capsule-body"><span class="capsule-title">Gamble With Your Friends</span><span class="capsule-meta"><span class="capsule-cat">Casual</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/Tabs.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/tabs.webp" alt="TABS cover art" loading="lazy" decoding="async"></div>
+        <div class="capsule-body"><span class="capsule-title">TABS</span><span class="capsule-meta"><span class="capsule-cat">Strategy</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/Smash.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/smash.jpg" alt="Smash Bros N64 cover art" loading="lazy" decoding="async"><span class="capsule-badge">N64 classic</span></div>
+        <div class="capsule-body"><span class="capsule-title">Smash Bros N64</span><span class="capsule-meta"><span class="capsule-cat">Fighting</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/MarioKart64.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/mario-kart-64.jpg" alt="Mario Kart 64 cover art" loading="lazy" decoding="async"><span class="capsule-badge">Split-screen</span></div>
+        <div class="capsule-body"><span class="capsule-title">Mario Kart 64</span><span class="capsule-meta"><span class="capsule-cat">Racing</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+    </div>
+  </section>
+
+  <!-- SHELF: HORROR -->
+  <section class="section shell" data-shelf aria-labelledby="shelf-horror-title">
+    <div class="section-head">
+      <div class="section-head-copy">
+        <span class="kicker">Lights off, headphones on</span>
+        <h2 class="section-title" id="shelf-horror-title">After dark</h2>
+        <p class="section-sub">Scares, suspense and things that should have stayed in the ball pit.</p>
+      </div>
+      <div class="shelf-tools">
+        <a class="section-link" href="/games.html?category=Horror">View all <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 2.3 8 3.7 11.3 7H2v2h9.3L8 12.3l1.3 1.4L15 8l-5.7-5.7Z"/></svg></a>
+        <button class="shelf-btn" type="button" data-shelf-prev aria-label="Scroll After dark left"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.3 2.3 4.6 8l5.7 5.7 1.4-1.4L7.4 8l4.3-4.3z"/></svg></button>
+        <button class="shelf-btn" type="button" data-shelf-next aria-label="Scroll After dark right"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 2.3 4.3 3.7 8.6 8l-4.3 4.3 1.4 1.4L11.4 8z"/></svg></button>
+      </div>
+    </div>
+    <div class="shelf">
+      <a class="capsule-card" href="/game/FnafIntoThePit.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/fnaf-into-the-pit.webp" alt="FNAF: Into the Pit cover art" loading="lazy" decoding="async"><span class="capsule-badge">Staff scare</span></div>
+        <div class="capsule-body"><span class="capsule-title">FNAF: Into the Pit</span><span class="capsule-meta"><span class="capsule-cat">Horror</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/NoImNotAHuman.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/noimnotahuman.jpg" alt="No, I'm Not a Human cover art" loading="lazy" decoding="async"><span class="capsule-badge">Suspense</span></div>
+        <div class="capsule-body"><span class="capsule-title">No, I'm Not a Human</span><span class="capsule-meta"><span class="capsule-cat">Horror</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/baldi.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/baldi.jpg" alt="Baldi's Basics cover art" loading="lazy" decoding="async"></div>
+        <div class="capsule-body"><span class="capsule-title">Baldi's Basics</span><span class="capsule-meta"><span class="capsule-cat">Horror</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/BeforeClose.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/beforeclose.png" alt="Before Close cover art" loading="lazy" decoding="async"><span class="capsule-badge">Short &amp; sharp</span></div>
+        <div class="capsule-body"><span class="capsule-title">Before Close</span><span class="capsule-meta"><span class="capsule-cat">Horror</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/DoNotTakeThisCatHome.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/do-not-take-this-cat-home.png" alt="Do NOT Take This Cat Home cover art" loading="lazy" decoding="async"></div>
+        <div class="capsule-body"><span class="capsule-title">Do NOT Take This Cat Home</span><span class="capsule-meta"><span class="capsule-cat">Horror</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/DayBreak.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/daybreak.webp" alt="FNaF: DAYBREAK cover art" loading="lazy" decoding="async"><span class="capsule-badge">Fan game</span></div>
+        <div class="capsule-body"><span class="capsule-title">FNaF: DAYBREAK</span><span class="capsule-meta"><span class="capsule-cat">Horror</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+    </div>
+  </section>
+
+  <!-- SHELF: ARCADE -->
+  <section class="section shell" data-shelf aria-labelledby="shelf-arcade-title">
+    <div class="section-head">
+      <div class="section-head-copy">
+        <span class="kicker">One more go</span>
+        <h2 class="section-title" id="shelf-arcade-title">Quick arcade picks</h2>
+        <p class="section-sub">Small, fast games for a short break.</p>
+      </div>
+      <div class="shelf-tools">
+        <a class="section-link" href="/games.html?category=Arcade">View all <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 2.3 8 3.7 11.3 7H2v2h9.3L8 12.3l1.3 1.4L15 8l-5.7-5.7Z"/></svg></a>
+        <button class="shelf-btn" type="button" data-shelf-prev aria-label="Scroll Quick arcade picks left"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.3 2.3 4.6 8l5.7 5.7 1.4-1.4L7.4 8l4.3-4.3z"/></svg></button>
+        <button class="shelf-btn" type="button" data-shelf-next aria-label="Scroll Quick arcade picks right"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.7 2.3 4.3 3.7 8.6 8l-4.3 4.3 1.4 1.4L11.4 8z"/></svg></button>
+      </div>
+    </div>
+    <div class="shelf">
+      <a class="capsule-card" href="/game/Flappy.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/flappy.png" alt="Flappy Bird cover art" loading="lazy" decoding="async"><span class="capsule-badge">Classic</span></div>
+        <div class="capsule-body"><span class="capsule-title">Flappy Bird</span><span class="capsule-meta"><span class="capsule-cat">Arcade</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/nyan-cat.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/nyan-cat.png" alt="Nyan Cat: Lost in Space cover art" loading="lazy" decoding="async"><span class="capsule-badge">Endless</span></div>
+        <div class="capsule-body"><span class="capsule-title">Nyan Cat: Lost in Space</span><span class="capsule-meta"><span class="capsule-cat">Arcade</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/DumbWay.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/dumbway.jpg" alt="Dumb Ways To Die cover art" loading="lazy" decoding="async"></div>
+        <div class="capsule-body"><span class="capsule-title">Dumb Ways To Die</span><span class="capsule-meta"><span class="capsule-cat">Arcade</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/Tromebone.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/tromebone.webp" alt="Trombone Champ cover art" loading="lazy" decoding="async"><span class="capsule-badge">Rhythm</span></div>
+        <div class="capsule-body"><span class="capsule-title">Trombone Champ</span><span class="capsule-meta"><span class="capsule-cat">Rhythm</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/Pou.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/pou.jpg" alt="Pou cover art" loading="lazy" decoding="async"></div>
+        <div class="capsule-body"><span class="capsule-title">Pou</span><span class="capsule-meta"><span class="capsule-cat">Simulation</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+      <a class="capsule-card" href="/game/AngryBirds.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/angrybirds.webp" alt="Angry Birds cover art" loading="lazy" decoding="async"><span class="capsule-badge">Puzzle</span></div>
+        <div class="capsule-body"><span class="capsule-title">Angry Birds</span><span class="capsule-meta"><span class="capsule-cat">Puzzle</span><span class="capsule-play">Play free →</span></span></div>
+      </a>
+    </div>
+  </section>
+
+  <!-- PROMO -->
+  <section class="promo-panel panel shell" aria-labelledby="promo-title">
+    <div class="promo-copy">
+      <span class="kicker">Built for the whole class</span>
+      <h2 id="promo-title">No installs. No waiting. Just play.</h2>
+      <p>DillDoe runs in the browser tab you already have open. Pick a genre, hit play in one click, and choose a theme that fits your mood — from glossy Aero glass to midnight PS2 blue.</p>
+      <a class="btn btn-primary btn-lg" href="/games.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5-9-5.5Z"/></svg> Start browsing</a>
+    </div>
+    <div class="promo-list">
+      <div class="promo-item">
+        <span class="promo-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.2 1 3 9h4l-.6 6L13 7H9l.2-6Z"/></svg></span>
+        <strong>Instant play</strong>
+        <span>Games start right in the tab. Nothing to download.</span>
+      </div>
+      <div class="promo-item">
+        <span class="promo-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 2h13A1.5 1.5 0 0 1 16 3.5v7a1.5 1.5 0 0 1-1.5 1.5H9.5v1.5H12V15H4v-1.5h2.5V12H1.5A1.5 1.5 0 0 1 0 10.5v-7A1.5 1.5 0 0 1 1.5 2Zm.5 2v6h12V4H2Z"/></svg></span>
+        <strong>Nine themes</strong>
+        <span>Every theme has its own photo backdrop and attitude.</span>
+      </div>
+      <div class="promo-item">
+        <span class="promo-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 5h7A3.5 3.5 0 0 1 15 8.5v1.2a2.3 2.3 0 0 1-4.2 1.3L10 10H6l-.8 1A2.3 2.3 0 0 1 1 9.7V8.5A3.5 3.5 0 0 1 4.5 5Zm.5 1.6v1.2H3.8v1.1H5v1.2h1.1V8.9h1.2V7.8H6.1V6.6H5Zm6 .2a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Zm-1.6 1.7a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Z"/></svg></span>
+        <strong>134 games</strong>
+        <span>Action, horror, puzzle, racing and plenty more.</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="footer-about">
+      <a class="footer-brand" href="/">
+        <span class="brand-mark" aria-hidden="true"><img class="brand-logo" src="/assets/logo-natsuki.png" alt="" width="512" height="512" decoding="async"></span>
+        <span class="brand-copy"><span class="brand-name">DillDoe</span><span class="brand-sub">Unblocked Games</span></span>
+      </a>
+      <p>A hand-built arcade of free browser games. Pick a game, press play, and switch themes whenever the mood changes. No downloads, no installs.</p>
+    </div>
+    <div class="footer-col">
+      <h3>Explore</h3>
+      <a href="/">Home</a>
+      <a href="/games.html">All games</a>
+      <a href="/games.html#browse">Browse by genre</a>
+      <a href="/Tools.html">Fun Stuff</a>
+    </div>
+    <div class="footer-col">
+      <h3>Info</h3>
+      <a href="/privacy.html">Privacy policy</a>
+      <a href="/assets/theme-credits.txt">Theme image credits</a>
+      <a href="/games.html?category=Action">Action picks</a>
+      <a href="/games.html?category=Horror">Horror picks</a>
+    </div>
+  </div>
+  <div class="site-footer-bottom">
+    <span>© 2026 DillDoe. Free browser games for everyone.</span>
+    <span>Game art and music belong to their respective owners.</span>
+  </div>
+</footer>
+<!-- AD DOCK -->
+<div id="win98-ad" class="ad-dock" role="complementary" aria-label="Advertisement">
+  <div class="ad-dock-bar">
+    <span>Advertisement</span>
+    <button type="button" class="ad-dock-btn" data-ad-toggle aria-expanded="true" aria-label="Minimize advertisement" title="Minimize">–</button>
+    <button type="button" class="ad-dock-btn" data-ad-close aria-label="Close advertisement" title="Close">×</button>
+  </div>
+  <div class="ad-dock-body" id="win98-ad-body">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/6da1f3a49b8cb6e893544d180f21b9f2"></script>
+    <div id="container-6da1f3a49b8cb6e893544d180f21b9f2"></div>
+  </div>
+</div>
+<!-- THEME MUSIC -->
+<audio id="musicDefault" src="/sycxphant%20-%20Nirvana%20-%20Something%20In%20The%20Way%20slowed%20x%20reverb.m4a" loop preload="none"></audio>
+<audio id="musicWeezer" src="/Weezer%20-%20Across%20The%20Sea.mp3" loop preload="none"></audio>
+<audio id="musicFrutiger" src="/%D8%B2%DB%8C%DA%A9%20-%20Frutiger%20Aero.m4a" loop preload="none"></audio>
+<script src="/assets/store.js?v=1"></script>
+<script src="/assets/popunder.js?v=1" defer></script>
 </body>
 </html>
