@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import notes from './game-guides.mjs';
+import gameScreenshots from './game-media.mjs';
 import added from './game-added.json' with {type: 'json'};
 
 const escape = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -16,8 +17,8 @@ const themeHead = () => `<script src="/assets/site-theme.js?v=3"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site-theme.css?v=6">
-<link rel="stylesheet" href="/assets/store.css?v=2">
-<link rel="stylesheet" href="/assets/game-guide.css?v=5">`;
+<link rel="stylesheet" href="/assets/store.css?v=3">
+<link rel="stylesheet" href="/assets/game-guide.css?v=6">`;
 
 function appHeader(active) {
     return `<header class="store-header app-header">
@@ -56,6 +57,19 @@ function infoPanel(category) {
     </section>`;
 }
 
+function shotGallery(game, titleHtml) {
+    const shots = gameScreenshots[game.slug];
+    if (!shots || !shots.files.length) return '';
+    const links = shots.files.map((file, index) => `<a href="${file}" target="_blank" rel="noopener" aria-label="${titleHtml} screenshot ${index + 1}"><img loading="lazy" decoding="async" width="960" height="540" src="${file}" alt="${titleHtml} screenshot ${index + 1}"></a>`).join('');
+    return `<section class="app-panel panel app-shots" aria-labelledby="screenshots-title">
+          <div class="app-shots-head">
+            <h2 id="screenshots-title">Screenshots</h2>
+            <span>${escape(shots.label || 'Official Steam store screenshots · ' + shots.name)}</span>
+          </div>
+          <div class="shot-grid">${links}</div>
+        </section>`;
+}
+
 const moreCard = other => `<a class="more-card" href="/game/${encodeURIComponent(other.slug)}.html">
         <span class="more-thumb" data-initial="${escape(initial(other.title))}">${other.image ? `<img loading="lazy" decoding="async" src="${escape(other.image)}" alt="" onerror="this.remove()">` : ''}</span>
         <span class="more-info"><strong>${escape(other.title)}</strong><small>${escape(other.category)}</small></span>
@@ -76,6 +90,7 @@ export async function buildGamePages(output) {
     if (!games.length) throw new Error('No library game links found; refusing to publish an empty guide catalog.');
     await fs.mkdir(path.join(output, 'game'), {recursive: true});
     const urls = ['/', '/games', '/privacy.html', '/Tools.html'];
+    const gameList = [];
     for (const game of games) {
         if (!game.title || game.file.includes('..') || game.slug.includes('/')) throw new Error('Invalid game entry');
         await fs.access(path.join(output, game.file));
@@ -149,6 +164,7 @@ ${appHeader('games')}
           <h2>Playing tips</h2>
           <p>${escape(tip)}</p>
         </section>
+        ${shotGallery(game, title)}
         <section class="app-panel panel">
           <h2>If the game does not load</h2>
           <p>Check your connection and wait for any download progress to finish. Some games need a recent browser and enough free device storage. If controls do not respond, give the game focus and review its settings. Avoid clearing browser site data if you want to keep locally stored saves.</p>
@@ -192,14 +208,23 @@ ${appFooter()}
         // The library's Newest / Oldest sort reads when each card was first added (vercel/game-added.json),
         // and the genre sidebar reads data-category.
         const addedAttr = added[game.file] ? ` data-added="${escape(added[game.file])}"` : '';
-        const cardHref = ['BloonsTD6', 'MKSM', 'NoImNotAHuman', 'BeachBuggyRacing', 'NBALive2000', 'GarfieldKart'].includes(game.slug) ? game.sourceHref : playPageRoute;
+        const cardHref = ['BloonsTD6', 'MKSM', 'NoImNotAHuman', 'BeachBuggyRacing', 'NBALive2000', 'GarfieldKart', 'PukeyGoddess'].includes(game.slug) ? game.sourceHref : playPageRoute;
         library = library.replace(`href="${game.sourceHref}" class="game-card"`, `href="${cardHref}" class="game-card" data-category="${escape(category)}"${addedAttr}`);
+        gameList.push({
+            slug: game.slug,
+            title: game.title,
+            category,
+            image: game.image,
+            href: cardHref.startsWith('/') ? cardHref : '/' + cardHref,
+            guide: guideRoute,
+        });
         urls.push(guideRoute);
     }
     // A card whose artwork cannot load shows the game's initial in the same frame instead of a broken image.
     const cardFallback = `<style>.game-card .img-wrapper.dd-thumb-missing{display:grid;place-items:center;background:linear-gradient(135deg,var(--st-accent,#7fd0f5),color-mix(in srgb,var(--st-accent,#1d6fa5) 62%,#000))}.game-card .img-wrapper.dd-thumb-missing::before{content:attr(data-initial);position:static;font:800 2.8rem/1 var(--st-font-title,'Trebuchet MS',sans-serif);color:var(--st-btn-color,#fff);text-shadow:0 2px 6px #0006}</style><script>document.addEventListener('error',function(e){var img=e.target,box=img&&img.closest&&img.closest('.game-card .img-wrapper');if(!box||img.tagName!=='IMG')return;var t=(box.parentNode.querySelector('.game-title')||{}).textContent||'?';box.setAttribute('data-initial',(t.replace(/^\\\\W+/,'').charAt(0)||'?').toUpperCase());box.classList.add('dd-thumb-missing');img.remove();},true);</script>`;
     if (!library.includes('dd-thumb-missing')) library = library.replace(/<\/head\s*>/i, cardFallback + '</head>');
     await fs.writeFile(libraryPath, library);
+    await fs.writeFile(path.join(output, 'game-list.json'), JSON.stringify({updated: new Date().toISOString(), count: gameList.length, games: gameList}, null, 2) + '\n');
     await fs.writeFile(path.join(output, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map(url => `  <url><loc>${escape(publicOrigin + url)}</loc></url>`).join('\n') + '\n</urlset>\n');
     await fs.writeFile(path.join(output, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: ' + publicOrigin + '/sitemap.xml\n');
     console.log('Prepared ' + games.length + ' game pages with direct Play links.');
@@ -255,7 +280,7 @@ ${appHeader('games')}
         <section class="play-stage-panel panel">
           <div class="play-stage" id="play-stage"><button type="button" class="guide-play play-start" id="play-start"><span class="guide-play-icon" aria-hidden="true">▶</span><span>Play ${title}</span></button></div>
           <div class="play-under">
-            <div class="play-tools"><button type="button" class="play-fullscreen" id="play-fullscreen"><span aria-hidden="true">⛶</span> Fullscreen</button><a href="${playRoute}">Open on its own page</a></div>
+            <div class="play-tools"><button type="button" class="play-fullscreen" id="play-fullscreen"><span aria-hidden="true">⛶</span> Fullscreen</button><a href="${playRoute}">Open on its own page</a><button type="button" class="play-report" id="game-report-open" data-report-game="${escape(game.slug)}" data-report-title="${title}">Not loading?</button></div>
             <p class="play-note">${escape(tip)} The first load can take a while; later visits load from your browser.</p>
           </div>
         </section>
@@ -287,6 +312,28 @@ ${appHeader('games')}
     </section>
   </div>
 </main>
+<dialog class="report-dialog" id="game-report-dialog" aria-labelledby="game-report-title">
+  <form class="report-form" id="game-report-form">
+    <h2 id="game-report-title">Game not loading?</h2>
+    <p>Tell us what happened with ${title}. Your report goes straight to the site owner.</p>
+    <fieldset>
+      <legend>What went wrong?</legend>
+      <label><input type="radio" name="problem" value="not-loading" checked> The game page or game did not load</label>
+      <label><input type="radio" name="problem" value="stuck-loading"> It stuck on the loading screen</label>
+      <label><input type="radio" name="problem" value="controls"> Controls, sound or fullscreen did not work</label>
+      <label><input type="radio" name="problem" value="other"> Something else</label>
+    </fieldset>
+    <label class="report-details">Details (optional)
+      <span>What happened? Up to 300 characters.</span>
+      <textarea name="details" maxlength="300" rows="3" placeholder="For example: stuck at 40% for ten minutes"></textarea>
+    </label>
+    <p class="report-status" role="status" aria-live="polite" id="game-report-status"></p>
+    <div class="report-actions">
+      <button type="button" class="btn btn-ghost" id="game-report-cancel">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="game-report-send">Send report</button>
+    </div>
+  </form>
+</dialog>
 ${appFooter()}
 <script>
 (function () {
@@ -350,6 +397,62 @@ ${appFooter()}
     var go = stage.requestFullscreen || stage.webkitRequestFullscreen;
     if (go) Promise.resolve(go.call(stage)).catch(function () {});
     var frame = stage.querySelector('iframe'); if (frame) frame.focus();
+  });
+})();
+</script>
+<script>
+(function () {
+  var dialog = document.getElementById('game-report-dialog');
+  var open = document.getElementById('game-report-open');
+  if (!dialog || !open || typeof dialog.showModal !== 'function') return;
+  var form = document.getElementById('game-report-form');
+  var status = document.getElementById('game-report-status');
+  var send = document.getElementById('game-report-send');
+  var cancel = document.getElementById('game-report-cancel');
+  var closeTimer = 0;
+  function clearCloseTimer() { if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; } }
+  function setStatus(text, kind) {
+    status.textContent = text || '';
+    status.classList.toggle('is-error', kind === 'error');
+    status.classList.toggle('is-ok', kind === 'ok');
+  }
+  open.addEventListener('click', function () {
+    clearCloseTimer();
+    form.reset();
+    setStatus('');
+    dialog.showModal();
+    var checked = form.querySelector('input[name="problem"]:checked');
+    if (checked) checked.focus();
+  });
+  cancel.addEventListener('click', function () { clearCloseTimer(); dialog.close(); });
+  dialog.addEventListener('click', function (event) { if (event.target === dialog) { clearCloseTimer(); dialog.close(); } });
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (send.disabled) return;
+    var data = new FormData(form);
+    var payload = {
+      game: open.getAttribute('data-report-game') || '',
+      title: open.getAttribute('data-report-title') || '',
+      problem: String(data.get('problem') || 'not-loading'),
+      details: String(data.get('details') || '').trim().slice(0, 300)
+    };
+    send.disabled = true;
+    setStatus('Sending report…');
+    fetch('/api/player/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), credentials: 'same-origin' })
+      .then(function (response) {
+        return response.json().catch(function () { return {}; }).then(function (body) { return { ok: response.ok, status: response.status, body: body }; });
+      })
+      .then(function (result) {
+        if (!result.ok) throw new Error(result.body && result.body.error ? result.body.error : 'The report could not be sent.');
+        setStatus('Thanks — your report was sent. We will take a look.', 'ok');
+        form.reset();
+        clearCloseTimer();
+        closeTimer = setTimeout(function () { closeTimer = 0; if (dialog.open) dialog.close(); }, 1800);
+      })
+      .catch(function (error) {
+        setStatus((error && error.message) || 'Could not send the report. Check your connection and try again.', 'error');
+      })
+      .finally(function () { send.disabled = false; });
   });
 })();
 </script>

@@ -36,6 +36,12 @@
     td.actions { white-space: nowrap; }
     td.actions button + button { margin-left: 6px; }
     .note { margin: 12px 0 0; color: #536b7f; font-size: .9rem; }
+    #reports-panel { margin-top: 16px; }
+    .reports-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .reports-head h2 { margin-bottom: 2px; }
+    .reports-head .note { margin: 0; }
+    td.report-details { white-space: normal; max-width: 420px; }
+    .report-game { font-weight: 600; }
     @media (max-width: 560px) {
       body { padding: 12px; }
       header, .panel { padding: 16px; }
@@ -75,6 +81,23 @@
       </div>
       <button id="load-more" type="button" hidden>Load more players</button>
     </section>
+
+    <section id="reports-panel" class="panel" hidden>
+      <div class="reports-head">
+        <div>
+          <h2>Game reports</h2>
+          <p class="note">“Not loading?” reports from play pages, newest first. The list refreshes with the players table.</p>
+        </div>
+        <button id="refresh-reports" type="button">Refresh</button>
+      </div>
+      <p class="note" id="reports-empty" hidden>No game reports yet.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>When</th><th>Game</th><th>Problem</th><th>Details</th></tr></thead>
+          <tbody id="reports"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -84,6 +107,9 @@
     const playerRows = document.getElementById('players');
     const logout = document.getElementById('logout');
     const loadMore = document.getElementById('load-more');
+    const reportsPanel = document.getElementById('reports-panel');
+    const reportRows = document.getElementById('reports');
+    const reportsEmpty = document.getElementById('reports-empty');
     let playerOffset = 0;
     let playerTotal = 0;
     let searchTimer;
@@ -114,6 +140,7 @@
     function showLogin() {
       loginPanel.hidden = false;
       playersPanel.hidden = true;
+      reportsPanel.hidden = true;
       logout.hidden = true;
       status.textContent = '';
     }
@@ -121,8 +148,42 @@
     function showPlayers() {
       loginPanel.hidden = true;
       playersPanel.hidden = false;
+      reportsPanel.hidden = false;
       logout.hidden = false;
       loadPlayers();
+      loadReports();
+    }
+
+    const PROBLEM_NAMES = Object.freeze({
+      'not-loading': 'Game did not load',
+      'stuck-loading': 'Stuck loading',
+      'controls': 'Controls / sound',
+      'other': 'Something else',
+    });
+
+    async function loadReports() {
+      try {
+        const result = await api('/api/admin/reports');
+        reportRows.replaceChildren();
+        for (const report of result.reports) {
+          const row = document.createElement('tr');
+          const when = document.createElement('td');
+          when.textContent = `${date(report.created_at)} · ${timeAgo(report.created_at)}`;
+          const game = document.createElement('td');
+          game.className = 'report-game';
+          game.textContent = gameLabel(report.game_title, report.game);
+          const problem = document.createElement('td');
+          problem.textContent = PROBLEM_NAMES[report.problem] || report.problem;
+          const details = document.createElement('td');
+          details.className = 'report-details';
+          details.textContent = report.details || '—';
+          row.append(when, game, problem, details);
+          reportRows.append(row);
+        }
+        reportsEmpty.hidden = result.reports.length > 0;
+      } catch (error) {
+        if (error.status === 401) showLogin();
+      }
     }
 
     function date(value) {
@@ -295,9 +356,11 @@
       if (playersPanel.hidden || document.visibilityState !== 'visible') return;
       if (document.activeElement === document.getElementById('search')) return;
       loadPlayers();
+      loadReports();
     }, 30_000);
     loadMore.addEventListener('click', () => loadPlayers(true));
     document.getElementById('refresh').addEventListener('click', loadPlayers);
+    document.getElementById('refresh-reports').addEventListener('click', loadReports);
     logout.addEventListener('click', async () => {
       try { await api('/api/admin/logout', { method: 'POST' }); } catch { /* Session may have expired. */ }
       showLogin();

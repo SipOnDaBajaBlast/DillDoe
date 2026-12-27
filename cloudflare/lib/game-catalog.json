@@ -89,7 +89,6 @@
     "games/BattleCats.html",
     "games/HumanFallFlat.html",
     "games/PixelGun3D.html",
-    "games/BitLife.html",
     "games/GladioMori.html",
     "games/Township.html"
   ],
@@ -98,7 +97,6 @@
     "games/BattleCats.html",
     "games/BeeSwarm.html",
     "games/BeforeClose.html",
-    "games/BitLife.html",
     "games/BloonsTD6.html",
     "games/Bowmasters.html",
     "games/BrickRigs.html",
@@ -160,7 +158,9 @@
     "games/WorldBox.html",
     "games/WTKL.html",
     "games/YandereSimulator.html",
-    "games/nyan-cat.html"
+    "games/nyan-cat.html",
+    "games/StartupCompany.html",
+    "games/AODDefense.html"
   ],
   "games": {
     "angrygirds": {
@@ -32747,56 +32747,6 @@
         "index.html": 12951
       }
     },
-    "bitlife": {
-      "mode": "raw",
-      "repo": "AlexBoops/bitlife-port",
-      "sha": "cb1994893bf36ecff2c0f0248899c4219fa1d314",
-      "files": {
-        "coi-serviceworker.js": 4211,
-        "index.data.part1": 19922944,
-        "index.data.part10": 19922944,
-        "index.data.part11": 19922944,
-        "index.data.part12": 19922944,
-        "index.data.part13": 19922944,
-        "index.data.part14": 19922944,
-        "index.data.part15": 19922944,
-        "index.data.part16": 19922944,
-        "index.data.part17": 19922944,
-        "index.data.part18": 19922944,
-        "index.data.part19": 19922944,
-        "index.data.part2": 19922944,
-        "index.data.part20": 10457703,
-        "index.data.part3": 19922944,
-        "index.data.part4": 19922944,
-        "index.data.part5": 19922944,
-        "index.data.part6": 19922944,
-        "index.data.part7": 19922944,
-        "index.data.part8": 19922944,
-        "index.data.part9": 19922944,
-        "index.html": 70187,
-        "index.js": 418669,
-        "index.wasm.part1": 19922944,
-        "index.wasm.part10": 19922944,
-        "index.wasm.part11": 19922944,
-        "index.wasm.part12": 19922944,
-        "index.wasm.part13": 19922944,
-        "index.wasm.part14": 19922944,
-        "index.wasm.part15": 19922944,
-        "index.wasm.part16": 19922944,
-        "index.wasm.part17": 19922944,
-        "index.wasm.part18": 19922944,
-        "index.wasm.part19": 6808742,
-        "index.wasm.part2": 19922944,
-        "index.wasm.part3": 19922944,
-        "index.wasm.part4": 19922944,
-        "index.wasm.part5": 19922944,
-        "index.wasm.part6": 19922944,
-        "index.wasm.part7": 19922944,
-        "index.wasm.part8": 19922944,
-        "index.wasm.part9": 19922944,
-        "parts.json": 307
-      }
-    },
     "gladio-mori": {
       "mode": "raw",
       "repo": "Down1oads/GladioMoriPort",
@@ -33942,47 +33892,6 @@
         "Content/part000.bin": 228877,
         "TemplateData/style.css": 656,
         "index.html": 3619
-      }
-    },
-    "mkw": {
-      "mode": "raw",
-      "repo": "4Sakens/mkw-web",
-      "sha": "ce641af6d74e628f5ee98a76ce2faec8c851deb8",
-      "directory": "docs/",
-      "entry": "play.html",
-      "lfsFiles": [
-        "play/WiiCompiled.wasm",
-        "play/WiiCompiled-safe.wasm"
-      ],
-      "files": {
-        "blobs/StaticR.bin": 4933744,
-        "blobs/_ctors.bin": 192,
-        "blobs/_data.bin": 293536,
-        "blobs/_dtors.bin": 32,
-        "blobs/_init.bin": 9312,
-        "blobs/_rodata.bin": 78880,
-        "blobs/_sdata.bin": 5056,
-        "blobs/_sdata2.bin": 8608,
-        "blobs/_text.bin": 2349696,
-        "blobs/extab.bin": 1472,
-        "blobs/extabindex.bin": 2208,
-        "coi-register.js": 1021,
-        "dl-worker.js": 17312,
-        "game-data-core.tar.index.json": 112801,
-        "game-manifest.json": 110269,
-        "import.html": 6156,
-        "index.html": 1776,
-        "loader.js": 3663,
-        "patches/files/Scene/UI/Title_U.szs": 307162,
-        "play.html": 22714,
-        "play/WiiCompiled-safe.js": 367363,
-        "play/WiiCompiled-safe.wasm": 132243746,
-        "play/WiiCompiled.js": 271818,
-        "play/WiiCompiled.wasm": 115985924,
-        "play/cacert.pem": 188900,
-        "play/dsp_coef.bin": 4096,
-        "play/initial_pipeline_cache.db": 4567040,
-        "sw.js": 3760
       }
     },
     "scosw": {

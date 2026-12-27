@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/site-theme.css?v=6">
-  <link rel="stylesheet" href="/assets/store.css?v=2">
+  <link rel="stylesheet" href="/assets/store.css?v=3">
 </head>
 <body class="store-body">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -133,16 +133,16 @@
           </div>
         </article>
         <article class="hero-slide" data-hero-slide aria-hidden="true">
-          <img class="hero-art" src="/assets/game-thumbnails/mario-kart-wii.webp" alt="" style="--hero-pos: 50% 50%" width="640" height="400" loading="lazy" decoding="async">
+          <img class="hero-art" src="/assets/hero-cuphead.jpg" alt="" style="--hero-pos: 50% 50%" width="1920" height="620" loading="lazy" decoding="async">
           <div class="hero-scrim"></div>
           <div class="hero-content">
-            <span class="hero-kicker">Racing classic</span>
-            <h2 class="hero-title">Mario Kart Wii</h2>
-            <p class="hero-desc">Tear around Mushroom Kingdom tracks, grab items and settle the rivalry. Works best in Chrome or Edge on a computer.</p>
-            <div class="hero-tags"><span>Racing</span><span>Party</span><span>Classic</span></div>
+            <span class="hero-kicker">Run-and-gun classic</span>
+            <h2 class="hero-title">Cuphead</h2>
+            <p class="hero-desc">Team up with Mugman and blast through a hand-drawn world of boss fights, run-and-gun stages and old-school cartoons.</p>
+            <div class="hero-tags"><span>Platformer</span><span>Run and gun</span><span>Co-op</span></div>
             <div class="hero-actions">
-              <a class="btn btn-primary btn-lg" href="/games/MarioKartWii-play.html">Play now</a>
-              <a class="btn btn-ghost btn-lg" href="/game/MarioKartWii.html">Game details</a>
+              <a class="btn btn-primary btn-lg" href="/games/Cuphead-play.html">Play now</a>
+              <a class="btn btn-ghost btn-lg" href="/game/Cuphead.html">Game details</a>
             </div>
           </div>
         </article>
@@ -154,7 +154,7 @@
           <button class="hero-dot" type="button" data-hero-dot="1" aria-label="Show Superliminal" aria-current="false"></button>
           <button class="hero-dot" type="button" data-hero-dot="2" aria-label="Show FNAF: Into the Pit" aria-current="false"></button>
           <button class="hero-dot" type="button" data-hero-dot="3" aria-label="Show WEBFISHING" aria-current="false"></button>
-          <button class="hero-dot" type="button" data-hero-dot="4" aria-label="Show Mario Kart Wii" aria-current="false"></button>
+          <button class="hero-dot" type="button" data-hero-dot="4" aria-label="Show Cuphead" aria-current="false"></button>
         </div>
       </div>
 
@@ -181,14 +181,31 @@
             <span class="feature-text"><strong>WEBFISHING</strong><small>Casual · Cozy multiplayer</small></span>
           </button>
           <button class="feature-item" type="button" data-hero-to="4">
-            <img src="/assets/game-thumbnails/mario-kart-wii.webp" alt="" loading="lazy" decoding="async">
-            <span class="feature-text"><strong>Mario Kart Wii</strong><small>Racing · Party</small></span>
+            <img src="/assets/game-thumbnails/cuphead.jpg" alt="" loading="lazy" decoding="async">
+            <span class="feature-text"><strong>Cuphead</strong><small>Platformer · Run and gun</small></span>
           </button>
         </div>
         <div class="hero-side-foot">
           <a class="section-link" href="/games.html">Browse all 134 games <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 2.3 8 3.7 11.3 7H2v2h9.3L8 12.3l1.3 1.4L15 8l-5.7-5.7Z"/></svg></a>
         </div>
       </aside>
+    </div>
+  </section>
+
+  <!-- GAME OF THE DAY -->
+  <section class="section shell" aria-label="Game of the day">
+    <div class="daily-pick panel" data-daily-pick hidden>
+      <div class="daily-art"><img data-daily-image src="" alt="" width="460" height="215" loading="lazy" decoding="async"></div>
+      <div class="daily-copy">
+        <span class="kicker">Game of the day</span>
+        <h2 class="daily-title" data-daily-title>—</h2>
+        <p class="daily-meta"><span class="daily-cat" data-daily-category>—</span><span aria-hidden="true">·</span><span>A new pick every day</span></p>
+        <div class="daily-actions">
+          <a class="btn btn-primary" data-daily-play href="/games.html">Play now</a>
+          <a class="btn btn-ghost" data-daily-details href="/games.html">Game details</a>
+          <button type="button" class="btn btn-ghost" data-surprise-me><span aria-hidden="true">🎲</span> Surprise me</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -223,9 +240,9 @@
         <div class="capsule-art"><img src="/assets/game-thumbnails/webfishing.webp" alt="WEBFISHING cover art" loading="lazy" decoding="async"><span class="capsule-badge">Cozy co-op</span></div>
         <div class="capsule-body"><span class="capsule-title">WEBFISHING</span><span class="capsule-meta"><span class="capsule-cat">Casual</span><span class="capsule-play">Play free →</span></span></div>
       </a>
-      <a class="capsule-card" href="/game/MarioKartWii.html">
-        <div class="capsule-art"><img src="/assets/game-thumbnails/mario-kart-wii.webp" alt="Mario Kart Wii cover art" loading="lazy" decoding="async"><span class="capsule-badge">Fan favorite</span></div>
-        <div class="capsule-body"><span class="capsule-title">Mario Kart Wii</span><span class="capsule-meta"><span class="capsule-cat">Racing</span><span class="capsule-play">Play free →</span></span></div>
+      <a class="capsule-card" href="/game/Cuphead.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/cuphead.jpg" alt="Cuphead cover art" loading="lazy" decoding="async"><span class="capsule-badge">Run and gun</span></div>
+        <div class="capsule-body"><span class="capsule-title">Cuphead</span><span class="capsule-meta"><span class="capsule-cat">Platformer</span><span class="capsule-play">Play free →</span></span></div>
       </a>
       <a class="capsule-card" href="/game/HotlineMiami.html">
         <div class="capsule-art"><img src="/assets/game-thumbnails/hotline-miami.jpg" alt="Hotline Miami cover art" loading="lazy" decoding="async"><span class="capsule-badge">Fast-paced</span></div>
@@ -270,7 +287,7 @@
         <span class="category-desc">Think outside the room</span>
       </a>
       <a class="category-tile" href="/games.html?category=Racing">
-        <img src="/assets/game-thumbnails/mario-kart-wii.webp" alt="" loading="lazy" decoding="async">
+        <img src="/assets/game-thumbnails/garfieldkart.jpg" alt="" loading="lazy" decoding="async">
         <span class="category-arrow"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 2.3 8 3.7 11.3 7H2v2h9.3L8 12.3l1.3 1.4L15 8l-5.7-5.7Z"/></svg></span>
         <span class="category-name">Racing</span>
         <span class="category-desc">Karts, laps and rivalries</span>
@@ -331,9 +348,9 @@
         <div class="capsule-art"><img src="/assets/game-thumbnails/smash.jpg" alt="Smash Bros N64 cover art" loading="lazy" decoding="async"><span class="capsule-badge">N64 classic</span></div>
         <div class="capsule-body"><span class="capsule-title">Smash Bros N64</span><span class="capsule-meta"><span class="capsule-cat">Fighting</span><span class="capsule-play">Play free →</span></span></div>
       </a>
-      <a class="capsule-card" href="/game/MarioKart64.html">
-        <div class="capsule-art"><img src="/assets/game-thumbnails/mario-kart-64.jpg" alt="Mario Kart 64 cover art" loading="lazy" decoding="async"><span class="capsule-badge">Split-screen</span></div>
-        <div class="capsule-body"><span class="capsule-title">Mario Kart 64</span><span class="capsule-meta"><span class="capsule-cat">Racing</span><span class="capsule-play">Play free →</span></span></div>
+      <a class="capsule-card" href="/game/Tf2.html">
+        <div class="capsule-art"><img src="/assets/game-thumbnails/tf2.jpg" alt="Team Fortress 2 cover art" loading="lazy" decoding="async"><span class="capsule-badge">Team shooter</span></div>
+        <div class="capsule-body"><span class="capsule-title">Team Fortress 2</span><span class="capsule-meta"><span class="capsule-cat">Shooter</span><span class="capsule-play">Play free →</span></span></div>
       </a>
     </div>
   </section>
@@ -496,6 +513,7 @@
 <audio id="musicWeezer" src="/Weezer%20-%20Across%20The%20Sea.mp3" loop preload="none"></audio>
 <audio id="musicFrutiger" src="/%D8%B2%DB%8C%DA%A9%20-%20Frutiger%20Aero.m4a" loop preload="none"></audio>
 <script src="/assets/store.js?v=1"></script>
+<script src="/assets/picks.js?v=1" defer></script>
 <script src="/assets/popunder.js?v=1" defer></script>
 </body>
 </html>

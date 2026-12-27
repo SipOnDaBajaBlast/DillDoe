@@ -1,0 +1,60 @@
+name: Check game health
+
+# Light weekly check that every game on the live site still opens: the play page or
+# launcher, the wrapper/iframe/redirect pages they open, the guide page, the local
+# images they use, and the 404 handler. A failed run uploads a report and opens (or
+# updates) one tracking issue with the details.
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: game-health
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check every game page
+        run: node cloudflare/check-game-health.mjs --origin https://dilldoe-games.pages.dev --json game-health-report.json --summary game-health-summary.md
+
+      - name: Upload the health report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-health-report
+          path: |
+            game-health-report.json
+            game-health-summary.md
+          if-no-files-found: ignore
+
+      - name: Open or update the tracking issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          title="Game health check failed"
+          body="$(cat game-health-summary.md 2>/dev/null || echo 'The game health check failed. See the workflow run for details.')"
+          existing=$(gh issue list --state open --limit 100 --json number,title --jq '.[] | select(.title == "'"$title"'") | .number' | head -n 1)
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

@@ -2,6 +2,12 @@
 
 This deployment serves the original game library and its embedded games at one origin. The website address can use `pages.dev` or a custom domain. Game downloads are streamed from the existing GitHub repositories and releases through the same website origin.
 
+## Added browser games and health checks
+
+- **Startup Company** and **Army of Darkness Defense** are browser ports published as their own Pages projects, `dilldoe-startup-company` and `dilldoe-aod-defense`. Pushing to `App` runs `.github/workflows/startup-company.yml` and `.github/workflows/aod-defense.yml`, which download the commits pinned in `startup-company-pin.txt` and `aod-defense-pin.txt`, prepare the files with `cloudflare/prepare-port.mjs`, deploy the projects and check the live copies. The wrappers `games/StartupCompany.html` and `games/AODDefense.html` embed those projects, so both stay in `mainIsolation` in `lib/game-catalog.json`; each project's `_headers` file sends the isolation headers.
+- **Drunken Goddess Reflux** (`games/PukeyGoddess.html`) sends players directly to the author's Worker at `https://pukey-goddess-shot-trick.hikarilong.workers.dev/` instead of using an iframe, because the game needs top-level cross-origin isolation and WebGPU. The stub uses the `unneeded` isolation meta marker and is not in `mainIsolation`.
+- **Health check.** `.github/workflows/game-health.yml` runs `cloudflare/check-game-health.mjs` every Monday and on demand. It checks every game card target, guide page, local image and the launcher pages they open (same-site wrappers and ports plus `*.pages.dev` and `*.workers.dev` projects such as the Startup Company, Army of Darkness Defense and Drunken Goddess Reflux hosts), plus the root `404.html` handling of unknown paths. Third-party game hosts are skipped so bot protection does not cause false alarms. When something fails it uploads the JSON and Markdown reports and opens or comments on a GitHub issue. It reports problems only; it does not hide games. The report endpoint, port preparation and health script have tests in `report-api.test.mjs`, `prepare-port.test.mjs` and `game-health.test.mjs`.
+
 ## Updating your website
 
 Edit your usual website files on the **App** branch of **MagiczLunchly/DillDoe**: `games.html` for the game library, `index.html` for the home page, and files in `games/` for individual game pages. Saving a change on GitHub or pushing a commit automatically builds and publishes the site at **https://dilldoe-games.pages.dev/**. The **Actions → Update website** page shows progress and any errors. Publishing normally takes a few minutes. You can also use **Run workflow** there to publish again.
@@ -36,11 +42,12 @@ npx wrangler d1 execute dilldoe-players --remote --file migrations/0002_player_n
 npx wrangler d1 execute dilldoe-players --remote --file migrations/0003_player_name_reset.sql
 npx wrangler d1 execute dilldoe-players --remote --file migrations/0004_player_theme.sql
 npx wrangler d1 execute dilldoe-players --remote --file migrations/0005_player_game_activity.sql
+npx wrangler d1 execute dilldoe-players --remote --file migrations/0006_game_reports.sql
 ```
 
 In Cloudflare, open **Workers & Pages → dilldoe-games → Settings → Bindings**. Add a production D1 binding named `PLAYER_DB` and select `dilldoe-players`. Under **Settings → Variables and Secrets**, add `PLAYER_ADMIN_PASSWORD` as a secret with a strong, unique password. Save and redeploy so the Worker receives the binding and secret. Do not put the password in GitHub, HTML, or JavaScript.
 
-After the binding is active, visit `/players-admin.html`, sign in with that password, search player names, then use **Ban** or **Unban**. Admin sessions expire after 12 hours; repeated failed sign-ins are temporarily rate-limited. The registry stores the chosen name, the previous name, browser ID, join/last-active times, ban state, the last library theme the player selected, the last game they opened, and per-game playtime used for their most-played game. A player can create another browser profile by clearing cookies or switching browsers, so this is site moderation rather than verified real-world identity.
+After the binding is active, visit `/players-admin.html`, sign in with that password, search player names, then use **Ban** or **Unban**. **Game reports** lists the "Not loading?" reports players send from play pages: time, game, problem and optional note. Admin sessions expire after 12 hours; repeated failed sign-ins are temporarily rate-limited. The registry stores the chosen name, the previous name, browser ID, join/last-active times, ban state, the last library theme the player selected, the last game they opened, and per-game playtime used for their most-played game. A player can create another browser profile by clearing cookies or switching browsers, so this is site moderation rather than verified real-world identity.
 
 For local builds, run `npm ci` and `npm run build` inside this directory. The output is `dist`. For a manual deployment, run `npm run deploy` after authenticating with Cloudflare.
 

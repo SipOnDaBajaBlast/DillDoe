@@ -74,6 +74,12 @@ function cleanBanMessage(value) {
   return message || null;
 }
 
+function cleanReportDetails(value) {
+  if (typeof value !== 'string') return null;
+  const details = value.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+  return details || null;
+}
+
 function sameOrigin(request) {
   const origin = request.headers.get('Origin');
   if (!origin) return false;
@@ -119,6 +125,24 @@ async function migratePlayerSchema(env) {
   `).run();
   await env.PLAYER_DB.prepare(
     'CREATE TABLE IF NOT EXISTS player_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)'
+  ).run();
+  await env.PLAYER_DB.prepare(`
+    CREATE TABLE IF NOT EXISTS game_reports (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      game TEXT NOT NULL,
+      game_title TEXT,
+      problem TEXT NOT NULL,
+      details TEXT,
+      player_id TEXT,
+      ip_hash TEXT,
+      created_at INTEGER NOT NULL
+    )
+  `).run();
+  await env.PLAYER_DB.prepare(
+    'CREATE INDEX IF NOT EXISTS game_reports_created_at ON game_reports (created_at DESC, id DESC)'
+  ).run();
+  await env.PLAYER_DB.prepare(
+    'CREATE INDEX IF NOT EXISTS game_reports_ip_hash ON game_reports (ip_hash, created_at)'
   ).run();
   const applied = await env.PLAYER_DB.prepare(
     "SELECT value FROM player_meta WHERE key = 'name_version'"
@@ -235,6 +259,14 @@ async function adminApi(request, env, url) {
     await env.PLAYER_DB.prepare('DELETE FROM admin_sessions WHERE session_hash = ?').bind(sessionHash).run();
     return json({ ok: true }, 200, { 'Set-Cookie': setCookie(ADMIN_COOKIE, '', 0) });
   }
+  if (url.pathname === '/api/admin/reports' && request.method === 'GET') {
+    const limit = Math.min(200, Math.max(1, Number(url.searchParams.get('limit')) || 100));
+    const rows = await env.PLAYER_DB.prepare(`
+      SELECT id, game, game_title, problem, details, player_id, created_at
+      FROM game_reports ORDER BY created_at DESC, id DESC LIMIT ?
+    `).bind(limit).all();
+    return json({ reports: rows.results || [] });
+  }
   if (url.pathname === '/api/admin/players' && request.method === 'GET') {
     const query = (url.searchParams.get('q') || '').trim().slice(0, 80);
     const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 50));
@@ -318,6 +350,32 @@ export async function playerRegistry(request, env) {
     const response = json({ games }, 200, { 'Cache-Control': 'public, max-age=600' });
     if (cache) await cache.put(key, response.clone());
     return response;
+  }
+  if (url.pathname === '/api/player/report') {
+    if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405, { Allow: 'POST' });
+    if (!sameOrigin(request)) return json({ error: 'Request rejected.' }, 403);
+    const body = await bodyJson(request);
+    const game = cleanGame(body?.game);
+    if (!game) return json({ error: 'Choose a valid game.' }, 400);
+    if (!['not-loading', 'stuck-loading', 'controls', 'other'].includes(body?.problem)) {
+      return json({ error: 'Choose what went wrong.' }, 400);
+    }
+    if (body.details !== undefined && typeof body.details !== 'string') {
+      return json({ error: 'Choose valid details.' }, 400);
+    }
+    const details = cleanReportDetails(body.details);
+    const title = cleanGameTitle(body.title);
+    const ipHash = await sha256(request.headers.get('CF-Connecting-IP') || 'unknown');
+    const recent = await env.PLAYER_DB.prepare(
+      'SELECT COUNT(*) AS count FROM game_reports WHERE ip_hash = ? AND created_at > ?'
+    ).bind(ipHash, Date.now() - 10 * 60 * 1000).first();
+    if (Number(recent?.count) >= 8) return json({ error: 'Too many reports. Try again in a few minutes.' }, 429);
+    const playerId = cookieValue(request, PLAYER_COOKIE);
+    const validPlayerId = /^[0-9a-f-]{36}$/i.test(playerId) ? playerId : null;
+    await env.PLAYER_DB.prepare(
+      'INSERT INTO game_reports (game, game_title, problem, details, player_id, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    ).bind(game, title, body.problem, details, validPlayerId, ipHash, Date.now()).run();
+    return json({ ok: true }, 201);
   }
   if (url.pathname === '/api/player/playtime') {
     if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405, { Allow: 'POST' });

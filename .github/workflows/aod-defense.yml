@@ -1,0 +1,144 @@
+name: Update Army of Darkness Defense
+
+# Army of Darkness Defense's browser port ships a single WebAssembly runtime split
+# across parts, plus its asset pack and intro video. This workflow downloads the
+# pinned commit, keeps only the files the game needs (dropping the Google Docs
+# spoof page and the unused raw intro video), adds the isolation headers the
+# DillDoe wrapper needs, deploys it to its own Pages project and checks the live copy.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [App]
+    paths:
+      - '.github/workflows/aod-defense.yml'
+      - 'aod-defense-pin.txt'
+      - 'cloudflare/prepare-port.mjs'
+      - 'games/AODDefense.html'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aod-defense-production
+  cancel-in-progress: false
+
+env:
+  PAGES_PROJECT: dilldoe-aod-defense
+  UPSTREAM: AlexBoops/AOD-Defense-Port
+  DIST: dist-aod-defense
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Read the pinned revision
+        id: pin
+        run: echo "sha=$(tr -d '[:space:]' < aod-defense-pin.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Download the pinned port
+        run: |
+          set -euo pipefail
+          curl -fsSL -o port.tar.gz "https://codeload.github.com/$UPSTREAM/tar.gz/${{ steps.pin.outputs.sha }}"
+          rm -rf port "$DIST"
+          mkdir port
+          tar -xzf port.tar.gz -C port --strip-components=1
+          du -sh port
+
+      - name: Prepare the static site
+        run: |
+          set -euo pipefail
+          node cloudflare/prepare-port.mjs aod-defense port "$DIST"
+          test -f "$DIST/index.html"
+          test -f "$DIST/rt.js"
+          test -f "$DIST/game.js"
+          test -f "$DIST/game.wasm.part1"
+          test -f "$DIST/assets.pack.part3"
+          test ! -e "$DIST/single.html"
+          test ! -e "$DIST/raw"
+          grep -q 'rt.js' "$DIST/index.html"
+          grep -q 'Cross-Origin-Resource-Policy: cross-origin' "$DIST/_headers"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: cloudflare/package-lock.json
+
+      - name: Install deploy tooling
+        working-directory: cloudflare
+        run: npm ci
+
+      - name: Ensure the Pages project exists
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          const account = '7d0845823ccbb7316078275c24c2658c';
+          const base = `https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects`;
+          const headers = {Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`, 'Content-Type': 'application/json'};
+          const name = 'dilldoe-aod-defense';
+          const current = await fetch(`${base}/${name}`, {headers, signal: AbortSignal.timeout(30000)});
+          const existing = await current.json();
+          if (current.ok && existing.success) console.log(`${name} is available.`);
+          else if (current.status === 404 || existing.errors?.some(error => error.code === 8000007)) {
+            const created = await fetch(base, {method: 'POST', headers, body: JSON.stringify({name, production_branch: 'main'}), signal: AbortSignal.timeout(30000)});
+            const result = await created.json();
+            if (!created.ok || !result.success) throw new Error('Cloudflare project creation failed: ' + JSON.stringify(result.errors));
+            console.log(`Created ${name}.pages.dev.`);
+          } else throw new Error('Cloudflare project check failed: ' + JSON.stringify(existing.errors));
+          NODE
+
+      - name: Publish Army of Darkness Defense
+        working-directory: cloudflare
+        run: npx wrangler pages deploy "../$DIST" --project-name "$PAGES_PROJECT" --branch main --commit-hash "$GITHUB_SHA"
+        env:
+          CLOUDFLARE_ACCOUNT_ID: 7d0845823ccbb7316078275c24c2658c
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+
+      - name: Check the published game
+        run: |
+          set -euo pipefail
+          origin="https://$PAGES_PROJECT.pages.dev"
+          fetch() {
+            local url=$1 out=${2:-/dev/null}
+            for attempt in 1 2 3 4 5 6 7 8 9 10; do
+              if curl -fsS -o "$out" -m 180 "$url"; then return 0; fi
+              sleep 15
+            done
+            return 1
+          }
+          head_ok() {
+            local url=$1
+            for attempt in 1 2 3 4 5 6 7 8 9 10; do
+              code=$(curl -sS -I -o /dev/null -m 60 -w '%{http_code}' "$url" || true)
+              if [ "$code" = "200" ]; then return 0; fi
+              sleep 15
+            done
+            return 1
+          }
+          fetch "$origin/" /tmp/aod-index.html
+          grep -q 'rt.js' /tmp/aod-index.html
+          grep -q 'AOD_ST' /tmp/aod-index.html
+          fetch "$origin/rt.js"
+          fetch "$origin/game.js"
+          head_ok "$origin/game.wasm.part1"
+          head_ok "$origin/assets.pack.part1"
+          head_ok "$origin/image.bin.part1"
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if curl -fsS -m 60 -D /tmp/aod-headers.txt -o /dev/null "$origin/"; then
+              grep -qi '^cross-origin-opener-policy: same-origin' /tmp/aod-headers.txt && grep -qi '^cross-origin-embedder-policy: require-corp' /tmp/aod-headers.txt && grep -qi '^cross-origin-resource-policy: cross-origin' /tmp/aod-headers.txt && break
+            fi
+            sleep 15
+            [ "$attempt" -lt 10 ]
+          done
+          grep -qi '^cross-origin-opener-policy: same-origin' /tmp/aod-headers.txt
+          grep -qi '^cross-origin-embedder-policy: require-corp' /tmp/aod-headers.txt
+          grep -qi '^cross-origin-resource-policy: cross-origin' /tmp/aod-headers.txt
+          echo "The Army of Darkness Defense page, runtime, data parts and isolation headers all serve."

@@ -1,0 +1,130 @@
+name: Update Startup Company
+
+# Startup Company's browser port is a self-contained static site (about 210 MB of
+# scripts, sounds and art, all files under Cloudflare Pages' limits). This workflow
+# downloads the pinned commit, removes the Google Docs spoof page, prepares the
+# isolation headers the DillDoe wrapper needs, deploys the port to its own Pages
+# project and checks the live copy.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [App]
+    paths:
+      - '.github/workflows/startup-company.yml'
+      - 'startup-company-pin.txt'
+      - 'cloudflare/prepare-port.mjs'
+      - 'games/StartupCompany.html'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: startup-company-production
+  cancel-in-progress: false
+
+env:
+  PAGES_PROJECT: dilldoe-startup-company
+  UPSTREAM: AlexBoops/Startup-Company-Port
+  DIST: dist-startup-company
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Read the pinned revision
+        id: pin
+        run: echo "sha=$(tr -d '[:space:]' < startup-company-pin.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Download the pinned port
+        run: |
+          set -euo pipefail
+          curl -fsSL -o port.tar.gz "https://codeload.github.com/$UPSTREAM/tar.gz/${{ steps.pin.outputs.sha }}"
+          rm -rf port "$DIST"
+          mkdir port
+          tar -xzf port.tar.gz -C port --strip-components=1
+          du -sh port
+
+      - name: Prepare the static site
+        run: |
+          set -euo pipefail
+          node cloudflare/prepare-port.mjs startup-company port "$DIST"
+          test -f "$DIST/index.html"
+          test -f "$DIST/web-shim.js"
+          test -f "$DIST/dest/game.min.js"
+          test ! -e "$DIST/single.html"
+          grep -q 'web-shim.js' "$DIST/index.html"
+          grep -q '<title>Startup Company</title>' "$DIST/index.html"
+          grep -q 'Cross-Origin-Resource-Policy: cross-origin' "$DIST/_headers"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: cloudflare/package-lock.json
+
+      - name: Install deploy tooling
+        working-directory: cloudflare
+        run: npm ci
+
+      - name: Ensure the Pages project exists
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          const account = '7d0845823ccbb7316078275c24c2658c';
+          const base = `https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects`;
+          const headers = {Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`, 'Content-Type': 'application/json'};
+          const name = 'dilldoe-startup-company';
+          const current = await fetch(`${base}/${name}`, {headers, signal: AbortSignal.timeout(30000)});
+          const existing = await current.json();
+          if (current.ok && existing.success) console.log(`${name} is available.`);
+          else if (current.status === 404 || existing.errors?.some(error => error.code === 8000007)) {
+            const created = await fetch(base, {method: 'POST', headers, body: JSON.stringify({name, production_branch: 'main'}), signal: AbortSignal.timeout(30000)});
+            const result = await created.json();
+            if (!created.ok || !result.success) throw new Error('Cloudflare project creation failed: ' + JSON.stringify(result.errors));
+            console.log(`Created ${name}.pages.dev.`);
+          } else throw new Error('Cloudflare project check failed: ' + JSON.stringify(existing.errors));
+          NODE
+
+      - name: Publish Startup Company
+        working-directory: cloudflare
+        run: npx wrangler pages deploy "../$DIST" --project-name "$PAGES_PROJECT" --branch main --commit-hash "$GITHUB_SHA"
+        env:
+          CLOUDFLARE_ACCOUNT_ID: 7d0845823ccbb7316078275c24c2658c
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+
+      - name: Check the published game
+        run: |
+          set -euo pipefail
+          origin="https://$PAGES_PROJECT.pages.dev"
+          fetch() {
+            local url=$1 out=${2:-/dev/null}
+            for attempt in 1 2 3 4 5 6 7 8 9 10; do
+              if curl -fsS -o "$out" -m 180 "$url"; then return 0; fi
+              sleep 15
+            done
+            return 1
+          }
+          fetch "$origin/" /tmp/startup-index.html
+          grep -q 'web-shim.js' /tmp/startup-index.html
+          fetch "$origin/web-shim.js"
+          fetch "$origin/dest/game.min.js"
+          fetch "$origin/images/logo.png"
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if curl -fsS -m 60 -D /tmp/startup-headers.txt -o /dev/null "$origin/"; then
+              grep -qi '^cross-origin-opener-policy: same-origin' /tmp/startup-headers.txt && grep -qi '^cross-origin-embedder-policy: require-corp' /tmp/startup-headers.txt && grep -qi '^cross-origin-resource-policy: cross-origin' /tmp/startup-headers.txt && break
+            fi
+            sleep 15
+            [ "$attempt" -lt 10 ]
+          done
+          grep -qi '^cross-origin-opener-policy: same-origin' /tmp/startup-headers.txt
+          grep -qi '^cross-origin-embedder-policy: require-corp' /tmp/startup-headers.txt
+          grep -qi '^cross-origin-resource-policy: cross-origin' /tmp/startup-headers.txt
+          echo "The Startup Company page, scripts, art and isolation headers all serve."

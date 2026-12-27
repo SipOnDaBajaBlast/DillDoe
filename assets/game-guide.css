@@ -184,6 +184,8 @@ html[data-theme="hub"] .play-tools button:hover { color: var(--st-accent-ink); }
 .play-tools button span { font-size: 17px; line-height: 1; }
 .play-tools a { color: var(--st-link); font-weight: 600; text-decoration: none; }
 .play-tools a:hover { text-decoration: underline; }
+.play-tools .play-report { margin-left: auto; }
+@media (max-width: 520px) { .play-tools .play-report { margin-left: 0; } }
 .play-note { margin: 0; color: var(--st-muted); font-size: 12.5px; line-height: 1.55; }
 
 .play-controls { padding: 22px 26px; }
@@ -246,5 +248,65 @@ html[data-theme="hub"] .play-controls kbd, html[data-theme="weezer"] .play-contr
   .play-controls ul { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .guide-play, .more-card, .play-tools button { transition: none !important; }
+  .guide-play, .more-card, .play-tools button, .shot-grid img { transition: none !important; }
+}
+
+/* ---------- Official screenshot strip ---------- */
+.app-shots-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; margin-bottom: 12px; }
+.app-shots-head h2 { margin: 0; }
+.app-shots-head span { color: var(--st-muted); font-size: 11.5px; line-height: 1.4; }
+.shot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.shot-grid a {
+  position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #050a12;
+  border: 1px solid var(--st-border); border-radius: var(--st-card-art-radius); box-shadow: 0 8px 20px rgba(0, 0, 0, .22);
+}
+.shot-grid img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s ease; }
+.shot-grid a:hover img { transform: scale(1.04); }
+.shot-grid a:focus-visible { outline: 3px solid var(--st-focus); outline-offset: 3px; }
+html[data-theme="hub"] .shot-grid a, html[data-theme="weezer"] .shot-grid a, html[data-theme="cardboard"] .shot-grid a { border-radius: 0; }
+
+/* ---------- "Not loading?" report dialog ---------- */
+.report-dialog {
+  width: min(100% - 32px, 480px); max-height: calc(100vh - 32px); margin: auto; padding: 0; overflow: auto;
+  background: var(--st-panel-bg); color: var(--st-body-color); border: var(--st-panel-border);
+  border-radius: calc(var(--st-panel-radius) * .85); box-shadow: 0 26px 70px rgba(0, 0, 0, .42);
+}
+.report-dialog::backdrop { background: rgba(3, 8, 15, .64); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.report-form { display: flex; flex-direction: column; gap: 12px; padding: 24px 24px 20px; }
+.report-form h2 {
+  margin: 0; color: var(--st-body-color); font-family: var(--st-font-title); font-weight: var(--st-title-weight);
+  font-size: 28px; line-height: 1; letter-spacing: var(--st-heading-spacing); text-transform: var(--st-heading-transform);
+}
+.report-form > p { margin: 0; color: var(--st-muted); font-size: 13.5px; line-height: 1.55; }
+.report-form fieldset {
+  display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 12px 14px;
+  background: var(--st-surface-bg); border: var(--st-surface-border); border-radius: calc(var(--st-input-radius) * .85);
+}
+.report-form legend { padding: 0 6px; color: var(--st-muted); font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.report-form label { display: flex; align-items: flex-start; gap: 9px; color: var(--st-body-color); font-size: 13.5px; line-height: 1.4; cursor: pointer; }
+.report-form input[type="radio"] { margin: 2px 0 0; flex-shrink: 0; accent-color: var(--st-accent); }
+.report-form .report-details { flex-direction: column; gap: 6px; font-weight: 600; }
+.report-details span { color: var(--st-muted); font-size: 12px; font-weight: 500; }
+.report-details textarea {
+  width: 100%; min-height: 78px; resize: vertical; padding: 9px 11px;
+  background: var(--st-input-bg); color: var(--st-input-color); border: var(--st-input-border);
+  border-radius: var(--st-input-radius); box-shadow: var(--st-input-shadow);
+  font: 500 13.5px/1.45 var(--st-font-body);
+}
+.report-details textarea:focus { outline: none; border-color: var(--st-input-focus-border); box-shadow: var(--st-input-focus-shadow); }
+.report-status { min-height: 1.4em; margin: 0 !important; color: var(--st-muted); font-size: 12.5px !important; }
+.report-status.is-error { color: color-mix(in srgb, #e5484d 78%, var(--st-body-color)); }
+.report-status.is-ok { color: #2f9e6e; }
+.report-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+.report-actions .btn { min-height: 40px; }
+html[data-theme="hub"] .report-dialog, html[data-theme="hub"] .report-form fieldset, html[data-theme="hub"] .report-details textarea { border-radius: 0; }
+@media (max-width: 720px) {
+  .shot-grid { display: flex; gap: 10px; margin: 0 -4px; padding: 0 4px 6px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+  .shot-grid a { flex: 0 0 82%; scroll-snap-align: start; }
+}
+@media (max-width: 520px) {
+  .report-form { padding: 20px 16px 16px; }
+  .report-form h2 { font-size: 24px; }
+  .report-actions { flex-direction: column-reverse; }
+  .report-actions .btn { width: 100%; justify-content: center; }
 }

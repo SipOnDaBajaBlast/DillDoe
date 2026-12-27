@@ -14,8 +14,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/site-theme.css?v=6">
-  <link rel="stylesheet" href="/assets/store.css?v=2">
-  <link rel="stylesheet" href="/assets/game-guide.css?v=5">
+  <link rel="stylesheet" href="/assets/store.css?v=3">
+  <link rel="stylesheet" href="/assets/game-guide.css?v=6">
 </head>
 <body class="store-body">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -128,6 +128,7 @@
             <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4z"/></svg>
           </span>
         </label>
+        <button type="button" class="btn btn-ghost btn-sm surprise-btn" data-surprise-me title="Open a random game"><span aria-hidden="true">🎲</span> Surprise me</button>
       </div>
 
       <div class="library-results-head">
@@ -155,6 +156,30 @@
             <div class="game-title">Project Sekai</div>
         </a>
 
+        <!-- NEW: DRUNKEN GODDESS REFLUX -->
+        <a href="games/PukeyGoddess.html" class="game-card">
+            <div class="img-wrapper">
+                <img loading="eager" decoding="async" src="/assets/game-thumbnails/pukey-goddess.jpg" alt="Drunken Goddess Reflux">
+            </div>
+            <div class="game-title">Drunken Goddess Reflux</div>
+        </a>
+
+        <!-- NEW: STARTUP COMPANY -->
+        <a href="games/StartupCompany.html" class="game-card">
+            <div class="img-wrapper">
+                <img loading="eager" decoding="async" src="/assets/game-thumbnails/startup-company.jpg" alt="Startup Company">
+            </div>
+            <div class="game-title">Startup Company</div>
+        </a>
+
+        <!-- NEW: ARMY OF DARKNESS DEFENSE -->
+        <a href="games/AODDefense.html" class="game-card">
+            <div class="img-wrapper">
+                <img loading="eager" decoding="async" src="/assets/game-thumbnails/aod-defense.jpg" alt="Army of Darkness Defense">
+            </div>
+            <div class="game-title">Army of Darkness Defense</div>
+        </a>
+
         <a href="games/MinionRush.html" class="game-card">
             <div class="img-wrapper">
                 <img loading="lazy" decoding="async" src="/assets/game-thumbnails/minion-rush.webp" alt="Minion Rush">
@@ -166,12 +191,6 @@
                 <img loading="lazy" decoding="async" src="/assets/game-thumbnails/superliminal.webp" alt="Superliminal">
             </div>
             <div class="game-title">Superliminal</div>
-        </a>
-        <a href="games/MarioKartWii.html" class="game-card">
-            <div class="img-wrapper">
-                <img loading="lazy" decoding="async" src="/assets/game-thumbnails/mario-kart-wii.webp" alt="Mario Kart Wii">
-            </div>
-            <div class="game-title">Mario Kart Wii</div>
         </a>
         <a href="games/SCOSW.html" class="game-card">
             <div class="img-wrapper">
@@ -207,12 +226,6 @@
             <div class="game-title">Super Mario Sunshine</div>
         </a>
 
-            <a href="games/MarioKart64.html" class="game-card">
-            <div class="img-wrapper">
-                <img loading="lazy" decoding="async" src="/assets/game-thumbnails/mario-kart-64.jpg" alt="Mario Kart 64">
-            </div>
-            <div class="game-title">Mario Kart 64</div>
-        </a>
         <a href="games/SuperMarioOdyssey.html" class="game-card">
             <div class="img-wrapper">
                 <img loading="lazy" decoding="async" src="/assets/game-thumbnails/supermarioodyssey.jpg" alt="Super Mario Odyssey">
@@ -301,14 +314,6 @@
                 <img loading="lazy" decoding="async" src="/assets/game-thumbnails/pixelgun3d.webp" alt="Pixel Gun 3D">
             </div>
             <div class="game-title">Pixel Gun 3D</div>
-        </a>
-
-        <!-- BITLIFE -->
-        <a href="games/BitLife.html" class="game-card">
-            <div class="img-wrapper">
-                <img loading="lazy" decoding="async" src="/assets/game-thumbnails/bitlife.png" alt="BitLife">
-            </div>
-            <div class="game-title">BitLife</div>
         </a>
 
         <!-- GLADIO MORI -->
@@ -1166,6 +1171,7 @@
 <audio id="musicWeezer" src="/Weezer%20-%20Across%20The%20Sea.mp3" loop preload="none"></audio>
 <audio id="musicFrutiger" src="/%D8%B2%DB%8C%DA%A9%20-%20Frutiger%20Aero.m4a" loop preload="none"></audio>
 <script src="/assets/store.js?v=1"></script>
+<script src="/assets/picks.js?v=1" defer></script>
 <script src="/assets/library.js?v=2"></script>
 <script src="/assets/ad-slots.js?v=2" defer></script>
 <script src="/assets/popunder.js?v=1" defer></script>
