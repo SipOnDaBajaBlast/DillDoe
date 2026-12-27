@@ -26,10 +26,13 @@ for(const [game,entry]of Object.entries(catalog.games)){
  const candidates=[entry.entry||'index.html',Object.keys(entry.files).find(file=>isSecondaryFile(file)&&isSecondaryGameFile(game,file)&&isStatic(game,file)&&!(game==='halo-mobile'&&file==='game-download.json')),Object.keys(entry.files).find(file=>/\.wasm(?:\.(?:gz|br))?$/.test(file)&&isStatic(game,file))].filter(Boolean);
  for(const file of new Set(candidates)){
   if(!Object.hasOwn(entry.files,file)||!isStatic(game,file))continue;
-  const url=origin+'/ports/'+game+'/'+file.split('/').map(encodeURIComponent).join('/');
+  // WorldBox's wrapper loads every file straight from the game-files origin, so its whole port is checked there.
+  // Other games keep their HTML and scripts on the main origin and only redirect moved data files.
+  const livesOnDataOrigin=game==='worldfox';
+  const url=(livesOnDataOrigin?dataOrigin:origin)+'/ports/'+game+'/'+file.split('/').map(encodeURIComponent).join('/');
   const result=await fetch(url,{method:'HEAD',signal:AbortSignal.timeout(30000)});
   if(!result.ok)throw new Error('Static game check failed: '+game+'/'+file+' HTTP '+result.status);
-  if(isSecondaryFile(file)&&isSecondaryGameFile(game,file)&&(!result.url.startsWith(dataOrigin+'/')||result.headers.get('access-control-allow-origin')!=='*'))throw new Error('Static game CORS/redirect check failed: '+game+'/'+file);
+  if(isSecondaryGameFile(game,file)&&(livesOnDataOrigin||isSecondaryFile(file))&&(!result.url.startsWith(dataOrigin+'/')||result.headers.get('access-control-allow-origin')!=='*'))throw new Error('Static game CORS/redirect check failed: '+game+'/'+file);
   if(/\.wasm(?:\.(?:gz|br))?$/.test(file)&&!result.headers.get('content-type')?.includes('application/wasm'))throw new Error('WebAssembly MIME check failed: '+game+'/'+file);
   if(/\.(gz|br)$/.test(file)&&result.headers.get('content-encoding')!==file.split('.').at(-1))throw new Error('Compressed game encoding check failed: '+game+'/'+file);
   if(report.compressedFiles.includes('/ports/'+game+'/'+file)&&result.headers.get('content-encoding')!=='gzip')throw new Error('Static runtime gzip check failed: '+game+'/'+file);
