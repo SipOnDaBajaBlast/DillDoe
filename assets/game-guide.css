@@ -265,6 +265,8 @@ html[data-theme="hub"] .play-controls kbd, html[data-theme="weezer"] .play-contr
 .shot-grid a:focus-visible { outline: 3px solid var(--st-focus); outline-offset: 3px; }
 html[data-theme="hub"] .shot-grid a, html[data-theme="weezer"] .shot-grid a, html[data-theme="cardboard"] .shot-grid a { border-radius: 0; }
 
+.guide-report-line { margin: 14px 0 0; }
+
 /* ---------- "Not loading?" report dialog ---------- */
 .report-dialog {
   width: min(100% - 32px, 480px); max-height: calc(100vh - 32px); margin: auto; padding: 0; overflow: auto;

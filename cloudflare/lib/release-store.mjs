@@ -17,7 +17,7 @@ export function parseByteRange(value, size) {
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 export function createReleaseStore(release, packs, fetcher = fetch) {
-  if (!/^https:\/\/github\.com\/(?:(?:MagiczLunchly|SipOnDaBajaBlast)\/[^/]+|4Sakens\/mkw-web)\/releases\/download\/[^/]+\/$/.test(release)) throw new Error('Unexpected release');
+  if (!/^https:\/\/github\.com\/(?:MagiczLunchly|SipOnDaBajaBlast)\/[^/]+\/releases\/download\/[^/]+\/$/.test(release)) throw new Error('Unexpected release');
   const redirects = new Map();
   async function resolveLocation(pack) {
     let url=release + encodeURIComponent(pack.name);

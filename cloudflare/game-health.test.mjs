@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const run = promisify(execFile);
 const script = fileURLToPath(new URL('./check-game-health.mjs', import.meta.url));
-const guide = name => `<main class="app-page guide-page"><h1>${name}</h1></main>`;
+const guide = (name, play = `/games/${name}-play.html`) => `<main class="app-page guide-page"><h1>${name}</h1><a class="btn guide-play" href="${play}">Play now</a></main>`;
 const card = (href, title, image = '/assets/thumb.png') => `<a href="${href}" class="game-card"><div class="img-wrapper"><img src="${image}" alt=""></div><div class="game-title">${title}</div></a>`;
 
 async function serve(handler) {
@@ -55,7 +55,8 @@ test('game health check passes with wrapper, iframe and redirect targets and ski
     if (url === '/ports/good/') return html('<h1>Good game start page</h1>');
     if (url === '/games/Stub.html') return html('<meta http-equiv="refresh" content="0; url=/ports/stub/"><p>Opening…</p>');
     if (url === '/ports/stub/') return html('<h1>Stub game start page</h1>');
-    if (url === '/game/Good.html' || url === '/game/Stub.html') return html(guide('Guide'));
+    if (url === '/game/Good.html') return html(guide('Good', '/games/Good-play.html'));
+    if (url === '/game/Stub.html') return html(guide('Stub', '/games/Stub.html'));
     if (url === '/assets/thumb.png') { res.writeHead(200, { 'Content-Type': 'image/png' }); return res.end(Buffer.from('89504e470d0a1a0a', 'hex')); }
     res.writeHead(404, { 'Content-Type': 'text/html' });
     res.end('<main class="error-panel"><h1>Page not found</h1></main>');
@@ -76,13 +77,38 @@ test('game health check passes with wrapper, iframe and redirect targets and ski
   }
 });
 
+test('game health check flags a guide Play link that differs from the game card target', async () => {
+  const main = await serve((req, res) => {
+    const url = req.url.split('?')[0];
+    const html = (body, status = 200) => { res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(body); };
+    if (url === '/games.html') return html(card('/games/Direct.html', 'Direct'));
+    // The card opens the wrapper, but the guide still sends Play to the framed play page.
+    if (url === '/games/Direct.html') return html('<meta http-equiv="refresh" content="0; url=/ports/direct/"><p>Opening…</p>');
+    if (url === '/game/Direct.html') return html(guide('Direct', '/games/Direct-play.html'));
+    if (url === '/ports/direct/') return html('<h1>Direct game</h1>');
+    if (url === '/assets/thumb.png') { res.writeHead(200, { 'Content-Type': 'image/png' }); return res.end(Buffer.from('89504e470d0a1a0a', 'hex')); }
+    res.writeHead(404, { 'Content-Type': 'text/html' });
+    res.end('<main class="error-panel"><h1>Page not found</h1></main>');
+  });
+  try {
+    const result = await runHealth(main.origin);
+    assert.equal(result.code, 1);
+    assert.equal(result.report.passed, false);
+    assert.deepEqual(result.report.failures.map(failure => failure.check), ['guide-play']);
+    assert.match(result.report.failures[0].error, /Guide Play link does not match the game card target/);
+    assert.match(result.report.failures[0].url, /\/games\/Direct-play\.html$/);
+  } finally {
+    main.server.close();
+  }
+});
+
 test('game health check flags a broken launcher target and a missing 404 handler', async () => {
   const main = await serve((req, res) => {
     const url = req.url.split('?')[0];
     const html = (body, status = 200) => { res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(body); };
     if (url === '/games.html') return html(card('/games/Broken-play.html', 'Broken', '/assets/missing.png'));
     if (url === '/games/Broken-play.html') return html('<div id="play-stage"></div><script>frame.src = "/games/MissingWrapper.html?embed=1";</script>');
-    if (url === '/game/Broken.html') return html(guide('Broken'));
+    if (url === '/game/Broken.html') return html(guide('Broken', '/games/Broken-play.html'));
     if (url === '/games/MissingWrapper.html' || url === '/assets/missing.png') return html('Not found', 404);
     // Old single-page behaviour: unknown paths return the home page with HTTP 200.
     return html('<section class="hero-slide">Home page</section>');

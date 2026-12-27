@@ -17,7 +17,7 @@ export const ISOLATED_PORT_ROUTES=[];
 // Pages stops a deployment that has more than 100 static header rules.
 export const HEADER_RULE_LIMIT=100;
 // Each isolated game page needs a _headers rule, and Pages allows 100. Pages that share a name prefix share one
-// rule (/games/Mario* covers MarioKart64 and MarioKartWii) whenever no published file under games/ with that
+// rule (/games/Mario* covers several Mario pages) whenever no published file under games/ with that
 // prefix must stay un-isolated. A rule's wildcard also covers the page's -play page and its .html form.
 export function isolationRules(isolatedFiles,publishedNames){
  const rules=new Set(isolatedFiles.filter(file=>!file.startsWith('games/')).map(file=>encodeURI('/'+file.replace(/\.html$/,'')+'*')));
@@ -65,7 +65,6 @@ export const specialRoutes=[
  '/ports/smo-webport/gamedata/*',
  '/ports/persona4/disc.iso',
  '/ports/mksm/ps2web.wasm','/ports/mksm/disc.iso',
- '/ports/mkw/gamedata/*',
  '/__migration/health',
 ];
 export function staticRoutes(catalog){

@@ -9,6 +9,9 @@ const decodeEntities = text => String(text).replace(/&(amp|lt|gt|quot|apos|#39|n
 const publicOrigin = 'https://dilldoe-games.pages.dev';
 const BRAND_LOGO = `<img class="brand-logo" src="/assets/logo-natsuki.png" alt="" width="512" height="512" decoding="async">`;
 const initial = title => (title.replace(/^\W+/, '').match(/[\p{L}\p{N}]/u)?.[0] || '?').toUpperCase();
+// Games that only run as the top page of the tab (isolation requirements or an author-hosted page) open their
+// wrapper directly from the library card and guide. Their old -play pages forward to the wrapper.
+const directTopLevel = new Set(['BloonsTD6', 'MKSM', 'NoImNotAHuman', 'BeachBuggyRacing', 'NBALive2000', 'GarfieldKart', 'PukeyGoddess']);
 
 const themeHead = () => `<script src="/assets/site-theme.js?v=3"></script>
 <link rel="icon" type="image/png" href="/assets/logo-natsuki.png">
@@ -18,7 +21,7 @@ const themeHead = () => `<script src="/assets/site-theme.js?v=3"></script>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site-theme.css?v=6">
 <link rel="stylesheet" href="/assets/store.css?v=3">
-<link rel="stylesheet" href="/assets/game-guide.css?v=6">`;
+<link rel="stylesheet" href="/assets/game-guide.css?v=7">`;
 
 function appHeader(active) {
     return `<header class="store-header app-header">
@@ -106,6 +109,8 @@ export async function buildGamePages(output) {
         // /games/<Name>* header rule gives it the same cross-origin isolation the game needs.
         const playPageFile = game.file.replace(/\.html$/, '-play.html');
         const playPageRoute = '/' + playPageFile.split('/').map(encodeURIComponent).join('/');
+        const direct = directTopLevel.has(game.slug);
+        const playTargetRoute = direct ? playRoute : playPageRoute;
         const related = games.filter(other => other !== game && other.category === category).slice(0, 3);
         const suggestions = related.length ? related : games.filter(other => other !== game).slice(0, 3);
         const heroArt = game.image ? `<img class="app-hero-bg" src="${escape(game.image)}" alt="" aria-hidden="true" onerror="this.remove()">` : '';
@@ -140,7 +145,7 @@ ${appHeader('games')}
           <h1>${title}</h1>
           <p class="app-lede">${escape(description)}</p>
           <div class="app-actions">
-            <a class="btn btn-primary btn-lg guide-play" href="${playPageRoute}"><span class="guide-play-icon" aria-hidden="true">▶</span><span>Play now</span></a>
+            <a class="btn btn-primary btn-lg guide-play" href="${playTargetRoute}"><span class="guide-play-icon" aria-hidden="true">▶</span><span>Play now</span></a>
             <span class="app-free">Free to play</span>
           </div>
           <p class="app-hero-note">Opens in the browser · No download needed</p>
@@ -168,6 +173,7 @@ ${appHeader('games')}
         <section class="app-panel panel">
           <h2>If the game does not load</h2>
           <p>Check your connection and wait for any download progress to finish. Some games need a recent browser and enough free device storage. If controls do not respond, give the game focus and review its settings. Avoid clearing browser site data if you want to keep locally stored saves.</p>
+          <p class="guide-report-line"><button type="button" class="btn btn-ghost" data-game-report-open>Not loading? Report a problem</button></p>
         </section>
       </div>
       <aside class="app-side-col">
@@ -176,7 +182,7 @@ ${appHeader('games')}
           <span class="kicker">Ready when you are</span>
           <h2>Jump straight in</h2>
           <p>No launcher and no install. Press play and the game opens in the player.</p>
-          <a class="btn btn-primary" href="${playPageRoute}">▶ Play ${title}</a>
+          <a class="btn btn-primary" href="${playTargetRoute}">▶ Play ${title}</a>
         </section>
       </aside>
     </div>
@@ -195,6 +201,7 @@ ${appHeader('games')}
   </div>
 </main>
 ${appFooter()}
+<script src="/assets/game-report.js?v=1" data-game="${escape(game.slug)}" data-title="${title}" defer></script>
 <script src="/assets/player-gate.js?v=7" defer></script>
 </body>
 </html>`;
@@ -202,13 +209,13 @@ ${appFooter()}
 
         if (await fs.access(path.join(output, playPageFile)).then(() => true, () => false)) throw new Error('Play page would replace ' + playPageFile);
         const more = [...suggestions, ...games.filter(other => other !== game && !suggestions.includes(other))].slice(0, 6);
-        await fs.writeFile(path.join(output, playPageFile), playPage({game, category, description, tip, controls, guideRoute, playRoute, more}));
-        // MKSM, No I'm Not a Human and Beach Buggy Racing run only as top-level isolated pages, so their
-        // cards open the wrapper that sends the player there instead of the play page, which would frame them.
+        await fs.writeFile(path.join(output, playPageFile), direct ? forwardToWrapper({title, playRoute}) : playPage({game, category, description, tip, controls, guideRoute, playRoute, more}));
+        // Each game has one play target: the framed play page, or the top-level wrapper for direct games. Cards,
+        // guide buttons and the old -play pages all use it so the guide and library cannot disagree.
         // The library's Newest / Oldest sort reads when each card was first added (vercel/game-added.json),
         // and the genre sidebar reads data-category.
         const addedAttr = added[game.file] ? ` data-added="${escape(added[game.file])}"` : '';
-        const cardHref = ['BloonsTD6', 'MKSM', 'NoImNotAHuman', 'BeachBuggyRacing', 'NBALive2000', 'GarfieldKart', 'PukeyGoddess'].includes(game.slug) ? game.sourceHref : playPageRoute;
+        const cardHref = playTargetRoute;
         library = library.replace(`href="${game.sourceHref}" class="game-card"`, `href="${cardHref}" class="game-card" data-category="${escape(category)}"${addedAttr}`);
         gameList.push({
             slug: game.slug,
@@ -228,6 +235,27 @@ ${appFooter()}
     await fs.writeFile(path.join(output, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map(url => `  <url><loc>${escape(publicOrigin + url)}</loc></url>`).join('\n') + '\n</urlset>\n');
     await fs.writeFile(path.join(output, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: ' + publicOrigin + '/sitemap.xml\n');
     console.log('Prepared ' + games.length + ' game pages with direct Play links.');
+}
+
+// Old links and bookmarks may still point at a -play page for a game that only runs top-level. Forward those
+// pages to the wrapper so the game opens as the top page instead of inside an isolated frame.
+function forwardToWrapper({title, playRoute}) {
+    const target = escape(playRoute);
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Play ${title} | DillDoe</title>
+<meta http-equiv="refresh" content="0; url=${target}">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1019;color:#e8eef7;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}a{color:#7fd0f5}</style>
+<script>window.location.replace(${JSON.stringify(playRoute)});</script>
+</head>
+<body>
+<p>Opening ${title}… <a href="${target}">Continue</a></p>
+</body>
+</html>`;
 }
 
 // Steam-style player: banner ad, game stage, native ad, more games. Each ad runs in its own frame outside the

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Weekly light health check for every game on the live site. It reads the published
-// library, opens each game's play target (or launcher stub) and guide page, follows
-// same-site and DillDoe/author-hosted launcher targets (wrapper pages, iframes and
-// redirects), verifies the local images those pages reference, and confirms unknown
-// paths return a real 404. Exits non-zero when anything fails, and writes JSON +
+// library, opens each game's play target (or launcher stub) and guide page, checks
+// that the guide's Play link matches the game card target, follows same-site and
+// DillDoe/author-hosted launcher targets (wrapper pages, iframes and redirects),
+// verifies the local images those pages reference, and confirms unknown paths
+// return a real 404. Exits non-zero when anything fails, and writes JSON +
 // Markdown reports for CI.
 import fs from 'node:fs/promises';
 
@@ -141,6 +142,24 @@ function extractLaunchTargets(html, baseUrl) {
   return [...found];
 }
 
+// The guide's main Play button must point at the same page as the game's library card.
+function guidePlayLinks(html, baseUrl, origin) {
+  const plays = [];
+  for (const tag of html.match(/<a\b[^>]*>/gi) || []) {
+    if (!/\bclass\s*=\s*["'][^"']*\bguide-play\b/i.test(tag)) continue;
+    const href = tag.match(/\bhref\s*=\s*["']([^"']+)["']/i);
+    if (!href) continue;
+    let url;
+    try { url = new URL(decodeEntities(href[1]), baseUrl); } catch { continue; }
+    if (url.origin !== origin) continue;
+    url.hash = ''; url.search = '';
+    if (!plays.includes(url.href)) plays.push(url.href);
+  }
+  return plays;
+}
+
+const pageKey = raw => { const url = new URL(raw); return url.origin + url.pathname; };
+
 // Follow pages on the main site and on DillDoe/author-hosted game projects. Other hosts
 // (old Vercel embeds, third-party game sites) are rewritten at build time or may refuse
 // automated requests, so they are skipped to keep the weekly check reliable.
@@ -238,7 +257,14 @@ async function main() {
         if (response.status !== 200) fail(card, 'guide', guideUrl, 'HTTP ' + response.status);
         else if (!/text\/html/i.test(type)) fail(card, 'guide', guideUrl, 'Unexpected content type: ' + (type || 'none'));
         else if (!/app-page guide-page/.test(html) || !/<h1[\s>]/i.test(html)) fail(card, 'guide', guideUrl, 'Guide page is missing its guide layout');
-        else localImages(html, guideUrl, origin).forEach(url => queueAsset(url, card));
+        else {
+          localImages(html, guideUrl, origin).forEach(url => queueAsset(url, card));
+          // A guide that sends Play to a framed play page for a top-level-only game is a dead end even when both
+          // pages answer HTTP 200, so the guide and the card must use the same play target.
+          const plays = guidePlayLinks(html, guideUrl, origin);
+          if (!plays.length) fail(card, 'guide-play', guideUrl, 'Guide page has no Play link');
+          else if (!plays.some(play => pageKey(play) === pageKey(card.target))) fail(card, 'guide-play', plays[0], 'Guide Play link does not match the game card target (' + card.target + ')');
+        }
       } catch (error) {
         pagesChecked += 1;
         fail(card, 'guide', guideUrl, error.message || String(error));
@@ -337,7 +363,7 @@ async function main() {
     if (failures.length > 60) summaryLines.push('', '_Plus ' + (failures.length - 60) + ' more failures in the JSON report._');
     summaryLines.push('');
   } else {
-    summaryLines.push('Every game page, launcher target, guide page, local image and the 404 handler passed the light health check.', '');
+    summaryLines.push('Every game page, launcher target, guide page, guide Play link, local image and the 404 handler passed the light health check.', '');
   }
   const summary = summaryLines.join('\n');
 

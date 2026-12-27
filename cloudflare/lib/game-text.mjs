@@ -3,10 +3,9 @@ import {bootstrap,rewriteRootPaths,installGameDownloadGuard} from './migration-p
 import {patchFeedPitHtml} from './feed-pit-loader.mjs';
 import {gtaRoutingScript} from './gta-static-routing.mjs';
 import {patchDeathNoteHtml} from './death-note-loader.mjs';
-import {patchBitLifeHtml} from './bitlife-loader.mjs';
 
 // Android ports that mount the guest system at /data and read their own APK from it.
-const keepsGuestDataTree=new Set(['beach-buggy-racing','bitlife']);
+const keepsGuestDataTree=new Set(['beach-buggy-racing']);
 
 // Share exactly the same compatibility fixes between static builds and downloads.
 export function transformGameText(text,game,entry,path) {
@@ -25,8 +24,7 @@ export function transformGameText(text,game,entry,path) {
  }
  // Halo's /data paths are virtual WasmFS mount points, not network URLs. The Android ports keep the guest system in
  // a virtual /data tree as well (the APK sits at /data/app/<package>/base.apk), so rebasing those paths turns the
- // engine's own file lookups into URLs: Beach Buggy Racing stops before its first frame and BitLife starts with a
- // missing APK.
+ // engine's own file lookups into URLs: Beach Buggy Racing stops before its first frame without this.
  if(!keepsGuestDataTree.has(game)&&!(game==='halo-mobile'&&['app.js','stream-maps.js'].includes(path)))text=rewriteRootPaths(text,game,entry.files,path);
  if(game==='gta5-webport-vercel'&&path.endsWith('/loader.js'))text=text.replace("new Worker(B + '/io_worker.js')","new Worker(B + '/io_worker.js?assets=static-v2')");
  if(game==='gta5-webport-vercel'&&path.endsWith('/io_worker.js')){
@@ -38,13 +36,10 @@ export function transformGameText(text,game,entry,path) {
  // answers with CORS, which cross-origin isolation accepts), pinned to the commit the catalog lists. The site hosts
  // only their start files, so thousands of asset files stay out of the Pages file budget.
  if(game==='superliminal'&&path==='index.html')text=text.replace(/data-asset-base="[^"]*"/,`data-asset-base="https://raw.githubusercontent.com/${entry.repo}/${entry.sha}/assets/"`);
- // The Mario Kart Wii engine asks for /blobs/, /play/ and /game/ at the site root; the port's service worker
- // redirects those, but it only installs on pages that are not isolated yet, and this site isolates them.
  // SCOSW publishes its data and engine only as parts, but asks first whether the whole file exists; this site
  // answers a missing path with its home page and a 200, so the page would load HTML as the engine. Use the parts.
  if(game==='scosw'&&path==='index.html')text=text.replace('const singleDataExists = await checkUrlExists(finalDataUrl);','const singleDataExists = false;').replace('const singleWasmExists = await checkUrlExists(finalCodeUrl);','const singleWasmExists = false;');
- if(game==='mkw'&&/^play\/WiiCompiled(?:-safe)?\.js$/.test(path))text=mkwRootShim()+text;
- if(game==='minion-rush'&&path==='coi-sw.js')text=patchMinionRushWorker(text,entry);
+  if(game==='minion-rush'&&path==='coi-sw.js')text=patchMinionRushWorker(text,entry);
  if(game==='minion-rush'&&path==='index.html')text=text.replace("if (window.crossOriginIsolated) { sessionStorage.removeItem('coiReloaded'); return; }",
   "if (window.crossOriginIsolated) { sessionStorage.removeItem('coiReloaded'); if (!navigator.serviceWorker.controller) { /* the worker fetches the game data: start once it is in control, or anyway if it cannot be */ window.COI_WAIT = true; var go = function () { if (!window.COI_WAIT) return; window.COI_WAIT = false; if (window.startGame) window.startGame(); }; navigator.serviceWorker.addEventListener('controllerchange', go, { once: true }); reg.catch(go); setTimeout(go, 15000); } return; }");
  if(game==='feed-the-pit'&&path==='feedthepit.js')text=text.replace('`${loadPath}.wasm`','`${loadPath}.wasm?loader=3`');
@@ -66,7 +61,6 @@ export function transformGameText(text,game,entry,path) {
    if(/jsdelivr/i.test(text))throw new Error('Dealer’s Life loader changed; recheck its asset base URL');
   }
   if(game==='death-note'&&path==='index.html')text=patchDeathNoteHtml(text,entry);
-  if(game==='bitlife'&&path==='index.html')text=patchBitLifeHtml(text);
   if(game==='kindergarten3'&&path==='index.html'){
    if(!text.includes('Promise.all([')||!text.includes('Kindergarten3Port.loader.js'))throw new Error('Kindergarten 3 loader changed; recheck split file loading');
    text=text.replace(/<link\b[^>]*href="TemplateData\/[^"]+"[^>]*>/gi,'');
@@ -120,9 +114,3 @@ function ddPass(req){const s=ddSource(req.url);if(s===req.url)return fetch(req);
  return helper+out;
 }
 
-function mkwRootShim(){
- return `(function(){var P='/ports/mkw/';function fix(u){try{var x=new URL(String(u),self.location.href);if(x.origin===self.location.origin&&/^\\/(blobs|play|game)\\//.test(x.pathname))return x.origin+P+x.pathname.slice(1)+x.search;}catch(e){}return u;}
-if(self.XMLHttpRequest){var o=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=fix(u);return o.apply(this,arguments);};}
-if(self.fetch){var f=self.fetch;self.fetch=function(i,n){return f.call(this,typeof i==='string'||i instanceof URL?fix(i):i,n);};}})();
-`;
-}
