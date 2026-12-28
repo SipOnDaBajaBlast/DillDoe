@@ -1,8 +1,9 @@
-// Shared loader fix for Unity ports that publish big files as numbered parts
-// (TABS, FNAF: Into the Pit). The original loader fetched every part at once,
-// copied them into one more Uint8Array in memory, and let a Cache Storage quota
-// error stop the launch. This version streams each part straight into Blob
-// storage, fetches a few parts at a time, and treats the cache as optional.
+// Shared loader fixes for Unity ports that publish big files as numbered parts:
+// FNAF: Into the Pit (split .part files) and TABS (Reeyuki port, 20 MiB chunks).
+// The original loaders fetched every part at once, kept all parts in memory and
+// copied them into one more buffer, and let a Cache Storage quota error stop the
+// launch. These versions stream each part into Blob storage, fetch a few parts
+// at a time, and treat the cache (where used) as optional.
 export function partsLoaderScript({cacheName,totalLabel,prefix='LOADING...'}) {
  const lines=[
   'var loadingText = document.querySelector("#loading-text");',
@@ -18,31 +19,48 @@ export function partsLoaderScript({cacheName,totalLabel,prefix='LOADING...'}) {
   '',
   '// Stream each part straight into a Blob. Keeping every part as an ArrayBuffer',
   '// and copying them into one more buffer doubled the memory for large files.',
+  '// A failed part is retried, unless the server says it will not exist.',
   'async function fetchPartBlob(url) {',
-  '  const response = await fetch(url);',
-  '  if (!response.ok) throw new Error("Download failed (HTTP " + response.status + ") for " + url);',
-  '  if (!response.body) {',
-  '    const blob = await response.blob();',
-  '    loadedBytes += blob.size;',
-  '    showProgress();',
-  '    return blob;',
-  '  }',
-  '  const reader = response.body.getReader();',
-  '  const stream = new ReadableStream({',
-  '    async pull(controller) {',
-  '      try {',
-  '        const { done, value } = await reader.read();',
-  '        if (done) { controller.close(); return; }',
-  '        loadedBytes += value.length;',
-  '        showProgress();',
-  '        controller.enqueue(value);',
-  '      } catch (error) {',
-  '        controller.error(error);',
+  '  for (let attempt = 0; ; attempt++) {',
+  '    let counted = 0;',
+  '    try {',
+  '      const response = await fetch(url);',
+  '      if (!response.ok) {',
+  '        const failure = new Error("Download failed (HTTP " + response.status + ") for " + url);',
+  '        failure.httpStatus = response.status;',
+  '        throw failure;',
   '      }',
-  '    },',
-  '    cancel(reason) { return reader.cancel(reason); }',
-  '  });',
-  '  return new Response(stream).blob();',
+  '      if (!response.body) {',
+  '        const blob = await response.blob();',
+  '        loadedBytes += blob.size;',
+  '        showProgress();',
+  '        return blob;',
+  '      }',
+  '      const reader = response.body.getReader();',
+  '      const stream = new ReadableStream({',
+  '        async pull(controller) {',
+  '          try {',
+  '            const { done, value } = await reader.read();',
+  '            if (done) { controller.close(); return; }',
+  '            counted += value.length;',
+  '            loadedBytes += value.length;',
+  '            showProgress();',
+  '            controller.enqueue(value);',
+  '          } catch (error) {',
+  '            controller.error(error);',
+  '          }',
+  '        },',
+  '        cancel(reason) { return reader.cancel(reason); }',
+  '      });',
+  '      return await new Response(stream).blob();',
+  '    } catch (error) {',
+  '      loadedBytes -= counted;',
+  '      showProgress();',
+  '      const status = error && error.httpStatus;',
+  '      if (attempt >= 3 || (status >= 400 && status < 500 && status !== 429)) throw error;',
+  '      await new Promise(function (resolve) { setTimeout(resolve, 800 * (attempt + 1)); });',
+  '    }',
+  '  }',
   '}',
   '',
   'async function mergeFiles(fileParts, cacheKey) {',
@@ -112,4 +130,62 @@ export function patchPartsLoader(html, {cacheName,totalLabel,prefix}) {
  const tail='})().catch(function (error) {\n      loadFailed = true;\n      console.error(error);\n      if (loadingText.isConnected) loadingText.textContent = "Unable to load the game files: " + (error && error.message ? error.message : error) + ". Reload the page to try again.";\n    });';
  out=out.slice(0,iife)+segment.slice(0,close)+tail+out.slice(end);
  return out;
+}
+
+// Reeyuki's TABS port fetches 78 data chunks and 3 wasm chunks with Promise.all
+// and joins them into ArrayBuffers. Fetch four at a time instead and stream each
+// response into a Blob before joining, so the parts do not all sit in memory
+// twice while the final ArrayBuffer is built. The 20 MiB chunks work in headless
+// browsers, where the older part-based port hung at its splash screen.
+export function patchTabsLoader(html) {
+ const ldStart='const ld = async (s, c) => {';
+ const start=html.indexOf(ldStart);
+ if(start<0||!html.includes('const dC = 78, wC = 3;'))throw new Error('TABS loader changed; recheck its chunk download code');
+ const closeAt=html.indexOf('\n        };',start);
+ if(closeAt<0)throw new Error('TABS loader changed; recheck its chunk download code');
+ const old=html.slice(start,closeAt);
+ for(const anchor of ['const x = await fetchWithRetry(url);','const a = await x.arrayBuffer();','return new Blob(r).arrayBuffer();']){
+  if(!old.includes(anchor))throw new Error('TABS loader changed; recheck ' + anchor);
+ }
+ const replacement=`const ld = async (s, c) => {
+            const parts = new Array(c);
+            let next = 0;
+            const worker = async () => {
+                while (true) {
+                    const i = next++;
+                    if (i >= c) return;
+                    const url = base + "Build/tabs." + s + (i < 10 ? "0" + i : i);
+                    const x = await fetchWithRetry(url);
+                    parts[i] = await x.blob();
+                    n++;
+                    up(n / t, "Loading assets");
+                }
+            };
+            await Promise.all(Array.from({ length: Math.min(4, c) }, worker));
+            return new Blob(parts).arrayBuffer();
+        };`;
+ let out=html.slice(0,start)+replacement+html.slice(closeAt+'\n        };'.length);
+ const configAnchor='UnityLoader.instantiate("u", base + "Build/tabs.json", {';
+ if(!out.includes(configAnchor))throw new Error('TABS loader changed; recheck its Unity config path');
+ out=out.replace(configAnchor,'UnityLoader.instantiate("u", base + "Build/tabs.txt", {');
+ const iife=out.indexOf('(async () => {',start);
+ const end=iife<0?-1:out.indexOf('</script>',iife);
+ if(iife<0||end<0)throw new Error('TABS loader has no startup script to wrap');
+ const segment=out.slice(iife,end);
+ const close=segment.lastIndexOf('})();');
+ if(close<0||segment.slice(close+5).trim())throw new Error('TABS loader startup changed; recheck its error handling');
+ const tail=`})().catch(function (error) {
+            console.error(error);
+            const label = document.getElementById('l');
+            if (label) label.textContent = "Unable to load the game files: " + (error && error.message ? error.message : error) + ". Reload the page to try again.";
+        });`;
+ out=out.slice(0,iife)+segment.slice(0,close)+tail+out.slice(end);
+ return out;
+}
+
+// Tracked ports under ports/ are copied straight into the website, so patch
+// their loader at build time with the same shared code.
+export function patchSiteHtml(file,text) {
+ if(file==='ports/sally-face/index.html')return patchPartsLoader(text,{cacheName:'sallyface-cache',totalLabel:'246.03',prefix:'LOADING…'});
+ return text;
 }

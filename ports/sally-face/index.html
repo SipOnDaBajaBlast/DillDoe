@@ -155,86 +155,49 @@ html, body {
     <script>
 
 var loadingText = document.querySelector("#loading-text");
+    let totalBytes = 0;
     let loadedBytes = 0;
-    let loadFailed = false;
-    const totalLabel = "246.03";
-    const loadingPrefix = "LOADING…";
 
-    function showProgress() {
-      if (loadFailed) return;
-      loadingText.textContent = loadingPrefix + " " + (loadedBytes / (1024 * 1024)).toFixed(2) + " MB / " + totalLabel + " MB";
-    }
-
-    // Stream each part straight into a Blob. Keeping every part as an ArrayBuffer
-    // and copying them into one more buffer doubled the memory for large files.
-    async function fetchPartBlob(url) {
+    async function fetchWithProgress(url) {
       const response = await fetch(url);
-      if (!response.ok) throw new Error("Download failed (HTTP " + response.status + ") for " + url);
-      if (!response.body) {
-        const blob = await response.blob();
-        loadedBytes += blob.size;
-        showProgress();
-        return blob;
-      }
       const reader = response.body.getReader();
-      const stream = new ReadableStream({
-        async pull(controller) {
-          try {
-            const { done, value } = await reader.read();
-            if (done) { controller.close(); return; }
-            loadedBytes += value.length;
-            showProgress();
-            controller.enqueue(value);
-          } catch (error) {
-            controller.error(error);
-          }
-        },
-        cancel(reason) { return reader.cancel(reason); }
-      });
-      return new Response(stream).blob();
+      let chunks = [];
+      let received = 0;
+      while (true) {
+        const {
+          done,
+          value
+        } = await reader.read();
+        if (done) break;
+        received += value.length;
+        loadedBytes += value.length;
+        chunks.push(value);
+        let mbDone = (loadedBytes / (1024 * 1024)).toFixed(2);
+        let mbTotal = '246.03';
+        loadingText.textContent = `LOADING… ${mbDone} MB / ${mbTotal} MB`;
+      }
+      let fullBuffer = new Uint8Array(received);
+      let offset = 0;
+      for (let chunk of chunks) {
+        fullBuffer.set(chunk, offset);
+        offset += chunk.length;
+      }
+      return fullBuffer.buffer;
     }
 
     async function mergeFiles(fileParts, cacheKey) {
-      let cache = null;
-      try {
-        if (typeof caches !== "undefined") {
-          cache = await caches.open("sallyface-cache");
-          const cachedResponse = await cache.match(cacheKey);
-          if (cachedResponse) {
-            const blob = await cachedResponse.blob();
-            loadedBytes += blob.size;
-            showProgress();
-            return URL.createObjectURL(blob);
-          }
-        }
-      } catch (error) {
-        console.warn("Saved game files are unavailable: " + error);
-        cache = null;
+      const cache = await caches.open("sallyface-cache");
+      const cachedResponse = await cache.match(cacheKey);
+      if (cachedResponse) {
+        const blob = await cachedResponse.blob();
+        return URL.createObjectURL(blob);
       }
-      const blobs = new Array(fileParts.length);
-      let next = 0;
-      let stopped = false;
-      async function worker() {
-        while (!stopped) {
-          const index = next++;
-          if (index >= fileParts.length) return;
-          try {
-            blobs[index] = await fetchPartBlob(fileParts[index]);
-          } catch (error) {
-            stopped = true;
-            throw error;
-          }
-        }
-      }
-      await Promise.all(Array.from({ length: Math.min(4, fileParts.length) }, worker));
-      const mergedBlob = new Blob(blobs);
-      if (cache) {
-        // Cache Storage is only a speed-up for later visits. Quota or private-mode
-        // errors must not stop the game from starting with the blob we have.
-        cache.put(cacheKey, new Response(mergedBlob)).catch(function (error) {
-          console.warn("Game files were not saved for later visits: " + error);
-        });
-      }
+      const buffers = await Promise.all(
+        fileParts.map(part => fetchWithProgress(part))
+      );
+      const mergedBlob = new Blob(buffers);
+      const response = new Response(mergedBlob);
+      await cache.put(cacheKey, response);
       return URL.createObjectURL(mergedBlob);
     }
 
@@ -303,11 +266,7 @@ var loadingText = document.querySelector("#loading-text");
         });
       };
       document.body.appendChild(script);
-    })().catch(function (error) {
-      loadFailed = true;
-      console.error(error);
-      if (loadingText.isConnected) loadingText.textContent = "Unable to load the game files: " + (error && error.message ? error.message : error) + ". Reload the page to try again.";
-    });
+    })();
     </script>
   </body>
 </html>

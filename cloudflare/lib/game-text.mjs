@@ -3,7 +3,7 @@ import {bootstrap,rewriteRootPaths,installGameDownloadGuard} from './migration-p
 import {patchFeedPitHtml} from './feed-pit-loader.mjs';
 import {gtaRoutingScript} from './gta-static-routing.mjs';
 import {patchDeathNoteHtml} from './death-note-loader.mjs';
-import {patchPartsLoader} from './parts-loader.mjs';
+import {patchPartsLoader,patchTabsLoader} from './parts-loader.mjs';
 
 // Android ports that mount the guest system at /data and read their own APK from it.
 const keepsGuestDataTree=new Set(['beach-buggy-racing']);
@@ -115,12 +115,6 @@ export function transformGameText(text,game,entry,path) {
    text=text.replace('</div>LOADING...</div>','</div>');
   }
   if(game==='gta5-webport-vercel')text=text.replace(/(src=["'])([^"']+\.js)(["'])/g,(whole,start,url,end)=>/^https?:|^\/\//.test(url)?whole:start+url+'?assets=static-v2'+end);
-  // The JSON redirect for game data would otherwise send Build/tabs.json to
-  // the secondary origin, so TABS reads the same config from a .txt copy.
-  if(game==='tabs'&&path==='index.html'){
-   if(!text.includes('UnityLoader.instantiate("gameContainer", "Build/tabs.json")'))throw new Error('TABS loader changed; recheck its Unity config path');
-   text=text.replace('UnityLoader.instantiate("gameContainer", "Build/tabs.json")','UnityLoader.instantiate("gameContainer", "Build/tabs.txt")');
-  }
   // Buy the Game's cutscenes are ~6 GB of Git LFS video that cannot fit on
   // Pages, so stream them from this fork instead of copying them at build time.
   if(game==='buy-the-game-i-have-a-gun'&&path==='index.html'){
@@ -138,11 +132,13 @@ export function transformGameText(text,game,entry,path) {
    text=text.replace('<div style="width:1500px;height:600px;max-width:100%">','<div style="width:100vw;height:100vh">');
    text=text.replace('</head>','<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}</style></head>');
   }
-  // TABS and FNAF: Into the Pit ship their big Unity files as numbered parts. The
-  // original loader stopped at a Cache Storage quota error and held every part in
-  // memory at once; stream the parts and make the cache optional instead.
-  if(game==='tabs'&&path==='index.html')text=patchPartsLoader(text,{cacheName:'tabs-cache',totalLabel:'1746.00'});
+  // FNAF: Into the Pit ships its big Unity files as numbered parts. The original
+  // loader stopped at a Cache Storage quota error and held every part in memory at
+  // once; stream the parts and make the cache optional instead.
   if(game==='fnaf-into-the-pit'&&path==='index.html')text=patchPartsLoader(text,{cacheName:'intothepit-cache',totalLabel:'645.25'});
+  // TABS (Reeyuki port) fetches 20 MiB chunks and reads Build/tabs.json, which the
+  // site redirects as a data file. Stream its chunks and read the .txt copy instead.
+  if(game==='tabs'&&path==='index.html')text=patchTabsLoader(text);
   text=text.replace(/<base\b[^>]*>/gi,'');
   if(entry.files['renpy.wasm'])text=text.replace(/(src=["'])(renpy(?:-pre)?\.js)(["'])/g,'$1$2?paths=2$3');
   const inject=bootstrap(game)+(game==='gta5-webport-vercel'?'<script>'+gtaRoutingScript()+'</script>':'');

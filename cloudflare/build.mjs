@@ -5,6 +5,7 @@ import {buildGamePages} from '../vercel/game-pages.mjs';
 import {localizeThumbnails} from './lib/localize-thumbnails.mjs';
 import {buildStaticGames} from './static-games.mjs';
 import {installGameDownloadGuard} from './lib/migration-paths.mjs';
+import {patchSiteHtml} from './lib/parts-loader.mjs';
 import {finalizeBuild} from './finalize-build.mjs';
 import {staticFingerprint,validateBaseline} from './lib/static-build-state.mjs';
 import {needsGameIsolation} from './lib/isolation-page.mjs';
@@ -71,6 +72,7 @@ if(await fs.stat(path.join(repository,'games.html')).catch(()=>null)){
   const target=path.join(output,file);await fs.mkdir(path.dirname(target),{recursive:true});
   if(file.endsWith('.html')){
    let text=rewrite(await fs.readFile(path.join(repository,file),'utf8'));
+   text=patchSiteHtml(file,text);
    if(file.startsWith('games/')){
     let headTags='<script src="/assets/game-download-guard.js?v=1"></script><script src="/assets/game-embed.js?v=3" defer></script>';
     if(/<base\b/i.test(text))headTags=originSafeTags(headTags);
