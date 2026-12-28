@@ -46,6 +46,8 @@ npx wrangler d1 execute dilldoe-players --remote --file migrations/0006_game_rep
 
 In Cloudflare, open **Workers & Pages → dilldoe-games → Settings → Bindings**. Add a production D1 binding named `PLAYER_DB` and select `dilldoe-players`. Under **Settings → Variables and Secrets**, add `PLAYER_ADMIN_PASSWORD` as a secret with a strong, unique password. Save and redeploy so the Worker receives the binding and secret. Do not put the password in GitHub, HTML, or JavaScript.
 
+The same `PLAYER_DB` database also stores the Clash Royale web port: its account API and multiplayer relay (`lib/clash-royale*.mjs`, routes under `/api/clashroyale/*`) keep every object in a `clashroyale_kv` table that the Worker creates on first use, so no migration or extra binding is needed. The port's game files are in root `ports/clash-royale/` (see `README-games.md`).
+
 After the binding is active, visit `/players-admin.html`, sign in with that password, search player names, then use **Ban** or **Unban**. **Game reports** lists the "Not loading?" reports players send from play pages: time, game, problem and optional note. Admin sessions expire after 12 hours; repeated failed sign-ins are temporarily rate-limited. The registry stores the chosen name, the previous name, browser ID, join/last-active times, ban state, the last library theme the player selected, the last game they opened, and per-game playtime used for their most-played game. A player can create another browser profile by clearing cookies or switching browsers, so this is site moderation rather than verified real-world identity.
 
 For local builds, run `npm ci` and `npm run build` inside this directory. The output is `dist`. For a manual deployment, run `npm run deploy` after authenticating with Cloudflare.

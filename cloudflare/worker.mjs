@@ -3,6 +3,7 @@ import {handleRelay} from './lib/relay.mjs';
 import {POLLING_RELAY_CLIENT} from './lib/roblox-polling-client.mjs';
 import {handleWisp,isolateWebbloxPage,WEBBLOX_PAGES,WISP_PATH} from './lib/wisp.mjs';
 import {servePjsk} from './lib/pjsk616.mjs';
+import {handleClashRoyale} from './lib/clash-royale.mjs';
 
 const ROBLOX_PREFIX='/ports/roblox-march-2007/';
 const OLD_ORIGIN='https://desktop-33lh8ah.tail4210dd.ts.net';
@@ -83,6 +84,8 @@ export default {async fetch(request,env,ctx){
  // before the migration router resolves the static asset.
  if(path.startsWith(ROBLOX_PREFIX))return serveRoblox(request,env);
  if(path.startsWith('/api/pjsk-616/'))return servePjsk(request,env,ctx);
+ // Clash Royale web port: accounts, clans, saves, TV Royale and the multiplayer relay, all on PLAYER_DB (D1).
+ if(path==='/api/clashroyale'||path.startsWith('/api/clashroyale/'))return handleClashRoyale(request,env,ctx);
  const result=await migrationRouter(request,env);
  if(result)return result;
  return env.ASSETS.fetch(request);

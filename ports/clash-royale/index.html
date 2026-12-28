@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Clash Royale</title>
+<link rel="icon" href="icon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none; }
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  /* portrait game (Clash Royale is portrait): 9:16, as large as the window allows */
+  #canvas { width: min(100vw, calc(100dvh * 9 / 16)); aspect-ratio: 9 / 16; display: block; background: #000; outline: none; }
+
+  /* kept for java_world.js (splash removal is optional; dialogs + soft keyboard) */
+  #splash { position: absolute; inset: 0; background: #000; pointer-events: none; transition: opacity .35s; }
+  #splash.gone { opacity: 0; }
+  .ovl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.45); }
+  .dlg { background: #fbfaff; color: #1c1a24; border-radius: 14px; padding: 18px 18px 10px; width: 300px; max-width: 86%;
+         font: 15px/1.4 system-ui, sans-serif; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+  .dlg h3 { margin: 0 0 8px; font-size: 17px; }
+  .dlg p { margin: 0 0 14px; white-space: pre-wrap; }
+  .dlg .btns { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+  .dlg button { border: 0; background: none; color: #c0392b; font: 600 14px system-ui, sans-serif; padding: 8px 10px; cursor: pointer; border-radius: 6px; }
+  .dlg button:hover { background: #f6e9e7; }
+  #kbd { position: absolute; left: 8%; right: 8%; bottom: 10%; display: none; z-index: 4; font: 18px system-ui, sans-serif;
+         padding: 10px; border-radius: 8px; border: 1px solid #555; background: #fff; color: #111; }
+
+  /* frames per second, top left */
+  #fps { position: fixed; left: 6px; top: 6px; z-index: 5; padding: 3px 8px; font: 12px ui-monospace, Consolas, monospace; color: #9f9;
+         background: rgba(20,20,20,.7); border-radius: 4px; pointer-events: none; display: none; }
+  #tools { position: fixed; right: 6px; top: 6px; z-index: 5; display: flex; flex-direction: row; gap: 4px; }
+  #tools button { padding: 4px 10px; font: 12px system-ui, sans-serif; color: #bbb; background: rgba(20,20,20,.7);
+                  border: 1px solid #444; border-radius: 6px; cursor: pointer; opacity: .6; }
+  #tools button:hover { opacity: 1; }
+  #tools button.off { color: #666; }
+
+  #logview { position: fixed; inset: 36px 10px 10px auto; width: min(760px, calc(100vw - 20px)); z-index: 5; display: none;
+             background: rgba(10,10,10,.92); color: #cfcfcf; font: 11px/1.4 ui-monospace, Consolas, monospace; border: 1px solid #333;
+             border-radius: 8px; padding: 8px; overflow: auto; white-space: pre-wrap; word-break: break-all; }
+  #logview .e { color: #ff7b7b; } #logview .w { color: #f1c26b; } #logview .o { color: #7bd88f; }
+
+
+  /* this port's account: sign up / log in before the game, Account panel later */
+  #acct { position: fixed; inset: 0; z-index: 8; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.72); }
+  #acct.on { display: flex; }
+  #acct .box { width: 320px; max-width: 90vw; background: #15171c; color: #e8e8ea; border: 1px solid #333; border-radius: 12px; padding: 18px;
+               font: 14px/1.4 system-ui, sans-serif; box-shadow: 0 12px 40px rgba(0,0,0,.6); }
+  #acct h2 { margin: 0 0 4px; font-size: 18px; }
+  #acct .note { margin: 0 0 14px; color: #f1c26b; font-size: 12px; }
+  #acct label { display: block; margin: 8px 0 3px; color: #aaa; font-size: 12px; }
+  #acct input[type=text], #acct input[type=password] { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 6px; border: 1px solid #444;
+               background: #0d0e11; color: #fff; font: 14px system-ui, sans-serif; }
+  #acct button { padding: 8px 12px; border-radius: 6px; border: 1px solid #444; background: #23262e; color: #ddd; cursor: pointer; font: 13px system-ui, sans-serif; }
+  #acct button.main { background: #2f6fd6; border-color: #2f6fd6; color: #fff; width: 100%; margin-top: 14px; padding: 10px; font-weight: 600; }
+  #acct .row { display: flex; gap: 8px; justify-content: space-between; margin-top: 12px; }
+  #acct .err { color: #ff7b7b; min-height: 18px; margin-top: 8px; font-size: 13px; }
+  #acct .ok { color: #7bd88f; }
+  #acct a { color: #8ab4ff; cursor: pointer; }
+  #acct hr { border: 0; border-top: 1px solid #333; margin: 14px 0 6px; }
+  #bAcct { display: none; align-items: center; gap: 5px; }
+
+  #status { position: fixed; left: 0; right: 0; bottom: 12px; color: #ccc; font: 14px system-ui, sans-serif;
+            text-align: center; pointer-events: none; font-variant-numeric: tabular-nums; }
+  #status.failed { color: #ff7b7b; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="canvas" width="720" height="1280" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+  <input id="kbd" type="text" autocomplete="off">
+  <div id="splash"></div>
+</div>
+<div id="fps"></div>
+<div id="tools">
+  <button id="bSound" title="Sound on/off">Sound</button>
+  <button id="bAcct" title="Your account for this web port"><span>Account</span></button>
+  <button id="bLog" title="Show the game log">Log</button>
+</div>
+<div id="logview"></div>
+<div id="acct"><div class="box"></div></div>
+<div id="status">Loading…</div>
+<script>
+// THE SERVER this game plays on: accounts, saves, clans, matchmaking and TV Royale. Change it to any website that runs
+// server by TS-DEV-DEBUG-V2 (https://github.com/TS-DEV-DEBUG-V2/ClashRoyaleWebportServer-), for example "https://example.com".
+// Empty ("") = the same website this page is on.
+const endpoint = "";
+</script>
+<script>
+// The page: shows the canvas, forwards input, plays sound and keeps the log. The game itself runs in game_worker.js,
+// so the page (buttons, log, text field) keeps working even while the game is busy.
+'use strict';
+// ---------------------------------------------------------------- log (bounded ring, rendered only while open)
+const LOG_MAX = 20000;
+const lines = [], kinds = [];
+const view = document.getElementById('logview');
+let open = false, timer = 0;
+function cls(s) {
+  if (/TRAP|FATAL|MISSING|UNIMPLEMENTED|error|failed/i.test(s)) return 'e';
+  if (/warn|unhandled|refused|unresolved/i.test(s)) return 'w';
+  if (/done|attached|ready|started/i.test(s)) return 'o';
+  return '';
+}
+function out(s, c) {
+  lines.push(String(s)); kinds.push(c || '');
+  if (lines.length > LOG_MAX) { lines.splice(0, lines.length - LOG_MAX); kinds.splice(0, kinds.length - LOG_MAX); }
+}
+function draw() {
+  const atEnd = view.scrollTop + view.clientHeight >= view.scrollHeight - 20;
+  const frag = document.createDocumentFragment(), from = Math.max(0, lines.length - 4000);
+  for (let i = from; i < lines.length; i++) {
+    const d = document.createElement('div'), k = kinds[i] || cls(lines[i]);
+    if (k) d.className = k;
+    d.textContent = lines[i]; frag.appendChild(d);
+  }
+  view.textContent = ''; view.appendChild(frag);
+  if (atEnd) view.scrollTop = view.scrollHeight;
+}
+document.getElementById('bLog').onclick = () => {
+  open = !open;
+  view.style.display = open ? 'block' : 'none';
+  document.getElementById('bLog').textContent = open ? 'Close' : 'Log';
+  clearInterval(timer);
+  if (open) { draw(); view.scrollTop = view.scrollHeight; timer = setInterval(draw, 1000); } else view.textContent = '';
+};
+if (/[?&]debug=1/.test(location.search)) document.getElementById('bLog').click();
+window.gameLog = lines;
+const canvas = document.getElementById('canvas');   // 720x1280 backing size, fixed
+
+// controls: a normal PC gets keyboard + mouse, anything without a keyboard (phone, tablet, TV) touch. ?controls= overrides
+const PC = (() => {
+  const q = /[?&]controls=(touch|keyboard)/.exec(location.search);
+  if (q) return q[1] === 'keyboard';
+  const ua = navigator.userAgent, mobile = /Android|iPhone|iPad|iPod|Mobile|SmartTV|SMART-TV|Tizen|Web0S|PlayStation|Xbox|Nintendo/i.test(ua) ||
+    (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  return !mobile && matchMedia('(hover: hover) and (pointer: fine)').matches;
+})();
+
+// ---------------------------------------------------------------- the game worker
+const status = document.getElementById('status');
+let worker = null;
+const send = (t, m = {}, tr) => { if (worker) worker.postMessage(Object.assign({t}, m), tr || []); };
+const rectOf = () => { const r = canvas.getBoundingClientRect(); return {left: r.left, top: r.top, width: r.width, height: r.height}; };
+function startGame(account) {                        // after sign-in: the game and its cloud save belong to this account
+  worker = new Worker('game_worker.js' + location.search);
+  worker.onmessage = onWorkerMessage; worker.onerror = onWorkerError;
+  const off = canvas.transferControlToOffscreen();
+  send('init', {canvas: off, ls: {}, rect: rectOf(), hidden: document.hidden, pc: PC, account}, [off]);
+}
+addEventListener('resize', () => send('rect', {rect: rectOf()}));
+
+// ---------------------------------------------------------------- this port's account (kept by the server at `endpoint`)
+// Not a Supercell account: it exists only for this web port, and the game's whole save is kept with it on the server.
+// (?api= replaces the endpoint on localhost only: elsewhere a link could send players' passwords to a stranger's server)
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const API = String((LOCAL && new URLSearchParams(location.search).get('api')) || endpoint || location.origin).trim().replace(/\/+$/, '') + '/api/clashroyale';
+const acctEl = document.getElementById('acct'), box = acctEl.querySelector('.box'), bAcct = document.getElementById('bAcct');
+let account = null;                                  // {token, user}
+const call = async (path, body, method) => {
+  const r = await fetch(API + path, {method: method || (body ? 'POST' : 'GET'), cache: 'no-store', credentials: 'include',
+    headers: Object.assign({'Content-Type': 'application/json'}, account ? {Authorization: 'Bearer ' + account.token} : {}),
+    body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'The server did not answer (' + r.status + ').'), {status: r.status});
+  return j;
+};
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const errOut = (t, ok) => { const e = box.querySelector('.err'); if (e) { e.textContent = t || ''; e.classList.toggle('ok', !!ok); } };
+const NOTE = '<p class="note">This account is ONLY for this Clash Royale web port. It is not your actual Clash Royale (Supercell) account.</p>';
+const busy = (btn, on) => { btn.disabled = on; btn.style.opacity = on ? .6 : 1; };
+function showAuth(mode) {                            // 'login' | 'signup'
+  acctEl.classList.add('on');
+  box.innerHTML = mode === 'signup'
+    ? `<h2>Create your account</h2>${NOTE}<label>Name</label><input id="aName" type="text" maxlength="16" autocomplete="username">
+       <label>Password</label><input id="aPass" type="password" autocomplete="new-password">
+       <label>Password again</label><input id="aPass2" type="password" autocomplete="new-password">
+       <div class="err"></div><button class="main" id="aGo">Create account</button>
+       <p style="margin:10px 0 0;text-align:center">Already have one? <a id="aSwap">Log in</a></p>`
+    : `<h2>Log in</h2>${NOTE}<label>Name</label><input id="aName" type="text" maxlength="16" autocomplete="username">
+       <label>Password</label><input id="aPass" type="password" autocomplete="current-password">
+       <div class="err"></div><button class="main" id="aGo">Log in</button>
+       <p style="margin:10px 0 0;text-align:center">New here? <a id="aSwap">Create an account</a></p>`;
+  document.getElementById('aSwap').onclick = () => showAuth(mode === 'signup' ? 'login' : 'signup');
+  const go = document.getElementById('aGo');
+  const submit = async () => {
+    const username = document.getElementById('aName').value.trim(), password = document.getElementById('aPass').value;
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) return errOut('The name needs 3 to 16 letters, digits or _.');
+    if (mode === 'signup') {
+      if (password.length < 6) return errOut('The password needs at least 6 characters.');
+      if (password !== document.getElementById('aPass2').value) return errOut('The passwords do not match.');
+    }
+    busy(go, true); errOut('');
+    try {
+      const j = await call('/' + mode, mode === 'signup' ? {username, password, confirm: document.getElementById('aPass2').value} : {username, password});
+      signedIn(j);
+    } catch (e) { errOut(e.message); busy(go, false); }
+  };
+  go.onclick = submit;
+  box.querySelectorAll('input[type=text],input[type=password]').forEach(i => i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') submit(); }));
+  document.getElementById('aName').focus();
+}
+function paintAcct() {
+  if (!account) return;
+  bAcct.style.display = 'flex'; bAcct.querySelector('span').textContent = account.user.username;
+}
+function signedIn(j) {
+  account = {token: j.token, user: j.user};
+  acctEl.classList.remove('on'); paintAcct();
+  if (!worker) startGame({api: API, token: account.token, user: account.user});
+}
+function showAccount() {                             // Account panel: name, password, log out
+  acctEl.classList.add('on');
+  box.innerHTML = `<h2>Your account</h2>${NOTE}
+    <label>Name</label><input id="mName" type="text" maxlength="16" value="${esc(account.user.username)}">
+    <div class="row"><button id="mSave">Save name</button></div>
+    <hr><label>Current password</label><input id="mCur" type="password" autocomplete="current-password">
+    <label>New password</label><input id="mNew" type="password" autocomplete="new-password">
+    <label>New password again</label><input id="mNew2" type="password" autocomplete="new-password">
+    <div class="row"><button id="mPw">Change password</button></div>
+    <div class="err"></div>
+    <div class="row"><button id="mOut">Log out</button><button id="mClose">Close</button></div>
+    `;
+  box.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => e.stopPropagation()));
+  document.getElementById('mClose').onclick = () => acctEl.classList.remove('on');
+  document.getElementById('mSave').onclick = async e => {
+    const username = document.getElementById('mName').value.trim();
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) return errOut('The name needs 3 to 16 letters, digits or _.');
+    busy(e.target, true);
+    try { const j = await call('/profile', {username}); account.user = j.user;
+      paintAcct(); errOut('Saved.', true);
+      if (worker) send('acct', {account: {api: API, token: account.token, user: account.user}});
+    } catch (x) { errOut(x.message); }
+    busy(e.target, false);
+  };
+  document.getElementById('mPw').onclick = async e => {
+    const current = document.getElementById('mCur').value, password = document.getElementById('mNew').value, confirm = document.getElementById('mNew2').value;
+    if (password.length < 6) return errOut('The new password needs at least 6 characters.');
+    if (password !== confirm) return errOut('The new passwords do not match.');
+    if (password === current) return errOut('The new password is the same as the current one.');
+    busy(e.target, true);
+    try { await call('/password', {current, password, confirm}); ['mCur', 'mNew', 'mNew2'].forEach(i => document.getElementById(i).value = ''); errOut('Password changed.', true); }
+    catch (x) { errOut(x.message); }
+    busy(e.target, false);
+  };
+  document.getElementById('mOut').onclick = async () => {
+    try { await call('/logout', {}); } catch (x) {}
+    location.reload();                               // the running game belongs to the old account; sign in again
+  };
+}
+bAcct.onclick = () => { if (account) showAccount(); };
+// nothing about the account is kept by the page (localStorage holds only the Sound setting): the server keeps the
+// session in an HttpOnly cookie, so a reload asks it first and shows the sign-in only when there is no session
+try { localStorage.removeItem('crAccount'); } catch (e) {}   // an earlier build kept the session here
+(async () => {
+  status.textContent = 'Connecting to your account…';
+  for (let tries = 0; ; tries++) {
+    try { const j = await call('/me'); status.textContent = ''; signedIn({token: j.token, user: j.user}); return; }
+    catch (e) {
+      if (e.status === 401) break;                     // no session: sign in
+      await new Promise(r => setTimeout(r, Math.min(8000, 1000 * (tries + 1))));
+    }
+  }
+  status.textContent = '';
+  showAuth('login');
+})();
+
+// sound: the AudioContext must start from a click or key on the page; the game mixes into its own memory
+let muted = false; try { muted = localStorage.getItem('muted') === '1'; } catch (e) {}
+const bSound = document.getElementById('bSound'), paint = () => bSound.classList.toggle('off', muted); paint();
+let audio = null, audioStarting = false, audioWanted = false;
+const ctl = new Int32Array(new SharedArrayBuffer(16)); Atomics.store(ctl, 3, muted ? 1 : 0);
+const startAudio = async () => {
+  if (audio || audioStarting) return; audioStarting = true;
+  try {
+    const ctx = new AudioContext({latencyHint: 'interactive'});
+    await ctx.audioWorklet.addModule('audio_worklet.js');
+    audio = {ctx};
+    send('audio', {rate: ctx.sampleRate, ctl: ctl.buffer});
+  } catch (e) { out('[audio] could not start: ' + e, 'e'); audioStarting = false; }
+};
+const attachAudio = m => {
+  window.gameMem = m.mem;                              // debugging: the game's memory, readable while the game is busy
+  const node = new AudioWorkletNode(audio.ctx, 'game-out', {numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2],
+    processorOptions: {mem: m.mem.buffer, ctlOff: m.ctlOff, ringOff: m.ringOff, ringFrames: m.frames, ctl: ctl.buffer,
+                       freezeQuanta: Math.ceil(0.12 * audio.ctx.sampleRate / 128)}});
+  node.connect(audio.ctx.destination);
+  out('[audio] started at ' + audio.ctx.sampleRate + ' Hz', 'o');
+  musicStarted();
+};
+// music: the game's MP3 tracks (FMOD streams), decoded here; op 1 play, 0 stop, 2 resume/volume, 3 pause
+const tracks = window.musicTracks = new Map();   // id -> {bytes, buf, src, gain, loop, vol, on}; window.musicTracks for debugging
+let musicGain = null;
+const musicOut = () => { if (!musicGain && audio) { musicGain = audio.ctx.createGain(); musicGain.gain.value = muted ? 0 : 1; musicGain.connect(audio.ctx.destination); } return musicGain; };
+const musicApply = t => {
+  if (!audio || !t.buf) return;
+  if (t.on && !t.src) {
+    const src = audio.ctx.createBufferSource(); src.buffer = t.buf; src.loop = t.loop;
+    const g = audio.ctx.createGain(); g.gain.value = t.vol; src.connect(g); g.connect(musicOut());
+    src.onended = () => { if (t.src === src) { t.src = null; if (!t.loop) t.on = false; } };
+    src.start(0, t.at || 0); t.started = audio.ctx.currentTime - (t.at || 0); t.src = src; t.gain = g;
+  } else if (!t.on && t.src) {
+    t.at = t.loop && t.buf ? (audio.ctx.currentTime - t.started) % t.buf.duration : 0;
+    try { t.src.stop(); } catch (e) {} t.src = null;
+  }
+  if (t.gain) t.gain.gain.value = t.vol;
+};
+const musicDecode = t => {
+  if (!audio || t.buf || t.decoding || !t.bytes) return;
+  t.decoding = true;
+  audio.ctx.decodeAudioData(t.bytes.buffer.slice(0), b => { t.buf = b; musicApply(t); }, () => out('[music] could not decode a track', 'w'));
+};
+const music = m => {
+  let t = tracks.get(m.id);
+  if (m.op === 0) { if (t) { t.on = false; t.at = 0; musicApply(t); } return; }
+  if (!t) { t = {loop: false, vol: 1, on: false}; tracks.set(m.id, t); }
+  if (m.bytes) t.bytes = m.bytes;
+  t.loop = !!m.loop; t.vol = m.vol;
+  if (m.op === 1) { t.on = true; t.at = 0; if (t.src) { try { t.src.stop(); } catch (e) {} t.src = null; } }
+  else if (m.op === 2) t.on = true;
+  else if (m.op === 3) t.on = false;
+  musicDecode(t); musicApply(t);
+};
+const musicStarted = () => { for (const t of tracks.values()) { musicDecode(t); musicApply(t); } };
+bSound.onclick = () => {
+  muted = !muted; Atomics.store(ctl, 3, muted ? 1 : 0); if (musicGain) musicGain.gain.value = muted ? 0 : 1;
+  try { localStorage.setItem('muted', muted ? '1' : '0'); } catch (e) {}
+  startAudio(); paint();
+};
+// the page's own buttons must not keep the focus: Space would press them again
+document.getElementById('tools').addEventListener('click', () => document.activeElement && document.activeElement.blur());
+
+// ---------------------------------------------------------------- input -> worker
+const P = e => ({pointerId: e.pointerId, pointerType: e.pointerType, clientX: e.clientX, clientY: e.clientY, buttons: e.buttons});
+for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'])
+  canvas.addEventListener(type, e => {
+    if (type === 'pointerdown') { startAudio(); try { canvas.setPointerCapture(e.pointerId); } catch (x) {} canvas.focus(); }
+    e.preventDefault(); send('ev', {on: 'canvas', type, p: P(e)});
+  });
+canvas.addEventListener('wheel', e => { e.preventDefault(); send('ev', {on: 'canvas', type: 'wheel', p: Object.assign(P(e), {deltaY: e.deltaY, deltaMode: e.deltaMode})}); }, {passive: false});
+const K = e => ({code: e.code, key: e.key, repeat: e.repeat, shiftKey: e.shiftKey, altKey: e.altKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey, isComposing: e.isComposing});
+for (const type of ['keydown', 'keyup'])
+  addEventListener(type, e => {
+    if (e.target === kbd) return;                                        // typing in the text field
+    if (type === 'keydown') startAudio();
+    if (PC && !e.ctrlKey && !e.metaKey && !/^F\d+$/.test(e.code)) e.preventDefault();   // browser shortcuts stay the browser's
+    send('ev', {on: 'window', type, p: K(e)});
+  });
+addEventListener('blur', () => send('ev', {on: 'window', type: 'blur', p: {}}));
+// leaving the page: stop the game worker at once (its threads end with it). Left running, the old game kept the stored
+// files open for a while and the next load hung at "Compiling game code…"
+addEventListener('pagehide', () => { send('ev', {on: 'window', type: 'pagehide', p: {}}); try { worker && worker.terminate(); } catch (e) {} });
+document.addEventListener('visibilitychange', () => send('vis', {hidden: document.hidden}));
+document.addEventListener('paste', e => { const t = e.clipboardData && e.clipboardData.getData('text'); if (t) send('paste', {text: t}); });
+
+// the text field belongs to the page; the worker mirrors it
+const kbd = document.getElementById('kbd');
+const kbdSend = (type, p) => send('kbd', {type, value: kbd.value, selStart: kbd.selectionStart ?? kbd.value.length, selEnd: kbd.selectionEnd ?? kbd.value.length, p});
+kbd.addEventListener('input', () => kbdSend('input', {}));
+kbd.addEventListener('keydown', e => { e.stopPropagation(); startAudio(); kbdSend('keydown', {key: e.key, isComposing: e.isComposing}); });
+const kbdState = m => {
+  const st = m.st;
+  kbd.type = st.type; if (st.maxLength > 0) kbd.maxLength = st.maxLength; else kbd.removeAttribute('maxlength');
+  kbd.placeholder = st.placeholder; if (kbd.value !== st.value) kbd.value = st.value; kbd.style.display = st.display;
+  if (m.focus) kbd.focus();
+  if (m.blur) { kbd.blur(); canvas.focus(); }
+  if (m.sel) try { kbd.setSelectionRange(st.selStart, st.selEnd); } catch (e) {}
+};
+
+// ---------------------------------------------------------------- worker -> page
+const waits = new Map(); let evalId = 0;
+if (LOCAL) window.wx = code => new Promise(r => { const id = ++evalId; waits.set(id, r); send('eval', {id, code}); });   // debugging
+// lines from the game's own threads (runtime rt_efprintf): straight to the log, even while the game thread is busy
+try { new BroadcastChannel('gamelog').onmessage = e => out('[t] ' + e.data); } catch (e) {}
+function onWorkerMessage(e) {
+  const m = e.data;
+  switch (m.t) {
+    case 'log': for (const [s, c] of m.l) out(s, c); break;
+    case 'status': status.textContent = m.text; break;
+    case 'ready': status.textContent = ''; break;
+    case 'stalled':                                  // the game's threads never started: one automatic reload, then show it
+      out('[page] start-up stalled (thread workers did not load)', 'w');
+      status.classList.add('failed'); status.textContent = 'The game did not start. Please reload the page.'; break;
+    case 'fps': { if (!/[?&]fps=1/.test(location.search)) break; const e = document.getElementById('fps'); e.style.display = 'block'; e.textContent = m.fps + ' FPS'; e.style.color = m.fps >= 50 ? '#9f9' : m.fps >= 30 ? '#ee8' : '#f88'; break; }
+    case 'fail': status.classList.add('failed'); status.textContent = m.text; break;
+    case 'splash': { const sp = document.getElementById('splash'); if (sp) { sp.classList.add('gone'); setTimeout(() => sp.remove(), 500); } break; }
+    case 'kbd': kbdState(m); break;
+    case 'acctUser': if (account) { account.user = m.user; paintAcct(); } break;   // renamed in the game
+    case 'dialog': {                                 // a dialog of the game (title, text, up to 3 buttons): answered here
+      const o = document.createElement('div'); o.className = 'ovl'; o.style.zIndex = 7;
+      const d = document.createElement('div'); d.className = 'dlg';
+      const h = document.createElement('h3'); h.textContent = m.title; const p = document.createElement('p'); p.textContent = m.text;
+      const b = document.createElement('div'); b.className = 'btns';
+      m.buttons.forEach((label, i) => { if (!label) return; const x = document.createElement('button'); x.textContent = label;
+        x.onclick = () => { o.remove(); send('dlg', {id: m.id, btn: i}); canvas.focus(); }; b.appendChild(x); });
+      d.append(h, p, b); o.appendChild(d); document.getElementById('stage').appendChild(o);
+      break;
+    }
+    case 'open': window.open(m.url, '_blank', 'noopener'); break;
+    case 'clip': {                                   // the game copied text: only the page can reach the clipboard
+      const t = String(m.text || '');
+      const fallback = () => { try { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;left:-9999px;top:0';
+        document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); canvas.focus(); } catch (x) {} };
+      try { navigator.clipboard.writeText(t).catch(fallback); } catch (x) { fallback(); }
+      break;
+    }
+    case 'audio-want': audioWanted = true; break;
+    case 'audio-attach': attachAudio(m); break;
+    case 'music': music(m); break;
+    case 'mem': window.gameMem = m.mem; break;
+    case 'eval-r': { const r = waits.get(m.id); waits.delete(m.id); if (r) r(m.v); break; }
+  }
+}
+function onWorkerError(e) { out('[page] game worker: ' + (e.message || e), 'e'); status.classList.add('failed'); status.textContent = 'The game stopped: ' + (e.message || e); }
+</script>
+</body>
+</html>
