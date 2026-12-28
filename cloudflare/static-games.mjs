@@ -22,15 +22,22 @@ async function download(url,file,size,sha){
   if(hash.digest('hex')===sha)return;
  }
  await fs.mkdir(path.dirname(file),{recursive:true});
- for(let attempt=0;attempt<3;attempt++){
+ // GitHub's raw file host sometimes returns a short burst of 502/503 errors under parallel downloads.
+ // Retry those with backoff instead of failing a long build. Missing files still fail at once.
+ for(let attempt=0;attempt<6;attempt++){
   try{
    const response=await fetch(url,{signal:AbortSignal.timeout(1800000),headers:{'User-Agent':'DillDoe-static-builder'}});
-   if(!response.ok||!response.body)throw new Error('Download HTTP '+response.status);
+   if(!response.ok||!response.body){
+    if(response.body)await response.body.cancel().catch(()=>{});
+    const error=new Error('Download HTTP '+response.status);
+    if(response.status>=400&&response.status<500&&response.status!==429)error.fatal=true;
+    throw error;
+   }
    await pipeline(Readable.fromWeb(response.body),createWriteStream(file+'.part'));
    if(size!==undefined&&!await exists(file+'.part',size))throw new Error('Download size mismatch');
    if(sha){const hash=createHash('sha256');for await(const chunk of createReadStream(file+'.part'))hash.update(chunk);if(hash.digest('hex')!==sha)throw new Error('Download hash mismatch');}
    await fs.rename(file+'.part',file);return;
-  }catch(error){if(attempt===2)throw new Error('Static asset download failed for '+path.basename(file)+': '+error.message);await new Promise(r=>setTimeout(r,1000*2**attempt));}
+  }catch(error){if(error.fatal||attempt===5)throw new Error('Static asset download failed for '+path.basename(file)+': '+error.message);await new Promise(r=>setTimeout(r,Math.min(15000,1000*2**attempt)+Math.random()*500));}
  }
 }
 async function parallel(values,count,run){let index=0;await Promise.all(Array.from({length:Math.min(count,values.length)},async()=>{while(index<values.length)await run(values[index++]);}));}
