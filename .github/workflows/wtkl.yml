@@ -61,6 +61,10 @@ jobs:
           const page = path.join(root, 'index.html');
           let html = fs.readFileSync(page, 'utf8');
           html = html.replace(/\s*<!-- Official Yandex SDK link -->\s*<script src="https:\/\/yandex\.ru\/games\/sdk\/v2"><\/script>/, '');
+          // The page calls YaGames.init() in InitYSDK(), but the SDK tag is gone. Start Unity without the SDK to
+          // avoid a ReferenceError on every load.
+          html = html.replace(/\r?\n\s*InitYSDK\(\);\s*(?=\r?\n)/, '');
+          if (/\bInitYSDK\(\);/.test(html)) throw new Error('The War The Knights page still calls the Yandex SDK');
           if (/yandex\.ru|jsdelivr\.net/i.test(html)) throw new Error('The War The Knights page still references an external host');
           fs.writeFileSync(page, html);
           fs.writeFileSync(path.join(root, '_headers'), [

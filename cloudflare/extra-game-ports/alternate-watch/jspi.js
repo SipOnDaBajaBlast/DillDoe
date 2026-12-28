@@ -12,4 +12,16 @@ function jspiInstantiate(source) {
     return {};
   };
 }
-module.exports = { jspiInstantiate };
+// Without WebGPU/JSPI the engine still needs to instantiate the same wasm bytes. If this hook is missing,
+// Emscripten fetches port.wasm from the port directory, where only the split CDN chunks exist (HTTP 404).
+function plainInstantiate(source) {
+  return (info, done) => {
+    (async () => {
+      const src = await source();
+      const res = typeof Response !== 'undefined' && src instanceof Response ? await WebAssembly.instantiateStreaming(src, info) : await WebAssembly.instantiate(src, info);
+      done(res.instance, res.module);
+    })().catch(e => { (typeof console !== 'undefined' ? console : { error() {} }).error('WASM instantiate failed:', e); throw e; });
+    return {};
+  };
+}
+module.exports = { jspiInstantiate, plainInstantiate };

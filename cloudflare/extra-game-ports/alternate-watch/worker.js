@@ -41,7 +41,7 @@ const nextFrame=()=>new Promise(r=>self.requestAnimationFrame?self.requestAnimat
     return out; };
   self.__dxbcFactory=await loadModule('dxbc.js');
   ({translate}=await loadModule('dxbc2wgsl.js')); ({createExecutor}=await loadModule('gpu11.js'));
-  ({jspiInstantiate}=await loadModule('jspi.js')); const audioFactory=await loadModule('audiofake.js'); ({createDevice}=await loadModule('gpudevice.js')); const bcdec=await loadModule('bcdec.js');
+  ({jspiInstantiate,plainInstantiate}=await loadModule('jspi.js')); const audioFactory=await loadModule('audiofake.js'); ({createDevice}=await loadModule('gpudevice.js')); const bcdec=await loadModule('bcdec.js');
   const canvas=await canvasReady;
   let device=null, gctx=null;
   const useGpu=!qs.has('nogpu')&&self.navigator&&navigator.gpu&&typeof WebAssembly.Suspending==='function'&&canvas;
@@ -55,7 +55,7 @@ const nextFrame=()=>new Promise(r=>self.requestAnimationFrame?self.requestAnimat
   st('compiling port.wasm (large; can take minutes)… ['+el()+']');
   const miss=new Set();
   const wasmSrc=CDN?(()=>cdnWhole('port.wasm','wasm','Engine code (port.wasm)')):(()=>fetchProgress('port.wasm'+V,'wasm','Engine code (port.wasm)','application/wasm'));
-  const m=await Port({print:out,printErr:out,locateFile:f=>f+V,...(device?{instantiateWasm:jspiInstantiate(wasmSrc)}:{}),jsYield:()=>sh.takeYield(),
+  const m=await Port({print:out,printErr:out,locateFile:f=>f+V,instantiateWasm:device?jspiInstantiate(wasmSrc):plainInstantiate(wasmSrc),jsYield:()=>sh.takeYield(),
     jsShim:(k,Rp)=>{ if(boot.on&&((++boot.calls&4095)===0)){ const n=performance.now(); if(n-boot.last>200){ boot.last=n; postMessage({t:'progress',id:'boot',label:'Loading the game',calls:boot.calls}); } }
     const t0=performance.now(); try{ return sh.hook(k,Rp); } finally{ const d=performance.now()-t0; T.host+=d; TK[k]+=d; } },jsMissing:(lo,hi)=>{miss.add(lo+hi*4294967296);return 1;}});
   st('wasm ready ['+el()+']; installing shims…');

@@ -49,6 +49,19 @@ test('static and dynamic text retain game scoping and RenPy filesystem paths',()
  assert.ok(!yandere.includes('https://invalid.example/'));
  assert.ok(yandere.includes('window.dataUrll = dataUrl;'));
 });
+test('every Unity bundle uses the data origin that the global bundle redirect targets',()=>{
+ const plan=staticPlan(catalog);
+ for(const[name,game]of Object.entries(plan.games)){
+  for(const file of game.files)if(file.toLowerCase().endsWith('.bundle'))assert.ok(game.secondaryFiles.includes(file),name+'/'+file+' is hidden by the bundle redirect');
+ }
+ assert.ok(plan.games['gladio-mori'].secondaryFiles.some(file=>file.endsWith('.bundle')));
+});
+test('TF2-Web loads its chunks from the site port path',()=>{
+ const source='<script>window.CS_FILES_BASE = "https://alexboops.github.io/TF2-Web/";</script>';
+ const html=transformGameText(source,'tf2-web',{repo:'MagiczLunchly/TF2-Web',sha:'x',files:{}},'index.html');
+ assert.ok(html.includes("new URL('/ports/tf2-web/', location.href).href"));
+ assert.ok(!html.includes('alexboops.github.io/TF2-Web'));
+});
 test('Dealer’s Life Unity files stay under one /ports/dealers-life prefix',()=>{
  const entry={repo:'Reeyuki/dealers-life-webport',sha:'abc',files:{'index.html':1,'Build/UnityLoader.js':1,'Build/dl1.data00':1,'StreamingAssets/dealersLife.db':1}};
  const source='<html><head></head><body><script>var ASSET_BASE = "https://fastly.jsdelivr.net/gh/Reeyuki/dealers-life-webport@main/1"; var BUILD_DIR = ASSET_BASE + "/Build"; var s = {src: BUILD_DIR + "/UnityLoader.js"}; function assets(){return ASSET_BASE + "/StreamingAssets";}</script></body></html>';

@@ -49,8 +49,10 @@ const routeMatcher=route=>{const star=route.indexOf('*');return star<0?path=>pat
 export function matchesAnyRoute(path,routes){return routes.some(route=>routeMatcher(route)(path));}
 // Only fetch/XHR data moves hosts. HTML, JavaScript, and game documents keep
 // their original origin, preserving saves and worker security.
-export const isSecondaryFile=file=>/\.(?:wgsl|json|xml|meta)$/i.test(file);
-export const isSecondaryGameFile=(game,file)=>game==='roblox-march-2007'?false:game==='worldfox'||(game==='needy-streamer-overload'&&/\.bundle$/i.test(file))||(isSecondaryFile(file)&&!(game==='tabs'&&file==='Build/tabs.json'))||(game==='omori'&&file.startsWith('audio/')&&file.endsWith('.m4a'))||(game==='gta5-webport-vercel'&&file.startsWith('data/')&&Object.hasOwn(gtaStatic.hashes,file.slice(5)));
+// Unity Addressables bundles are fetched with XHR and CORS, so they move like other data files. A global
+// /ports/*.bundle redirect requires every bundle to use the data origin; keeping some on the main origin hides them.
+export const isSecondaryFile=file=>/\.(?:wgsl|json|xml|meta|bundle)$/i.test(file);
+export const isSecondaryGameFile=(game,file)=>game==='roblox-march-2007'?false:game==='worldfox'||(isSecondaryFile(file)&&!(game==='tabs'&&file==='Build/tabs.json'))||(game==='omori'&&file.startsWith('audio/')&&file.endsWith('.m4a'))||(game==='gta5-webport-vercel'&&file.startsWith('data/')&&Object.hasOwn(gtaStatic.hashes,file.slice(5)));
 // Audio and fonts follow the data files when the main origin is the one about to run out of files. Images are left
 // alone on purpose: the data origin answers with Access-Control-Allow-Origin: *, but a game that loads an image as a
 // plain element and then draws it taints its canvas, so a texture upload or getImageData would throw. Engines that

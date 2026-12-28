@@ -67,6 +67,12 @@ export function transformGameText(text,game,entry,path) {
   ].join('\n'));
   text=text.replace(end,"    catalog=null;\n    }catch(error){state.errors.push(String(error&&error.message||error));state.preparing=false;console.warn('Skipped shader prewarm: '+error);}\n   }\n   return gl;");
  }
+ // TF2-Web points its loader at the upstream GitHub Pages copy. The site hosts the chunks under /ports/tf2-web/.
+ if(game==='tf2-web'&&path==='index.html'){
+  const upstream='window.CS_FILES_BASE = "https://alexboops.github.io/TF2-Web/";';
+  if(!text.includes(upstream))throw new Error('TF2-Web page changed; recheck its file base');
+  text=text.replace(upstream,"window.CS_FILES_BASE = new URL('/ports/tf2-web/', location.href).href;");
+ }
  // SCOSW publishes its data and engine only as parts, but asks first whether the whole file exists; this site
  // answers a missing path with its home page and a 200, so the page would load HTML as the engine. Use the parts.
  if(game==='scosw'&&path==='index.html')text=text.replace('const singleDataExists = await checkUrlExists(finalDataUrl);','const singleDataExists = false;').replace('const singleWasmExists = await checkUrlExists(finalCodeUrl);','const singleWasmExists = false;');

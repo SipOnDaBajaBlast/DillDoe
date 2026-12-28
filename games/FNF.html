@@ -22,7 +22,7 @@
     const stage=document.getElementById('stage'),status=document.getElementById('status');
     document.getElementById('fullscreen').onclick=()=>stage.requestFullscreen().catch(()=>{status.textContent='Fullscreen is unavailable in this browser.'});
     document.getElementById('play').onclick=()=>{
-      const frame=document.createElement('iframe');frame.src='https://fnf.kdata1.com/doki-doki-takeover-bad-ending/1/';frame.title='FNF: Doki Doki Takeover — Bad Ending';frame.allow='fullscreen; autoplay; gamepad';frame.allowFullscreen=true;
+      const frame=document.createElement('iframe');frame.src='https://game.fnfhub.net/24870/';frame.title='FNF: Doki Doki Takeover — Bad Ending';frame.allow='fullscreen; autoplay; gamepad';frame.allowFullscreen=true;
       frame.onload=()=>{status.textContent='Game opened. Wait for its loading screen, then press Enter to begin.'};
       frame.onerror=()=>{status.textContent='The game could not load. Reload this page and try again.'};
       stage.append(frame);stage.style.display='block';document.getElementById('intro').hidden=true;document.getElementById('fullscreen').hidden=false;status.textContent='Opening the game…';frame.focus();
