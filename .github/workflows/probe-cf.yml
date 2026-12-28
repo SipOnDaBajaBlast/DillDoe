@@ -1,0 +1,51 @@
+name: Probe Cloudflare account
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe token and account resources
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT_ID: 7d0845823ccbb7316078275c24c2658c
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          token = os.environ['CLOUDFLARE_API_TOKEN']; account = os.environ['ACCOUNT_ID']
+          def probe(name, path):
+              req = urllib.request.Request('https://api.cloudflare.com/client/v4' + path, headers={'Authorization': 'Bearer ' + token})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      body = json.loads(r.read())
+                      print('===', name, 'HTTP', r.status)
+                      result = body.get('result')
+                      if name == 'pages project' and isinstance(result, dict):
+                          print(json.dumps({'name': result.get('name'), 'subdomain': result.get('subdomain'), 'deployment_configs': result.get('deployment_configs')}, indent=1)[:6000])
+                      elif isinstance(result, list):
+                          print('count', len(result))
+                          for item in result[:15]:
+                              if isinstance(item, dict):
+                                  print({k: item.get(k) for k in ('id', 'name', 'title', 'tag', 'class_name', 'script', 'name') if k in item})
+                              else:
+                                  print(str(item)[:160])
+                      else:
+                          print(json.dumps(body, indent=1)[:1500])
+              except urllib.error.HTTPError as e:
+                  text = e.read().decode('utf-8', 'replace')[:500].replace(token, '[redacted]')
+                  print('===', name, 'HTTP', e.code, text)
+              except Exception as e:
+                  print('===', name, 'ERROR', str(e)[:300])
+          probe('token verify', '/user/tokens/verify')
+          probe('pages project', '/accounts/' + account + '/pages/projects/dilldoe-games')
+          probe('r2 buckets', '/accounts/' + account + '/r2/buckets')
+          probe('workers scripts', '/accounts/' + account + '/workers/scripts')
+          probe('durable object namespaces', '/accounts/' + account + '/workers/durable_objects/namespaces')
+          probe('d1 databases', '/accounts/' + account + '/d1/database')
+          PY
