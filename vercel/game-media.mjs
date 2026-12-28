@@ -66,11 +66,6 @@ export const gameScreenshots = {
     name: 'Startup Company',
     files: ['/assets/screenshots/StartupCompany-1.webp', '/assets/screenshots/StartupCompany-2.webp', '/assets/screenshots/StartupCompany-3.webp'],
   },
-  PukeyGoddess: {
-    appId: '4150720',
-    name: 'Drunken Goddess Reflux',
-    files: ['/assets/screenshots/PukeyGoddess-1.webp', '/assets/screenshots/PukeyGoddess-2.webp', '/assets/screenshots/PukeyGoddess-3.webp'],
-  },
   AODDefense: {
     name: 'Army of Darkness Defense',
     label: "Frames from the game's intro cinematic · Army of Darkness Defense",

@@ -76,7 +76,6 @@ belong to the game's publisher and developer.
   DomeKeeper       Dome Keeper                                   App 1637320
   Undertale        Undertale                                     App 391540
   StartupCompany   Startup Company                               App 606800
-  PukeyGoddess     Drunken Goddess Reflux                       App 4150720
   Source pattern: https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/<appid>/screenshots/
 assets/screenshots/AODDefense-1.webp, -2.webp and -3.webp are 960x540 crops of frames from
 the intro cinematic in AlexBoops/AOD-Defense-Port (Army of Darkness Defense).
@@ -86,8 +85,6 @@ Added browser game art
 ======================
 game-thumbnails/startup-company.jpg  Steam header art, Startup Company (Hovgaard Games), App 606800.
   https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/606800/header.jpg
-game-thumbnails/pukey-goddess.jpg    Steam header art, Drunken Goddess Reflux, App 4150720.
-  https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4150720/header.jpg
 game-thumbnails/aod-defense.jpg      Frame from the intro video in AlexBoops/AOD-Defense-Port
   (Army of Darkness Defense). https://github.com/AlexBoops/AOD-Defense-Port
 
@@ -95,6 +92,4 @@ Browser ports
 =============
 Startup Company port: https://github.com/AlexBoops/Startup-Company-Port (game by Hovgaard Games).
 Army of Darkness Defense port: https://github.com/AlexBoops/AOD-Defense-Port.
-Drunken Goddess Reflux port: https://github.com/longurara/drunken_wasm, played through the
-author's Worker at https://pukey-goddess-shot-trick.hikarilong.workers.dev/.
 All game names, art and music belong to their respective owners.

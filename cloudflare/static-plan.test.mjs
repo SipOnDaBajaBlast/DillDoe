@@ -49,6 +49,40 @@ test('static and dynamic text retain game scoping and RenPy filesystem paths',()
  assert.ok(!yandere.includes('https://invalid.example/'));
  assert.ok(yandere.includes('window.dataUrll = dataUrl;'));
 });
+test('Dealer’s Life Unity files stay under one /ports/dealers-life prefix',()=>{
+ const entry={repo:'Reeyuki/dealers-life-webport',sha:'abc',files:{'index.html':1,'Build/UnityLoader.js':1,'Build/dl1.data00':1,'StreamingAssets/dealersLife.db':1}};
+ const source='<html><head></head><body><script>var ASSET_BASE = "https://fastly.jsdelivr.net/gh/Reeyuki/dealers-life-webport@main/1"; var BUILD_DIR = ASSET_BASE + "/Build"; var s = {src: BUILD_DIR + "/UnityLoader.js"}; function assets(){return ASSET_BASE + "/StreamingAssets";}</script></body></html>';
+ const html=transformGameText(source,'dealers-life',entry,'index.html');
+ assert.ok(html.includes('var ASSET_BASE = "";'));
+ assert.ok(html.includes('ASSET_BASE + "/ports/dealers-life/Build"'));
+ assert.ok(html.includes('ASSET_BASE + "/ports/dealers-life/StreamingAssets"'));
+ assert.ok(!html.includes('/ports/dealers-life/ports/dealers-life'));
+});
+test('OMORI custom fonts keep one /ports/omori prefix',()=>{
+ const entry={repo:'NotReallyRx/omori',sha:'x',files:{'index.html':1,'fonts/OMORI_GAME.ttf':1,'js/plugins/YEP_LoadCustomFonts.js':1}};
+ const plugin="Graphics.loadFont(fontfamily, projectDirectory + '/fonts/' + filename);";
+ assert.equal(transformGameText(plugin,'omori',entry,'js/plugins/YEP_LoadCustomFonts.js'),plugin);
+ assert.ok(transformGameText("fetch('/fonts/OMORI_GAME.ttf')",'omori',entry,'js/main.js').includes("'/ports/omori/fonts/OMORI_GAME.ttf'"));
+});
+test('Animal Crossing auto-start waits for the saved ROM before it checks the import flag',()=>{
+ const html=fs.readFileSync(new URL('../games/AnimalCrossing.html',import.meta.url),'utf8');
+ const save=html.indexOf('Saving to browser storage');
+ const sync=html.indexOf('FS.syncfs(!1',save);
+ const resolve=html.indexOf('resolve()',sync);
+ const auto=html.indexOf('if (_romImported) _doAutoStart();',resolve);
+ assert.ok(save>0&&sync>save&&resolve>sync&&auto>resolve);
+ assert.match(html.slice(save,sync),/await new Promise/);
+});
+test('Smash Bros loads EmulatorJS from the public CDN and drops missing styles',()=>{
+ const entry={repo:'MagiczLunchly/Super-Smash-Bros-n64-HTML',sha:'x',files:{'index.html':954,'favicon.ico':1,'Super-Smash-Bros.zip':1}};
+ const raw='<html><head><link href="assets/index.min.css" rel="stylesheet" />\n<link href="assets/modal.css" rel="stylesheet" />\n<link href="favicon.ico" rel="shortcut icon"></head><body><div style="width:1500px;height:600px;max-width:100%"><div id="game"></div></div><script>EJS_pathtodata = "https://rawcdn.githack.com/ethanaobrien/emulatorjs/main/data/";</script><script src="https://rawcdn.githack.com/ethanaobrien/emulatorjs/main/data/loader.js"></script></body></html>';
+ const html=transformGameText(raw,'super-smash-bros-n64-html',entry,'index.html');
+ assert.ok(html.includes('EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/"'));
+ assert.ok(html.includes('src="https://cdn.emulatorjs.org/stable/data/loader.js"'));
+ assert.ok(!html.includes('rawcdn.githack.com'));
+ assert.ok(!html.includes('assets/index.min.css')&&!html.includes('assets/modal.css'));
+ assert.ok(html.includes('favicon.ico'));
+});
 // Media only moves with a redirect, so the files the build sends to the data origin have to equal the files the budget
 // takes off the main origin. A mismatch would either overflow a deployment or leave a redirect pointing at nothing.
 test('media moved to the data origin is counted exactly once',()=>{

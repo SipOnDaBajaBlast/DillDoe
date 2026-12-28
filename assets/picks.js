@@ -10,7 +10,6 @@
     { slug: 'FnafIntoThePit', title: 'FNAF: Into the Pit', category: 'Horror', image: '/assets/game-thumbnails/fnaf-into-the-pit.webp', href: '/games/FnafIntoThePit-play.html', guide: '/game/FnafIntoThePit.html' },
     { slug: 'Persona4', title: 'Persona 4', category: 'Role-playing', image: '/assets/game-thumbnails/persona4.jpg', href: '/games/Persona4-play.html', guide: '/game/Persona4.html' },
     { slug: 'Webfishing', title: 'WEBFISHING', category: 'Casual', image: '/assets/game-thumbnails/webfishing.webp', href: '/games/Webfishing-play.html', guide: '/game/Webfishing.html' },
-    { slug: 'PukeyGoddess', title: 'Drunken Goddess Reflux', category: 'Adventure', image: '/assets/game-thumbnails/pukey-goddess.jpg', href: '/games/PukeyGoddess.html', guide: '/game/PukeyGoddess.html' },
     { slug: 'StartupCompany', title: 'Startup Company', category: 'Simulation', image: '/assets/game-thumbnails/startup-company.jpg', href: '/games/StartupCompany-play.html', guide: '/game/StartupCompany.html' },
     { slug: 'AODDefense', title: 'Army of Darkness Defense', category: 'Action', image: '/assets/game-thumbnails/aod-defense.jpg', href: '/games/AODDefense-play.html', guide: '/game/AODDefense.html' }
   ];

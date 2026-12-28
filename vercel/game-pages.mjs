@@ -11,7 +11,7 @@ const BRAND_LOGO = `<img class="brand-logo" src="/assets/logo-natsuki.png" alt="
 const initial = title => (title.replace(/^\W+/, '').match(/[\p{L}\p{N}]/u)?.[0] || '?').toUpperCase();
 // Games that only run as the top page of the tab (isolation requirements or an author-hosted page) open their
 // wrapper directly from the library card and guide. Their old -play pages forward to the wrapper.
-const directTopLevel = new Set(['BloonsTD6', 'MKSM', 'NoImNotAHuman', 'BeachBuggyRacing', 'NBALive2000', 'GarfieldKart', 'PukeyGoddess']);
+const directTopLevel = new Set(['BloonsTD6', 'MKSM', 'NoImNotAHuman', 'BeachBuggyRacing', 'NBALive2000', 'GarfieldKart', 'BrickRigs']);
 
 const themeHead = () => `<script src="/assets/site-theme.js?v=3"></script>
 <link rel="icon" type="image/png" href="/assets/logo-natsuki.png">
@@ -20,7 +20,7 @@ const themeHead = () => `<script src="/assets/site-theme.js?v=3"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site-theme.css?v=6">
-<link rel="stylesheet" href="/assets/store.css?v=3">
+<link rel="stylesheet" href="/assets/store.css?v=4">
 <link rel="stylesheet" href="/assets/game-guide.css?v=7">`;
 
 function appHeader(active) {
@@ -53,9 +53,6 @@ function infoPanel(category) {
       <h2>Game info</h2>
       <dl>
         <div><dt>Genre</dt><dd><a href="/games.html?category=${encodeURIComponent(category)}">${escape(category)}</a></dd></div>
-        <div><dt>Play mode</dt><dd>In browser</dd></div>
-        <div><dt>Price</dt><dd>Free</dd></div>
-        <div><dt>Install</dt><dd>Not needed</dd></div>
       </dl>
     </section>`;
 }

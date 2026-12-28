@@ -25,7 +25,9 @@ export function transformGameText(text,game,entry,path) {
  // Halo's /data paths are virtual WasmFS mount points, not network URLs. The Android ports keep the guest system in
  // a virtual /data tree as well (the APK sits at /data/app/<package>/base.apk), so rebasing those paths turns the
  // engine's own file lookups into URLs: Beach Buggy Racing stops before its first frame without this.
- if(!keepsGuestDataTree.has(game)&&!(game==='halo-mobile'&&['app.js','stream-maps.js'].includes(path)))text=rewriteRootPaths(text,game,entry.files,path);
+ // OMORI's custom-font plugin already prefixes projectDirectory (/ports/omori); rewriting '/fonts/' doubles it.
+ const keepsProjectDirectory=game==='omori'&&path==='js/plugins/YEP_LoadCustomFonts.js';
+ if(!keepsGuestDataTree.has(game)&&!keepsProjectDirectory&&!(game==='halo-mobile'&&['app.js','stream-maps.js'].includes(path)))text=rewriteRootPaths(text,game,entry.files,path);
  if(game==='gta5-webport-vercel'&&path.endsWith('/loader.js'))text=text.replace("new Worker(B + '/io_worker.js')","new Worker(B + '/io_worker.js?assets=static-v2')");
  if(game==='gta5-webport-vercel'&&path.endsWith('/io_worker.js')){
   if(!text.includes('const SLICE_BLOCKS = 32;'))throw new Error('Recheck GTA I/O batching before changing its source revision');
@@ -57,7 +59,9 @@ export function transformGameText(text,game,entry,path) {
   // Dealer's Life fetches its Unity chunks from a jsDelivr copy of its source
   // repository. Serve them from this game's own origin instead.
   if(game==='dealers-life'&&path==='index.html'){
-   text=text.replace('var ASSET_BASE = "https://fastly.jsdelivr.net/gh/Reeyuki/dealers-life-webport@main/1";','var ASSET_BASE = "/ports/dealers-life";');
+   // Leave ASSET_BASE empty: rewriteRootPaths above already prefixed "/Build" and "/StreamingAssets" with /ports/dealers-life/.
+   // Setting it to /ports/dealers-life here made BUILD_DIR look like /ports/dealers-life/ports/dealers-life/Build.
+   text=text.replace('var ASSET_BASE = "https://fastly.jsdelivr.net/gh/Reeyuki/dealers-life-webport@main/1";','var ASSET_BASE = "";');
    if(/jsdelivr/i.test(text))throw new Error('Dealer’s Life loader changed; recheck its asset base URL');
   }
   if(game==='death-note'&&path==='index.html')text=patchDeathNoteHtml(text,entry);
@@ -88,6 +92,15 @@ export function transformGameText(text,game,entry,path) {
    text=text.replace('streamingAssetsUrl: "StreamingAssets"',`streamingAssetsUrl: ${JSON.stringify(streamingAssets)}`);
   }
   if(game==='feed-the-pit')text=patchFeedPitHtml(text,entry);
+  // Smash Bros uses the dead rawcdn.githack copy of EmulatorJS and links two missing local stylesheets.
+  // The official EmulatorJS CDN sends CORS and CORP headers, so it works under cross-origin isolation.
+  if(game==='super-smash-bros-n64-html'&&path==='index.html'){
+   if(!text.includes('https://rawcdn.githack.com/ethanaobrien/emulatorjs/main/data/'))throw new Error('Smash loader changed; recheck its EmulatorJS source');
+   text=text.replaceAll('https://rawcdn.githack.com/ethanaobrien/emulatorjs/main/data/','https://cdn.emulatorjs.org/stable/data/');
+   text=text.replace(/<link\b[^>]*href="assets\/(?:index\.min|modal)\.css"[^>]*>\s*/gi,'');
+   text=text.replace('<div style="width:1500px;height:600px;max-width:100%">','<div style="width:100vw;height:100vh">');
+   text=text.replace('</head>','<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}</style></head>');
+  }
   text=text.replace(/<base\b[^>]*>/gi,'');
   if(entry.files['renpy.wasm'])text=text.replace(/(src=["'])(renpy(?:-pre)?\.js)(["'])/g,'$1$2?paths=2$3');
   const inject=bootstrap(game)+(game==='gta5-webport-vercel'?'<script>'+gtaRoutingScript()+'</script>':'');

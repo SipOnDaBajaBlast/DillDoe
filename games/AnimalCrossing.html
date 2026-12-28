@@ -496,12 +496,15 @@
 					} catch (e) {
 						return setRomStatus("Write failed: " + (e && e.message || e), !0), setStartEnabled(!1), void console.error("[rom] FS.writeFile failed", e)
 					}
-					setRomStatus("Saving to browser storage…"), FS.syncfs(!1, (function(t) {
-						if (t) {
-							var n = String(t && t.message || t);
-							return setRomStatus(n = /quota/i.test(n) ? "Browser storage is full. Clear site data for this page (Settings → Privacy → Clear site data) and try again. The compressed ROM is " + formatBytes(s.byteLength) + "." : "Persist failed: " + n, !0), setStartEnabled(!1), void console.error("[rom] FS.syncfs failed", t)
-						}
-						setRomStatus("ROM ready: " + (e.name || "user-rom.iso") + " (" + formatBytes(s.byteLength) + ")", "ok"), setStartEnabled(!0)
+					setRomStatus("Saving to browser storage…"), await new Promise((function(resolve) {
+						FS.syncfs(!1, (function(t) {
+							if (t) {
+								var n = String(t && t.message || t);
+								setRomStatus(n = /quota/i.test(n) ? "Browser storage is full. Clear site data for this page (Settings → Privacy → Clear site data) and try again. The compressed ROM is " + formatBytes(s.byteLength) + "." : "Persist failed: " + n, !0), setStartEnabled(!1), console.error("[rom] FS.syncfs failed", t), resolve();
+								return
+							}
+							setRomStatus("ROM ready: " + (e.name || "user-rom.iso") + " (" + formatBytes(s.byteLength) + ")", "ok"), setStartEnabled(!0), resolve()
+						}))
 					}))
 				} catch (e) {
 					setRomStatus("Read failed: " + (e && e.message || e), !0), setStartEnabled(!1), console.error("[rom] handleSelectedFile failed", e)

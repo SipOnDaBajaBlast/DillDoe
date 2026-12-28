@@ -16,9 +16,17 @@ const project=process.cwd(),output=path.join(project,'dist');
 // budget room for those files on that deployment.
 const publicRoot=path.join(project,'public');
 if(path.resolve(output)!==path.resolve(project,'dist')||path.dirname(output)!==project)throw new Error('Unsafe build directory');
+// Some standalone ports set <base href> to their asset host (jsDelivr or GitHub).
+// Root-relative site assets would load from that host, so write them with this
+// page's own origin instead.
+function originSafeTags(tags){
+ const literal=JSON.stringify(tags).replace(/<\//g,'<\\/');
+ return `<script>(function(){var o=location.origin;document.write(${literal}.replace(/(href|src)="\\//g,function(m,a){return a+'="'+o+'/'}))})();</script>`;
+}
 function addPlayerGate(html){
  if(html.includes('/assets/player-gate.js'))return html;
- const script='<script src="/assets/player-gate.js?v=7" defer></script>';
+ let script='<script src="/assets/player-gate.js?v=7" defer></script>';
+ if(/<base\b/i.test(html))script=originSafeTags(script);
  return /<\/body\s*>/i.test(html)?html.replace(/<\/body\s*>/i,script+'</body>'):html+script;
 }
 // The theme is picked on the library page, and every other page has to paint
@@ -26,7 +34,8 @@ function addPlayerGate(html){
 // its own hand-tuned per-theme styles, and players-admin is admin-only.
 function addSiteTheme(html){
  if(html.includes('/assets/site-theme.css'))return html;
- const tags='<link rel="stylesheet" href="/assets/site-theme.css?v=6"><script src="/assets/site-theme.js?v=3"></script>';
+ let tags='<link rel="stylesheet" href="/assets/site-theme.css?v=6"><script src="/assets/site-theme.js?v=3"></script>';
+ if(/<base\b/i.test(html))tags=originSafeTags(tags);
  return /<\/head\s*>/i.test(html)?html.replace(/<\/head\s*>/i,tags+'</head>'):tags+html;
 }
 // The popunder belongs on browsing pages only. Game files under games/, blox/
@@ -34,7 +43,8 @@ function addSiteTheme(html){
 // inside a game can open an ad.
 function addPopunder(html){
  if(html.includes('/assets/popunder.js'))return html;
- const tag='<script src="/assets/popunder.js?v=1"></script>';
+ let tag='<script src="/assets/popunder.js?v=1"></script>';
+ if(/<base\b/i.test(html))tag=originSafeTags(tag);
  return /<\/head\s*>/i.test(html)?html.replace(/<\/head\s*>/i,tag+'</head>'):html;
 }
 await fs.rm(output,{recursive:true,force:true});
@@ -60,7 +70,11 @@ if(await fs.stat(path.join(repository,'games.html')).catch(()=>null)){
   const target=path.join(output,file);await fs.mkdir(path.dirname(target),{recursive:true});
   if(file.endsWith('.html')){
    let text=rewrite(await fs.readFile(path.join(repository,file),'utf8'));
-   if(file.startsWith('games/'))text=text.replace(/<head\b[^>]*>/i,head=>head+'<script src="/assets/game-download-guard.js?v=1"></script><script src="/assets/game-embed.js?v=3" defer></script>');
+   if(file.startsWith('games/')){
+    let headTags='<script src="/assets/game-download-guard.js?v=1"></script><script src="/assets/game-embed.js?v=3" defer></script>';
+    if(/<base\b/i.test(text))headTags=originSafeTags(headTags);
+    text=text.replace(/<head\b[^>]*>/i,head=>head+headTags);
+   }
    // /blox/ is Webblox's engine host, embedded by games/Webblox.html (which
    // keeps the gate), like the /ports/ game files.
    // ads/ pages run inside sandboxed ad frames on the game pages and must stay bare.

@@ -29,8 +29,13 @@
 
     status.textContent = 'Starting game…';
     const html = new TextDecoder().decode(game);
+    // Packed single-file games (Rocket Soccer Derby) write their real document
+    // with document.write("…") inside a script. Inserting a <base> tag there puts
+    // unescaped quotes inside that script string and breaks the whole game.
+    // Those games load every file from blob URLs, so they do not need a base.
+    const packed = /document\.open\(\)\s*;\s*document\.write\(/.test(html);
     const base = `<base href="${new URL('.', location.href).href}">`;
-    const withBase = /<head\b[^>]*>/i.test(html)
+    const withBase = packed ? html : /<head\b[^>]*>/i.test(html)
       ? html.replace(/<head\b[^>]*>/i, match => `${match}${base}`)
       : /<html\b[^>]*>/i.test(html)
         ? html.replace(/<html\b[^>]*>/i, match => `${match}<head>${base}</head>`)

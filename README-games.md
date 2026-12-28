@@ -101,7 +101,7 @@ The build transforms every published page; these are the parts that matter for a
 - **Download guard.** `/assets/game-download-guard.js?v=1` is inserted into `<head>`. It wraps the page's own `fetch` for `/ports/` and `/__game-download/` requests: a request that fails is retried only after a 30-second backoff instead of hammering a failing origin, and a binary request (`.wasm`, `.pck`, `.iso`, `.bin`, `.data`, `/api/game`, `/data/file`, `/data/batch`) that comes back as an HTML page throws a clear error instead of failing deep inside the engine.
 - **Player gate.** Whether or not the page is a game, `/assets/player-gate.js?v=4` is inserted before `</body>` — everywhere except `players-admin.html` and the `blox/` engine pages.
 - **Cross-origin isolation.** A wrapper that embeds `/ports/` is added to `catalog.mainIsolation`, and any `<iframe>` without an `allow` attribute is given `allow="cross-origin-isolated; fullscreen; autoplay; gamepad" allowfullscreen`.
-- **Isolation opt-out.** A wrapper keeps isolation off with `<meta name="cross-origin-isolation" content="unneeded">`. DOM-only wrappers such as Cuphead, FNF and CatGoesFishing use it, and so does the Drunken Goddess Reflux stub, which only forwards players to the author's already-isolated Worker.
+- **Isolation opt-out.** A wrapper keeps isolation off with `<meta name="cross-origin-isolation" content="unneeded">`. DOM-only wrappers such as Cuphead, FNF and CatGoesFishing use it, and so does the Brick Rigs stub, which only forwards players to its own host page.
 
 `finalize-build.mjs` then turns `mainIsolation` into `_headers` rules for `/games/<Name>*`:
 
