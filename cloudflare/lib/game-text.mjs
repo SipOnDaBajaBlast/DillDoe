@@ -59,9 +59,10 @@ export function transformGameText(text,game,entry,path) {
   // Dealer's Life fetches its Unity chunks from a jsDelivr copy of its source
   // repository. Serve them from this game's own origin instead.
   if(game==='dealers-life'&&path==='index.html'){
-   // Leave ASSET_BASE empty: rewriteRootPaths above already prefixed "/Build" and "/StreamingAssets" with /ports/dealers-life/.
-   // Setting it to /ports/dealers-life here made BUILD_DIR look like /ports/dealers-life/ports/dealers-life/Build.
-   text=text.replace('var ASSET_BASE = "https://fastly.jsdelivr.net/gh/Reeyuki/dealers-life-webport@main/1";','var ASSET_BASE = "";');
+   // rewriteRootPaths above already prefixed "/Build" and "/StreamingAssets" with /ports/dealers-life/.
+   // Use the page origin: UnityLoader treats scheme-less asset URLs as relative to the config key
+   // ("Build/dl1.json"), which turned /ports/.../dl1.data.unityweb into a 404 under Build/.
+   text=text.replace('var ASSET_BASE = "https://fastly.jsdelivr.net/gh/Reeyuki/dealers-life-webport@main/1";','var ASSET_BASE = location.origin;');
    if(/jsdelivr/i.test(text))throw new Error('Dealer’s Life loader changed; recheck its asset base URL');
   }
   if(game==='death-note'&&path==='index.html')text=patchDeathNoteHtml(text,entry);

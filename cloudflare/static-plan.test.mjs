@@ -53,10 +53,12 @@ test('Dealer’s Life Unity files stay under one /ports/dealers-life prefix',()=
  const entry={repo:'Reeyuki/dealers-life-webport',sha:'abc',files:{'index.html':1,'Build/UnityLoader.js':1,'Build/dl1.data00':1,'StreamingAssets/dealersLife.db':1}};
  const source='<html><head></head><body><script>var ASSET_BASE = "https://fastly.jsdelivr.net/gh/Reeyuki/dealers-life-webport@main/1"; var BUILD_DIR = ASSET_BASE + "/Build"; var s = {src: BUILD_DIR + "/UnityLoader.js"}; function assets(){return ASSET_BASE + "/StreamingAssets";}</script></body></html>';
  const html=transformGameText(source,'dealers-life',entry,'index.html');
- assert.ok(html.includes('var ASSET_BASE = "";'));
+ assert.ok(html.includes('var ASSET_BASE = location.origin;'));
  assert.ok(html.includes('ASSET_BASE + "/ports/dealers-life/Build"'));
  assert.ok(html.includes('ASSET_BASE + "/ports/dealers-life/StreamingAssets"'));
  assert.ok(!html.includes('/ports/dealers-life/ports/dealers-life'));
+ // UnityLoader prefixes scheme-less URLs with the config key's directory, so the base must keep a scheme.
+ assert.ok(html.includes('var ASSET_BASE = location.origin;'));
 });
 test('OMORI custom fonts keep one /ports/omori prefix',()=>{
  const entry={repo:'NotReallyRx/omori',sha:'x',files:{'index.html':1,'fonts/OMORI_GAME.ttf':1,'js/plugins/YEP_LoadCustomFonts.js':1}};
