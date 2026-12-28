@@ -9,6 +9,7 @@ import {finalizeBuild} from './finalize-build.mjs';
 import {staticFingerprint,validateBaseline} from './lib/static-build-state.mjs';
 import {needsGameIsolation} from './lib/isolation-page.mjs';
 import {STATIC_ORIGIN,EXTRA_ORIGIN,SECONDARY_PUBLIC_PORTS} from './lib/static-plan.mjs';
+import {WEBSITE_EXTENSION} from './lib/site-files.mjs';
 const project=process.cwd(),output=path.join(project,'dist');
 // These legacy fallback ports are large enough that their files belong on the
 // static-data origin. The main site keeps small redirects so their game URLs
@@ -60,7 +61,7 @@ const repository=path.resolve(project,'..');
 if(await fs.stat(path.join(repository,'games.html')).catch(()=>null)){
  const tracked=execFileSync('git',['ls-files','-z'],{cwd:repository,encoding:'utf8',maxBuffer:256*1024*1024}).split('\0').filter(Boolean);
  // Read the editable website from the repository root on every build.
- const siteFiles=tracked.filter(file=>!file.split('/').some(part=>part.startsWith('.'))&&!file.startsWith('cloudflare/')&&!/^(README[^/]*|vercel\.json)$/.test(file)&&!file.endsWith('.test.mjs')&&(file==='ads.txt'||/\.(html|css|m?js|json|svg|png|jpe?g|webp|gif|ico|swf|woff2?|ttf|mp[34]|m4a|ogg|wav|webm|glb|gltf|bin|wasm|pck|txt|part\d+)$/i.test(file)));
+ const siteFiles=tracked.filter(file=>!file.split('/').some(part=>part.startsWith('.'))&&!file.startsWith('cloudflare/')&&!/^(README[^/]*|vercel\.json)$/.test(file)&&!file.endsWith('.test.mjs')&&(file==='ads.txt'||WEBSITE_EXTENSION.test(file)));
  for(const file of catalog.main){
   if(siteFiles.includes(file))continue;
   const target=path.resolve(output,file);if(!target.startsWith(output+path.sep))throw new Error('Unsafe website path');

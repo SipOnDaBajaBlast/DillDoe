@@ -71,8 +71,10 @@
       }
     }, true);
     let last = performance.now(), frames = 0, worst = 0, prev = 0, prevT = last;
+    // The WebGL 2 fallback has no WebGPU presents counter; uewFrameSeq counts its rendered frame requests.
+    const frameCount = () => { const m = window.Module; return m ? ((m.uewPresents | 0) || (m.uewFrameSeq | 0)) : 0; };
     const tick = now => {
-      const n = (window.Module && Module.uewPresents) || 0;
+      const n = frameCount();
       if (n !== prev) { worst = Math.max(worst, now - prevT); prev = n; prevT = now; }
       if (now - last >= 500) {
         const fps = (n - frames) * 1000 / (now - last);
@@ -106,8 +108,8 @@
     let ticker = 0, dirty = false, ended = false;
     // the last frame the engine drew, and when: a game that stops drawing leaves the screen frozen
     let frameSeen = -1, frameAt = 0, stallBytes = 0;
-    // the engine's presented-frame counter, and the click card's bookkeeping (see the click watcher)
-    const frames = () => (window.Module && Module.uewPresents) | 0;
+    // the engine's frame counter: WebGPU presents, or WebGL 2 frame requests when WebGPU is unavailable
+    const frames = () => { const m = window.Module; return m ? ((m.uewPresents | 0) || (m.uewFrameSeq | 0)) : 0; };
     let clickBase = -1, clickWakeAt = 0, clickWatch = 0;
 
     const size = n => !(n > 0) ? "0 MB" : n >= 1073741824 ? (n / 1073741824).toFixed(2) + " GB"
@@ -242,17 +244,17 @@
 
     // the first frame the game presents ends the card, whatever else was on it
     const firstFrame = setInterval(() => {
-      if (((window.Module && Module.uewPresents) | 0) > 0) { clearInterval(firstFrame); end(); }
+      if (frames() > 0) { clearInterval(firstFrame); end(); }
     }, 300);
 
     // The engine draws every frame, menus included, so a picture that stops changing is a game that
     // stopped drawing: the black screen after New Game is exactly that. While it lasts, say so.
     setInterval(() => {
-      const frames = (window.Module && Module.uewPresents) | 0;
-      if (!frames) return;
+      const count = frames();
+      if (!count) return;
       const now = performance.now();
-      if (frames !== frameSeen) {
-        frameSeen = frames; frameAt = now;
+      if (count !== frameSeen) {
+        frameSeen = count; frameAt = now;
         if (kind === "stall") end();
         return;
       }
@@ -444,7 +446,7 @@
               blobs.set(p.name, blob);
               boot.add(blob.size);
               break;
-            } catch (e) { if (attempt >= 1) throw e; await new Promise(r => setTimeout(r, 600)); }
+            } catch (e) { if (attempt >= 3) throw e; await new Promise(r => setTimeout(r, 800 * (attempt + 1))); }
           }
         } finally {
           active.delete(p.name);

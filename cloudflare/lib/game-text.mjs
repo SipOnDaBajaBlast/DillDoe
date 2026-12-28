@@ -3,6 +3,7 @@ import {bootstrap,rewriteRootPaths,installGameDownloadGuard} from './migration-p
 import {patchFeedPitHtml} from './feed-pit-loader.mjs';
 import {gtaRoutingScript} from './gta-static-routing.mjs';
 import {patchDeathNoteHtml} from './death-note-loader.mjs';
+import {patchPartsLoader} from './parts-loader.mjs';
 
 // Android ports that mount the guest system at /data and read their own APK from it.
 const keepsGuestDataTree=new Set(['beach-buggy-racing']);
@@ -137,6 +138,11 @@ export function transformGameText(text,game,entry,path) {
    text=text.replace('<div style="width:1500px;height:600px;max-width:100%">','<div style="width:100vw;height:100vh">');
    text=text.replace('</head>','<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}</style></head>');
   }
+  // TABS and FNAF: Into the Pit ship their big Unity files as numbered parts. The
+  // original loader stopped at a Cache Storage quota error and held every part in
+  // memory at once; stream the parts and make the cache optional instead.
+  if(game==='tabs'&&path==='index.html')text=patchPartsLoader(text,{cacheName:'tabs-cache',totalLabel:'1746.00'});
+  if(game==='fnaf-into-the-pit'&&path==='index.html')text=patchPartsLoader(text,{cacheName:'intothepit-cache',totalLabel:'645.25'});
   text=text.replace(/<base\b[^>]*>/gi,'');
   if(entry.files['renpy.wasm'])text=text.replace(/(src=["'])(renpy(?:-pre)?\.js)(["'])/g,'$1$2?paths=2$3');
   const inject=bootstrap(game)+(game==='gta5-webport-vercel'?'<script>'+gtaRoutingScript()+'</script>':'');
