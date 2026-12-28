@@ -19,29 +19,34 @@ jobs:
           python3 - <<'PY'
           import json, os, urllib.request, urllib.error
           token = os.environ['CLOUDFLARE_API_TOKEN']; account = os.environ['ACCOUNT_ID']
+          def note(name, text):
+              print('::notice title=' + name + '::' + str(text).replace('\n', ' ').replace('\r', ' ')[:900])
           def probe(name, path):
               req = urllib.request.Request('https://api.cloudflare.com/client/v4' + path, headers={'Authorization': 'Bearer ' + token})
               try:
                   with urllib.request.urlopen(req, timeout=30) as r:
                       body = json.loads(r.read())
-                      print('===', name, 'HTTP', r.status)
                       result = body.get('result')
                       if name == 'pages project' and isinstance(result, dict):
-                          print(json.dumps({'name': result.get('name'), 'subdomain': result.get('subdomain'), 'deployment_configs': result.get('deployment_configs')}, indent=1)[:6000])
+                          cfg = result.get('deployment_configs') or {}
+                          prod = cfg.get('production') or {}
+                          keep = {k: v for k, v in prod.items() if v not in (None, [], {}, '', False)}
+                          note(name, 'HTTP ' + str(r.status) + ' bindings=' + json.dumps(keep)[:700])
                       elif isinstance(result, list):
-                          print('count', len(result))
-                          for item in result[:15]:
+                          names = []
+                          for item in result[:12]:
                               if isinstance(item, dict):
-                                  print({k: item.get(k) for k in ('id', 'name', 'title', 'tag', 'class_name', 'script', 'name') if k in item})
+                                  names.append(str({k: item.get(k) for k in ('id', 'name', 'title', 'tag', 'class_name', 'script') if k in item}))
                               else:
-                                  print(str(item)[:160])
+                                  names.append(str(item))
+                          note(name, 'HTTP ' + str(r.status) + ' count=' + str(len(result)) + ' ' + '; '.join(names)[:700])
                       else:
-                          print(json.dumps(body, indent=1)[:1500])
+                          note(name, 'HTTP ' + str(r.status) + ' ' + json.dumps(body)[:700])
               except urllib.error.HTTPError as e:
-                  text = e.read().decode('utf-8', 'replace')[:500].replace(token, '[redacted]')
-                  print('===', name, 'HTTP', e.code, text)
+                  text = e.read().decode('utf-8', 'replace')[:420].replace(token, '[redacted]')
+                  note(name, 'HTTP ' + str(e.code) + ' ' + text)
               except Exception as e:
-                  print('===', name, 'ERROR', str(e)[:300])
+                  note(name, 'ERROR ' + str(e)[:300])
           probe('token verify', '/user/tokens/verify')
           probe('pages project', '/accounts/' + account + '/pages/projects/dilldoe-games')
           probe('r2 buckets', '/accounts/' + account + '/r2/buckets')
