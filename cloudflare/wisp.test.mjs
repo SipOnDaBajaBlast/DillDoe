@@ -67,4 +67,7 @@ test('the relay only accepts WebSockets from this site',()=>{
 test('Webblox routes stay small and explicit',()=>{
  assert.ok(WEBBLOX_ROUTES.includes('/wisp/*'));
  assert.ok(!WEBBLOX_ROUTES.includes('/blox/*'),'static /blox/ files must not use Function requests');
+ // The top-level play page embeds /games/Webblox?embed=1, which embeds /blox/. Every ancestor
+ // document must be cross-origin isolated or the engine refuses to start.
+ for(const route of ['/games/Webblox-play','/games/Webblox-play.html','/games/Webblox','/games/Webblox.html'])assert.ok(WEBBLOX_ROUTES.includes(route),route+' must get isolation headers');
 });

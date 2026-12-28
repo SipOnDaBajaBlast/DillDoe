@@ -146,3 +146,27 @@ test('hand-built ports are embedded from their own origin',()=>{
   assert.ok(fs.existsSync(new URL('./extra-game-ports/'+name+'/index.html',import.meta.url)),name+' has no index.html to open');
  }
 });
+test('Superliminal starts even when shader prewarming is unavailable',()=>{
+ const entry={repo:'AlexBoops/superliminal-port',sha:'abc',files:{}};
+ const page="(function(){\r\r\nGameShaderPrewarm.prepare().then(startPlayer).catch(function(error){console.error(error);fail('Shader preparation failed. Please reload.');});\r\r\n})();\r\r\n";
+ const pageOut=transformGameText(page,'superliminal',entry,'game-page.js');
+ assert.ok(pageOut.includes("console.warn('Shader prewarm skipped: '+error);startPlayer();"));
+ assert.ok(!pageOut.includes('Shader preparation failed'));
+ const setup="    var start=performance.now(),shaders=new Map();state.preparing=true;";
+ const checks="    for(var shader of shaders.values())if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){var message=gl.getShaderInfoLog(shader);state.errors.push(message);throw new Error('Game shader preparation failed: '+message);}\n    for(var program of state.retained)if(!gl.getProgramParameter(program,gl.LINK_STATUS)){var message=gl.getProgramInfoLog(program);state.errors.push(message);throw new Error('Game shader linking failed: '+message);}\n    state.preparing=false;";
+ const end="    catalog=null;\n   }\n   return gl;";
+ const prewarm=`(function(){\n${setup}\n${checks}\n${end}\n})();`;
+ const out=transformGameText(prewarm,'superliminal',entry,'game-shader-prewarm.js');
+ assert.ok(out.includes('if(failure){'));
+ assert.ok(out.includes("console.warn('Skipped shader prewarm: '+failure);"));
+ assert.ok(out.includes('}catch(error){state.errors.push'));
+ assert.ok(!out.includes("throw new Error('Game shader preparation failed"));
+});
+test('Mr. President retries interrupted part downloads and reports a clear data error',()=>{
+ const loader=fs.readFileSync(new URL('./extra-game-ports/mr-president/package-loader.js',import.meta.url),'utf8');
+ assert.ok(loader.includes('Range: "bytes=" + offset + "-"'));
+ assert.ok(loader.includes('attempts > 6'));
+ assert.ok(loader.includes('Could not load the game files from GitHub'));
+ const webLoader=fs.readFileSync(new URL('./extra-game-ports/mr-president/Build/web.loader.js',import.meta.url),'utf8');
+ assert.ok(webLoader.includes('if(!t)throw new Error("Could not load the game data. Check your connection, then reload.")'));
+});

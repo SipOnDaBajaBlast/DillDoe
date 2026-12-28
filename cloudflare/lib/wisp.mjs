@@ -20,9 +20,10 @@ export const WISP_PORTS = new Set([443]);
 /* Roblox's engine runs on shared memory, so the Webblox host page and the
  * game page that embeds it must be cross-origin isolated. The Pages _headers
  * file is at its 100-rule limit, so the Worker adds the headers to just these
- * two HTML documents; every other /blox/ file stays a static asset (same-origin
- * subresources need no extra headers). */
-export const WEBBLOX_PAGES = new Set(['/blox/', '/blox/index.html', '/blox/index', '/games/Webblox', '/games/Webblox.html']);
+ * HTML documents (the play pages must be isolated too, because isolation only
+ * works when every ancestor frame is isolated); every other /blox/ file stays a
+ * static asset (same-origin subresources need no extra headers). */
+export const WEBBLOX_PAGES = new Set(['/blox/', '/blox/index.html', '/blox/index', '/games/Webblox', '/games/Webblox.html', '/games/Webblox-play', '/games/Webblox-play.html']);
 export const WEBBLOX_ROUTES = ['/wisp', '/wisp/*', ...WEBBLOX_PAGES];
 
 export function isolateWebbloxPage(response) {

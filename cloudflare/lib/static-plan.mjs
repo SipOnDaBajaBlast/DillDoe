@@ -32,6 +32,14 @@ export function isolationRules(isolatedFiles,publishedNames){
   }
  }
  for(const prefix of prefixes)if(![...prefixes].some(other=>other!==prefix&&prefix.startsWith(other)))rules.add(encodeURI('/games/'+prefix+'*'));
+ // A sibling non-HTML file can block every shared prefix (for example master-quest.svg or
+ // nyan-cat-lost-in-space.swf). Give those few pages exact rules instead of leaving them un-isolated.
+ const covered=(path)=>[...rules].some(rule=>{const base=decodeURI(rule);return base.endsWith('*')?path.startsWith(base.slice(0,-1)):path===base;});
+ for(const name of isolated){
+  const routes=[`/games/${name}`,`/games/${name}.html`,`/games/${name}-play`,`/games/${name}-play.html`];
+  if(routes.every(covered))continue;
+  for(const route of routes)if(!covered(route))rules.add(encodeURI(route));
+ }
  return [...rules];
 }
 // Pages Functions take the request before _redirects runs, so a redirect never reaches a file the Worker serves. These

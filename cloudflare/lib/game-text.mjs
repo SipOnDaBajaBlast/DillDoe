@@ -38,6 +38,35 @@ export function transformGameText(text,game,entry,path) {
  // answers with CORS, which cross-origin isolation accepts), pinned to the commit the catalog lists. The site hosts
  // only their start files, so thousands of asset files stay out of the Pages file budget.
  if(game==='superliminal'&&path==='index.html')text=text.replace(/data-asset-base="[^"]*"/,`data-asset-base="https://raw.githubusercontent.com/${entry.repo}/${entry.sha}/assets/"`);
+ // Shader prewarming is only a speed-up. A failed catalog download or a shader that a GPU driver rejects must not
+ // stop Unity from starting: skip prewarming and let Unity compile the shaders it needs.
+ if(game==='superliminal'&&path==='game-page.js'){
+  const anchor="GameShaderPrewarm.prepare().then(startPlayer).catch(function(error){console.error(error);fail('Shader preparation failed. Please reload.');});";
+  if(!text.includes(anchor))throw new Error('Superliminal game page changed; recheck shader prewarm fallback');
+  text=text.replace(anchor,"GameShaderPrewarm.prepare().then(startPlayer).catch(function(error){console.warn('Shader prewarm skipped: '+error);startPlayer();});");
+ }
+ if(game==='superliminal'&&path==='game-shader-prewarm.js'){
+  const setup="    var start=performance.now(),shaders=new Map();state.preparing=true;";
+  const checks="    for(var shader of shaders.values())if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){var message=gl.getShaderInfoLog(shader);state.errors.push(message);throw new Error('Game shader preparation failed: '+message);}\n    for(var program of state.retained)if(!gl.getProgramParameter(program,gl.LINK_STATUS)){var message=gl.getProgramInfoLog(program);state.errors.push(message);throw new Error('Game shader linking failed: '+message);}\n    state.preparing=false;";
+  const end="    catalog=null;\n   }\n   return gl;";
+  if(!text.includes(checks)||!text.includes(setup)||!text.includes(end))throw new Error('Superliminal shader prewarm changed; recheck fallback');
+  text=text.replace(setup,setup+"\n    try{");
+  text=text.replace(checks,[
+   "    var failure='';",
+   "    for(var shader of shaders.values())if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){var message=gl.getShaderInfoLog(shader)||'unknown compile error';state.errors.push(message);if(!failure)failure='Game shader preparation failed: '+message;}",
+   "    if(!failure)for(var program of state.retained)if(!gl.getProgramParameter(program,gl.LINK_STATUS)){var message=gl.getProgramInfoLog(program)||'unknown link error';state.errors.push(message);if(!failure)failure='Game shader linking failed: '+message;}",
+   "    state.preparing=false;",
+   "    if(failure){",
+   "     for(var program of state.retained){try{gl.deleteProgram(program);}catch(ignored){}}",
+   "     state.retained=[];state.programs=0;",
+   "     for(var shader of shaders.values()){try{gl.deleteShader(shader);}catch(ignored){}}",
+   "     shaders.clear();",
+   "     console.warn('Skipped shader prewarm: '+failure);",
+   "     return gl;",
+   "    }"
+  ].join('\n'));
+  text=text.replace(end,"    catalog=null;\n    }catch(error){state.errors.push(String(error&&error.message||error));state.preparing=false;console.warn('Skipped shader prewarm: '+error);}\n   }\n   return gl;");
+ }
  // SCOSW publishes its data and engine only as parts, but asks first whether the whole file exists; this site
  // answers a missing path with its home page and a 200, so the page would load HTML as the engine. Use the parts.
  if(game==='scosw'&&path==='index.html')text=text.replace('const singleDataExists = await checkUrlExists(finalDataUrl);','const singleDataExists = false;').replace('const singleWasmExists = await checkUrlExists(finalCodeUrl);','const singleWasmExists = false;');

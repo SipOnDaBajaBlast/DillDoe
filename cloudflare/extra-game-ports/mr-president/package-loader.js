@@ -14,6 +14,18 @@ function configurePortPackage(config, report, loadingFiles) {
   config.onDownloadProgress = (key, progress) => {
     if (!packed[key]) report(key, progress);
   };
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const retryWait = attempt => wait(Math.min(4000, 400 * Math.pow(2, attempt - 1)) + Math.random() * 250);
+  const openPart = async (part, offset, signal) => {
+    const url = new URL(part.path, document.baseURI);
+    const headers = offset > 0 ? {Range: "bytes=" + offset + "-"} : undefined;
+    const response = await nativeFetch(url, {signal, headers});
+    if (response.status === 416 && offset >= part.bytes) return {reader:null, skip:0, atEnd:true};
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    if (!response.body) throw new Error("Empty response");
+    // A server that ignores Range sends the whole part again. Skip the bytes already read.
+    return {reader:response.body.getReader(), skip:response.status === 206 ? 0 : offset, atEnd:false};
+  };
   config.portFetch = async (input, init) => {
     const address = new URL(typeof input === "string" ? input : input.url, document.baseURI).href;
     const route = routes.get(address);
@@ -22,31 +34,59 @@ function configurePortPackage(config, report, loadingFiles) {
     const headers = {"Content-Type": spec.contentType, "Content-Length": String(spec.decodedBytes)};
     if (init && init.method === "HEAD") return new Response(null, {status:200, headers});
     if (!window.DecompressionStream) throw new Error("Please use a current browser with gzip decompression support.");
-    let part = 0, reader = null, loaded = 0;
+    let part = 0, reader = null, skip = 0, partOffset = 0, loaded = 0;
     const abort = new AbortController();
-    if (init && init.signal) init.signal.addEventListener("abort", () => abort.abort(), {once:true});
+    if (init && init.signal) {
+      if (init.signal.aborted) abort.abort();
+      else init.signal.addEventListener("abort", () => abort.abort(), {once:true});
+    }
     report(key, {loaded:0, total:spec.compressedBytes, lengthComputable:true});
     const compressed = new ReadableStream({
       async pull(controller) {
-        try {
-          for (;;) {
+        let attempts = 0;
+        for (;;) {
+          try {
             if (!reader) {
               if (part === spec.parts.length) {
                 report(key, {loaded, total:spec.compressedBytes, lengthComputable:true, finished:true});
                 controller.close(); return;
               }
-              const url = new URL(spec.parts[part].path, document.baseURI);
-              const response = await nativeFetch(url, {signal:abort.signal});
-              if (!response.ok) throw new Error("Could not load " + spec.parts[part].path + " (HTTP " + response.status + ")");
-              reader = response.body.getReader();
+              const opened = await openPart(spec.parts[part], partOffset, abort.signal);
+              if (opened.atEnd) {part++; partOffset = 0; skip = 0; continue;}
+              reader = opened.reader; skip = opened.skip;
             }
             const chunk = await reader.read();
-            if (chunk.done) {reader.releaseLock(); reader = null; part++; continue;}
-            loaded += chunk.value.byteLength;
+            if (chunk.done) {
+              reader.releaseLock(); reader = null; skip = 0;
+              // A closed connection can end a part early. Resume the missing bytes instead of corrupting the archive.
+              if (partOffset < spec.parts[part].bytes) {
+                if (++attempts > 6) throw new Error("The download stopped early");
+                await retryWait(attempts);
+                continue;
+              }
+              part++; partOffset = 0; continue;
+            }
+            let value = chunk.value;
+            if (skip > 0) {
+              if (value.byteLength <= skip) {skip -= value.byteLength; continue;}
+              value = value.subarray(skip); skip = 0;
+            }
+            partOffset += value.byteLength;
+            loaded += value.byteLength;
             report(key, {loaded, total:spec.compressedBytes, lengthComputable:true});
-            controller.enqueue(chunk.value); return;
+            attempts = 0;
+            controller.enqueue(value); return;
+          } catch (error) {
+            if (abort.signal.aborted) {controller.error(error); return;}
+            if (reader) {try {reader.releaseLock();} catch (ignored) {} reader = null; skip = 0;}
+            if (++attempts > 6) {
+              abort.abort();
+              controller.error(new Error("Could not load the game files from GitHub (" + (error && error.message || error) + "). Check your connection, then reload."));
+              return;
+            }
+            await retryWait(attempts);
           }
-        } catch (error) {abort.abort(); controller.error(error);}
+        }
       },
       cancel(reason) {abort.abort(); if (reader) return reader.cancel(reason);}
     });
