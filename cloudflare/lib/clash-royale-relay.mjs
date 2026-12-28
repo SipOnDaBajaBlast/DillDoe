@@ -22,13 +22,13 @@
 //   relay/l/room-<hex>     the host waiting in a clan-friendly room {hostSid, lo, who, player, tournament, matchId, at}
 //   relay/m/<id>           a battle: players, sids, seed, ready/readyAt, the turn clock start, commands, ticks,
 //                          emotes, crowns, left, taken (results handed out)
-// D1 is the only shared memory, so every read is done again per request; a battle poll costs two row reads and writes
-// only when something must be remembered (a command handed out, ready, end, a throttled battle tick).
+// D1 is the only shared memory, so every read is done again per request; a battle poll costs three row reads (session,
+// match) and writes only when something must be remembered (a command handed out, ready, end, a throttled battle tick).
 const P='private/clashroyale/', K='relay/';
 export const TURN_MS=500, MAX_TURN=2*60*8, QUEUE_TTL=15000, ROOM_TTL=20000;
 const STALE_MS=90*60000;                  // documents older than this go on the next clean-up
-const TAKEN_TTL=40*60000;                 // (kept in the document itself: the match is asked about for 40 minutes)
 const TK_QUIET_MS=1200, TK_QUIET_TICKS=12; // battle tick writes are thinned; the in-memory table below skips most of them
+const SILENT_MS=10000;                    // an opponent whose game sent nothing for this long has left (tab closed, page frozen)
 
 const UP=[0,0,400,800,1100,1400,1700,3000], DOWN=[0,0,350,750,1050,1350,1650,2950];
 function arenaOf(t,a){a=Math.min(7,Math.max(1,a|0));while(a<7&&t>=UP[a+1])a++;while(a>1&&t<DOWN[a])a--;return a;}
@@ -39,7 +39,6 @@ const rand=n=>hex(crypto.getRandomValues(new Uint8Array(n)));
 const sha256=async s=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 const int=(v,min,max,def=0)=>{const n=Number.isFinite(+v)?Math.trunc(+v):def;return Math.max(min,Math.min(max,n));};
-const clone=v=>JSON.parse(JSON.stringify(v));
 
 async function getJSON(B,key){const o=await B.get(key);return o?o.json():null;}
 async function putJSON(B,key,v,opts){return B.put(key,JSON.stringify(v),opts);}
@@ -56,6 +55,21 @@ async function edit(B,key,def,fn,tries=8){
     await nap(12+Math.random()*30*2**Math.min(i,4));
   }
   return null;
+}
+// swap() is edit() that also says whether THIS call made the write. A callback that returns false leaves the document
+// alone, and edit() then still returns the document: a caller that must act only once (hand out the match, hand out
+// commands) has to ask swap() instead, or two racing requests would both act.
+async function swap(B,key,def,fn,tries=8){
+  for(let i=0;i<tries;i++){
+    const o=await B.get(key),v=o?await o.json():def();
+    const r=await fn(v);if(r===false)return {v,wrote:false};
+    const w=r&&typeof r==='object'?r:v;
+    for(let j=0;j<2;j++){
+      if(await putJSON(B,key,w,{onlyIf:o?{etagMatches:o.etag}:{etagDoesNotMatch:'*'}}).catch(()=>null))return {v:w,wrote:true};
+    }
+    await nap(12+Math.random()*30*2**Math.min(i,4));
+  }
+  return {v:null,wrote:false};
 }
 
 // ---------------------------------------------------------------- the player behind a session token (gate.js)
@@ -133,7 +147,7 @@ async function ensureMatchDoc(B,pair){
   const now=Date.now();
   const doc={id:pair.matchId,lobby:pair.lobby,seed:(Math.random()*0x7fffffff)|0,players:[pair.A.player,pair.B.player],lo:[pair.A.lo,pair.B.lo],sids:[pair.A.sid,pair.B.sid],
     friendly:!!pair.friendly,tournament:!!pair.tournament,at:now,ready:[false,false],readyAt:0,ended:[false,false],crowns:[null,null],left:[false,false],
-    lastTick:[now,now],seq:0,cmds:[],evtSeq:0,evts:[],tk:[0,0],lastCmdTick:[0,0],taken:[]};
+    lastTick:[now,now],moved:[false,false],seq:0,cmds:[],evtSeq:0,evts:[],tk:[0,0],lastCmdTick:[0,0],taken:[]};
   await putJSON(B,key,doc,{onlyIf:{etagDoesNotMatch:'*'}}).catch(()=>null);
   return await getJSON(B,key);
 }
@@ -162,9 +176,8 @@ async function completePair(B,pair,forSid){
 async function relayOpen(B,request,body,now){
   const who=await playerOf(B,request);if(who.error)return json({error:who.error},who.status);
   const room=/^[0-9a-f]{32}$/.test(String(body.room||''))?body.room:'';
-  const fight=/^[0-9a-f]{32}$/.test(String(body.fight||''))?body.fight:'';
   const w=who.who;
-  const lobby=room?'room-'+room:fight?'fight-'+fight:'arena-'+w.arena;
+  const lobby=room?'room-'+room:'arena-'+w.arena;
   const sid=rand(24);
   await putJSON(B,K+'s/'+sid,{sid,lo:w.lo,who:w,lobby,arena:w.arena,state:'new',at:now});
   return json({sid});
@@ -189,13 +202,7 @@ async function relaySend(B,sid,msg,now){
     return json({ok:true});
   }
   if(t==='cancel'){
-    await edit(B,K+'l/'+s.lobby,()=>null,l=>{
-      if(!l||!Array.isArray(l.q))return false;
-      let hit=false;
-      if(l.q.some(e=>e.sid===sid)){l.q=l.q.filter(e=>e.sid!==sid);hit=true;}
-      if(l.pair&&(l.pair.A.sid===sid||l.pair.B.sid===sid)){l.pair=null;hit=true;}
-      if(hit)l.at=now;return hit?l:false;
-    });
+    await edit(B,K+'l/'+s.lobby,()=>null,dropFromLobby(sid,now));
     await edit(B,K+'s/'+sid,()=>null,v=>{if(!v||v.state!=='queue')return false;v.state='none';v.at=now;return v;});
     return json({ok:true});
   }
@@ -234,7 +241,7 @@ async function relaySend(B,sid,msg,now){
       m.lastCmdTick[side]=tick;
       m.cmds.push({s:++m.seq,t:turnAt(m,now),b:msg.b,n:count});
       if(m.cmds.length>300)m.cmds.splice(0,m.cmds.length-300);
-      m.lastTick[side]=now;return m;
+      m.lastTick[side]=now;if(m.moved)m.moved[side]=true;return m;
     });
     return json({ok:true});
   }
@@ -243,7 +250,7 @@ async function relaySend(B,sid,msg,now){
     await edit(B,K+'m/'+id,()=>null,m=>{
       if(!m||m.left[side])return false;
       m.evts.push({q:++m.evtSeq,d:side,b:msg.b});if(m.evts.length>40)m.evts.shift();
-      m.lastTick[side]=now;return m;
+      m.lastTick[side]=now;if(m.moved)m.moved[side]=true;return m;
     });
     return json({ok:true});
   }
@@ -257,7 +264,7 @@ async function relaySend(B,sid,msg,now){
       if(!m)return false;
       const ch=Math.max(m.tk[side]|0,n)!==(m.tk[side]|0)||now-(Number(m.lastTick[side])||0)>TK_QUIET_MS*2;
       if(!ch)return false;
-      m.tk[side]=Math.max(m.tk[side]|0,n);m.lastTick[side]=now;return m;
+      m.tk[side]=Math.max(m.tk[side]|0,n);m.lastTick[side]=now;if(m.moved)m.moved[side]=true;return m;
     });
     return json({ok:true});
   }
@@ -282,6 +289,15 @@ async function relaySend(B,sid,msg,now){
   return json({ok:true});
 }
 const TK=new Map();                                     // (in memory, per isolate) recent battle-tick writes
+
+// the lobby change that takes a queued session (and any pairing it is part of) back out
+const dropFromLobby=(sid,now)=>l=>{
+  if(!l||!Array.isArray(l.q))return false;
+  let hit=false;
+  if(l.q.some(e=>e.sid===sid)){l.q=l.q.filter(e=>e.sid!==sid);hit=true;}
+  if(l.pair&&(l.pair.A.sid===sid||l.pair.B.sid===sid)){l.pair=null;hit=true;}
+  if(hit)l.at=now;return hit?l:false;
+};
 
 async function pollQueue(B,s,now){
   let lobby=await edit(B,K+'l/'+s.lobby,()=>({name:s.lobby,q:[],pair:null,at:now}),l=>{
@@ -357,24 +373,29 @@ async function pollMatch(B,s,sid,body,now){
   const m=await mo.json();
   const side=s.side|0,other=1-side;
   const out=[];
-  // 0. the battle itself, once
+  // 0. the battle itself, once (swap: two racing polls must not both hand it out)
   if(!a.mOk){
+    const mark=await swap(B,K+'s/'+sid,()=>null,v=>{if(!v||v.mOk)return false;v.mOk=true;v.at=now;return v;});
+    if(!mark.wrote)return json({events:[],next:250});
     out.push(matchEvent(m,side));
-    const set=await edit(B,K+'s/'+sid,()=>null,v=>{if(!v||v.mOk)return false;v.mOk=true;v.at=now;return v;});
-    if(!set)return json({events:[],next:250});
   }
   const fin=finished(m,now),leftOther=!!m.left[other];
-  if(leftOther&&!body.goneSeen)out.push({t:'gone'});
+  // The relay's 'gone' comes from the opponent's socket closing. This HTTP relay only hears about that when the game
+  // calls close (leaving the queue, cancelling); a closed tab or a frozen page sends nothing. Such an opponent also
+  // counts as gone once its game has been quiet for SILENT_MS - judged only after it sent battle traffic (a tick, a
+  // card, an emote), so a game that never sends ticks keeps its battle and only the result's 8 s rule applies.
+  const silent=!fin&&!leftOther&&!m.ended[other]&&!!(m.moved&&m.moved[other])&&now-(Number(m.lastTick[other])||0)>SILENT_MS;
+  if((leftOther||silent)&&!body.goneSeen)out.push({t:'gone'});
   let turnSeen=int(body.turnSeen,0,MAX_TURN),cmdSeen=Math.max(Math.min(int(body.cmdSeen,0,1e9),m.seq|0),Math.min(a.cs|0,m.seq|0));
-  const clockOn=!fin&&!m.left[0]&&!m.left[1];
+  const clockOn=!fin&&!m.left[0]&&!m.left[1]&&!silent;
   const turnNow=clockOn?turnAt(m,now):0;
   // 1. the opponent's commands not given to this game yet, grouped by the turn they were stamped with
   const fresh=(m.cmds||[]).filter(c=>c.s>cmdSeen);
   if(fresh.length){
     const seq=fresh[fresh.length-1].s;
     // written down before the reply leaves: a lost reply must not hand the same command out twice
-    const marked=await edit(B,K+'s/'+sid,()=>null,v=>{if(!v||(v.cs|0)>=seq)return false;v.cs=seq;v.at=now;return v;});
-    if(marked){
+    const mark=await swap(B,K+'s/'+sid,()=>null,v=>{if(!v||(v.cs|0)>=seq)return false;v.cs=seq;v.at=now;return v;});
+    if(mark.wrote){
       const groups=[];
       for(const c of fresh){const g=groups[groups.length-1];if(g&&g.t===c.t)g.cmds.push({s:c.s,b:c.b,n:c.n});else groups.push({t:c.t,cmds:[{s:c.s,b:c.b,n:c.n}]});}
       for(const g of groups){const n=Math.max(turnSeen,Math.min(MAX_TURN,g.t|0));out.push({t:'turn',n,cmds:g.cmds});turnSeen=n;}
@@ -401,13 +422,7 @@ async function relayClose(B,sid,now){
   if(s.state==='matched'&&s.matchId){
     await edit(B,K+'m/'+s.matchId,()=>null,m=>{if(!m||m.left[s.side|0])return false;m.left[s.side|0]=true;m.lastTick[s.side|0]=now;return m;});
   }else if(s.state==='queue'){
-    await edit(B,K+'l/'+s.lobby,()=>null,l=>{
-      if(!l||!Array.isArray(l.q))return false;
-      let hit=false;
-      if(l.q.some(e=>e.sid===sid)){l.q=l.q.filter(e=>e.sid!==sid);hit=true;}
-      if(l.pair&&(l.pair.A.sid===sid||l.pair.B.sid===sid)){l.pair=null;hit=true;}
-      if(hit)l.at=now;return hit?l:false;
-    });
+    await edit(B,K+'l/'+s.lobby,()=>null,dropFromLobby(sid,now));
   }else if(s.state==='room'){
     await edit(B,K+'l/'+s.lobby,()=>null,l=>{if(!l||l.hostSid!==sid||l.matchId)return false;l.hostSid=0;l.at=0;return l;});
   }
@@ -420,7 +435,6 @@ async function relayClose(B,sid,now){
 //   /match/<id>[?take=...]  -> the battle's result as the relay saw it (resultOf in relay.js)
 export async function relayService(env,url,B){
   const u=new URL(String(url)),now=Date.now();
-  if(u.pathname==='/expect')return json({error:'no'},404);
   let m=/^\/room\/([0-9a-f]{32})$/.exec(u.pathname);
   if(m){
     const l=await getJSON(B,K+'l/room-'+m[1]);

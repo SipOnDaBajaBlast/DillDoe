@@ -286,6 +286,56 @@ test('relay: clan friendly room, nojoin for a missing room, gone when the oppone
   await flush();
 });
 
+test('relay: an opponent that stops sending battle traffic is reported gone; one that never sent any is not', async () => {
+  const { env } = mockD1();
+  const call = caller(env);
+  const signup = async (name, ip) => {
+    const r = await call('signup', { method: 'POST', body: { username: name, password: 'secret-pass' }, headers: { 'CF-Connecting-IP': ip } });
+    assert.equal(r.status, 200);
+    return { token: r.body.token, id: r.body.user.id, lo: loOf(r.body.user.id), name };
+  };
+  const open = async p => (await call('relay/open', { method: 'POST', token: p.token, body: {} })).body.sid;
+  const send = async (sid, msg) => { const r = await call('relay/send', { method: 'POST', body: { sid, msg } }); assert.equal(r.status, 200); return r.body; };
+  const poll = async (sid, cur = {}) => { const r = await call('relay/poll', { method: 'POST', body: Object.assign({ sid }, cur) }); assert.equal(r.status, 200, JSON.stringify(r.body)); return r.body; };
+  const findMatch = async sid => {
+    for (let i = 0; i < 4; i++) { const e = (await poll(sid)).events.find(x => x.t === 'match'); if (e) return e; }
+    throw new Error('no match');
+  };
+  const paired = async (a, b) => {
+    const sa = await open(a), sb = await open(b);
+    await send(sa, { t: 'queue', player: { level: 1, deck: DECK } }); await send(sb, { t: 'queue', player: { level: 1, deck: DECK } });
+    const ma = await findMatch(sa); const mb = await findMatch(sb);
+    assert.equal(ma.id, mb.id);
+    await send(sa, { t: 'ready' }); await send(sb, { t: 'ready' });
+    return { sa, sb, id: ma.id, sideA: ma.side };
+  };
+  const S1 = await signup('Silent_A', '198.51.100.31'), S2 = await signup('Silent_B', '198.51.100.32');
+  const Q1 = await signup('Quiet_A', '198.51.100.33'), Q2 = await signup('Quiet_B', '198.51.100.34');
+  // battle 1: one game sends a battle tick, then nothing more (its tab was closed)
+  const first = await paired(S1, S2);
+  await send(first.sa, { t: 'tk', n: 60 });
+  const tk = await poll(first.sb, { turnSeen: 999, cmdSeen: 0, tkSeen: 0 });
+  assert.ok(tk.events.some(e => e.t === 'tk' && e.n === 60));
+  // battle 2: both games load the battle (ready) but never send battle traffic
+  const second = await paired(Q1, Q2);
+  await poll(second.sa, { turnSeen: 999 }); await poll(second.sb, { turnSeen: 999 });
+  await nap(10400);
+  const after = await poll(first.sb, { turnSeen: 999, cmdSeen: 0, tkSeen: 60, goneSeen: false });
+  assert.deepEqual(after.events.filter(e => e.t === 'gone'), [{ t: 'gone' }], 'a silent opponent is reported as gone');
+  const again = await poll(first.sb, { turnSeen: 999, cmdSeen: 0, tkSeen: 60, goneSeen: true });
+  assert.equal(again.events.filter(e => e.t === 'gone').length, 0, 'gone is reported once');
+  const quiet = await poll(second.sb, { turnSeen: 999, cmdSeen: 0, tkSeen: 0, goneSeen: false });
+  assert.equal(quiet.events.filter(e => e.t === 'gone').length, 0, 'a game that never sent battle traffic is not called gone');
+  // the player left behind can still finish the battle, and that single report counts
+  const crowns = first.sideA === 0 ? [0, 1] : [1, 0];      // the player still there wins
+  await send(first.sb, { t: 'end', crowns });
+  const r = await call('result', { method: 'POST', token: S2.token, body: { match: first.id } });
+  assert.equal(r.status, 200); assert.equal(r.body.trophies, 30);
+  await call('relay/close', { method: 'POST', body: { sid: first.sb } });
+  await call('relay/close', { method: 'POST', body: { sid: second.sa } }); await call('relay/close', { method: 'POST', body: { sid: second.sb } });
+  await flush();
+});
+
 test('clash-royale port files: wrapper, card, guide, game build and split assets', () => {
   const root = new URL('..', import.meta.url);
   const read = p => fs.readFileSync(new URL(p, root));
