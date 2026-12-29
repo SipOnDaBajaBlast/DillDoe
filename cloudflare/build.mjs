@@ -137,9 +137,9 @@ if(baseline){
   }
  }
  if(extraPortNames.length){
-  // The same isolation and CORS contract as the other game origin: the wrapper isolates the frame, and the framed
-  // document's own headers are what make it cross-origin isolated.
-  await fs.writeFile(path.join(extraOutput,'_headers'),staticGames.headers);
+  // The same isolation and CORS contract as the other game origin, without its pre-compressed runtime rules: the
+  // hand-built ports ship raw files, including real .gz archives that the browser must download untouched.
+  await fs.writeFile(path.join(extraOutput,'_headers'),staticGames.extraHeaders);
   await fs.writeFile(path.join(extraOutput,'404.html'),'<!doctype html><title>Game file not found</title><p>This game file is unavailable. Please return to the game library.</p>');
   // Bookmarks, cached pages and the previous release's wrappers still point at the game-files origin, so forward the
   // whole port instead of keeping a second copy of every file. Nothing 404s while the new wrappers roll out.

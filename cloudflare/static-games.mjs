@@ -14,6 +14,14 @@ import gtaStaticData from './lib/gta-static-data.json' with {type:'json'};
 const cache=path.resolve(process.env.GAME_ASSET_CACHE||'.asset-cache');
 const packBase='https://github.com/MagiczLunchly/gta5-webport-vercel/releases/download/dilldoe-game-assets-v1/';
 const textFile=/\.(html|js|mjs|css|json)$/;
+// Cross-origin isolation, CORS and caching for game files on both game-file origins. The catalog origin adds the
+// pre-compressed runtime rules below; the extra origin ships raw files (real .tar.gz and .wasm.gz downloads), so it
+// must not add Content-Encoding or browsers would unpack archives the ports fetch themselves.
+const PORT_BASE_HEADERS='/ports/*\n  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Embedder-Policy: require-corp\n  Cross-Origin-Resource-Policy: cross-origin\n  Access-Control-Allow-Origin: *\n  Access-Control-Expose-Headers: Content-Length, Content-Range, Accept-Ranges\n  Permissions-Policy: cross-origin-isolated=(self), fullscreen=(self), gamepad=(self)\n  Cache-Control: public, max-age=3600\n\n/ports/*.html\n  Cache-Control: no-cache\n\n/ports/*.wasm\n  Content-Type: application/wasm\n';
+export const CATALOG_COMPRESSED_HEADERS='\n/ports/*.br\n  Content-Encoding: br\n\n/ports/*.gz\n  Content-Encoding: gzip\n\n/ports/*.wasm.br\n  Content-Type: application/wasm\n\n/ports/*.wasm.gz\n  Content-Type: application/wasm\n\n/ports/*.js.br\n  Content-Type: text/javascript\n\n/ports/*.js.gz\n  Content-Type: text/javascript\n';
+// Directory entry points revalidate so website updates do not leave old menus.
+const PORT_DIRECTORY_HEADERS='\n/ports/:game/\n  Cache-Control: no-cache\n';
+export const EXTRA_PORT_HEADERS=PORT_BASE_HEADERS+PORT_DIRECTORY_HEADERS;
 const exists=async(file,size)=>{const stat=await fs.stat(file).catch(()=>null);return stat?.isFile()&&(size===undefined||stat.size===size);};
 async function download(url,file,size,sha){
  if(await exists(file,size)){
@@ -129,15 +137,14 @@ export async function buildStaticGames(output,catalog){
   if(entryFile!=='index.html'&&game.files.includes(entryFile))await fs.copyFile(path.join(output,'ports',name,entryFile),path.join(output,'ports',name,'index.html'));
   if(source&&process.env.CI){const extracted=path.resolve(cache,'raw',name,entry.sha);if(!extracted.startsWith(cache+path.sep))throw new Error('Unsafe extracted source path');await fs.rm(extracted,{recursive:true,force:true});}
  }
- const staticHeaders='/ports/*\n  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Embedder-Policy: require-corp\n  Cross-Origin-Resource-Policy: cross-origin\n  Access-Control-Allow-Origin: *\n  Access-Control-Expose-Headers: Content-Length, Content-Range, Accept-Ranges\n  Permissions-Policy: cross-origin-isolated=(self), fullscreen=(self), gamepad=(self)\n  Cache-Control: public, max-age=3600\n\n/ports/*.html\n  Cache-Control: no-cache\n\n/ports/*.br\n  Content-Encoding: br\n\n/ports/*.gz\n  Content-Encoding: gzip\n\n/ports/*.wasm\n  Content-Type: application/wasm\n\n/ports/*.wasm.br\n  Content-Type: application/wasm\n\n/ports/*.wasm.gz\n  Content-Type: application/wasm\n\n/ports/*.js.br\n  Content-Type: text/javascript\n\n/ports/*.js.gz\n  Content-Type: text/javascript\n';
+ const staticHeaders=PORT_BASE_HEADERS+CATALOG_COMPRESSED_HEADERS;
  const compressedHeaders=[...compressedFiles].map(file=>'\n'+encodeURI(file)+'\n  Content-Encoding: gzip\n  Content-Type: application/wasm\n').join('');
  await fs.writeFile(path.join(overflow,'_headers'),staticHeaders);
- // Directory entry points revalidate so website updates do not leave old menus.
- await fs.appendFile(path.join(overflow,'_headers'),'\n/ports/:game/\n  Cache-Control: no-cache\n');
+ await fs.appendFile(path.join(overflow,'_headers'),PORT_DIRECTORY_HEADERS);
  await fs.writeFile(path.join(overflow,'404.html'),'<!doctype html><title>Game file not found</title><p>This game file is unavailable. Please return to the game library.</p>');
  const mediaRedirects=[...plan.mediaMoves].flatMap(([name,moved])=>[...moved].sort().map(extension=>`/ports/${name}/*.${extension} ${STATIC_ORIGIN}/ports/${name}/:splat.${extension} 302`));
  await fs.writeFile(path.join(output,'_redirects'),[`/ports/omori/audio/* ${STATIC_ORIGIN}/ports/omori/audio/:splat 302`,...mediaRedirects,...[...extensions].sort().map(ext=>`/ports/*.${ext} ${STATIC_ORIGIN}/ports/:splat.${ext} 302`)].join('\n')+'\n');
  const routes=plan.routes.filter(route=>!compressedFiles.has(decodeURI(route)));
  await fs.writeFile(path.join(output,'static-game-report.json'),JSON.stringify({staticFiles,staticBytes,compressedFiles:[...compressedFiles],secondaryOrigin:STATIC_ORIGIN,secondaryLimit:plan.secondaryLimit,secondaryFiles:plan.secondaryFiles,movedMediaFiles:plan.movedFiles,mediaMoves:Object.fromEntries([...plan.mediaMoves].map(([moved,list])=>[moved,[...list].sort()])),remainingFunctionRoutes:routes.length,games:Object.fromEntries(Object.entries(plan.games).map(([n,g])=>[n,{staticFiles:g.files.length+[...compressedFiles].filter(p=>p.startsWith('/ports/'+n+'/')).length,largeFiles:g.large.length-[...compressedFiles].filter(p=>p.startsWith('/ports/'+n+'/')).length,secondaryFiles:g.secondaryFiles.length}]))},null,2));
- return {routes,headers:staticHeaders+'\n/ports/:game/\n  Cache-Control: no-cache\n'+compressedHeaders,overflow,staticFiles};
+ return {routes,headers:staticHeaders+PORT_DIRECTORY_HEADERS+compressedHeaders,extraHeaders:EXTRA_PORT_HEADERS,overflow,staticFiles};
 }

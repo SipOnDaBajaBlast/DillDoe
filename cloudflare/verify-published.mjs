@@ -85,6 +85,14 @@ for(const name of report.extraPorts.names??[]){
  if(!file.url.startsWith(report.extraPorts.origin+'/'))throw new Error('Extra game port file is not forwarded: '+name+'/'+sample);
  if(file.headers.get('access-control-allow-origin')!=='*')throw new Error('Extra game port CORS check failed: '+name+'/'+sample);
  checked++;
+ if(name==='minecraft-rust'){
+  // Its .tar.gz and .wasm.gz files are real archives downloaded as-is; Content-Encoding would make browsers unpack them first.
+  const archive=await fetch(report.extraPorts.origin+'/ports/minecraft-rust/fs/boot.tar.gz?publish-check='+expected,{method:'HEAD',signal:AbortSignal.timeout(30000)});
+  if(!archive.ok)throw new Error('Minecraft Rust boot archive check failed: HTTP '+archive.status);
+  if(archive.headers.get('content-encoding'))throw new Error('Minecraft Rust boot archive is sent with Content-Encoding: '+archive.headers.get('content-encoding'));
+  if(archive.headers.get('cross-origin-embedder-policy')!=='require-corp'||archive.headers.get('access-control-allow-origin')!=='*')throw new Error('Minecraft Rust boot archive isolation headers are missing');
+  checked++;
+ }
 }
 const haloManifest=await fetch(origin+'/ports/halo-mobile/local-maps.json',{signal:AbortSignal.timeout(15000)});
 if(!haloManifest.ok||!(await haloManifest.json()).files?.some(file=>file.name==='ui.map'))throw new Error('Halo streamed map manifest check failed');

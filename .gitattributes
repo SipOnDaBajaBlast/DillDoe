@@ -11,3 +11,5 @@ cloudflare/extra-game-ports/gamble-with-your-friends/TemplateData/*.png binary
 cloudflare/extra-game-ports/gamble-with-your-friends/TemplateData/*.ico binary
 cloudflare/extra-game-ports/megabonk/*.part binary
 cloudflare/extra-game-ports/megabonk/game/** binary
+cloudflare/extra-game-ports/minecraft-rust/fs/** binary
+cloudflare/extra-game-ports/minecraft-rust/pkg/** binary
