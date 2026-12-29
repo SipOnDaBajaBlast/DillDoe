@@ -123,9 +123,9 @@ The same site is published from three Pages projects, and the split is decided e
 | --- | --- | --- |
 | `dilldoe-games.pages.dev` | The website: HTML, CSS, JS, thumbnails, and most game files | 17,110 catalog game files plus 336 repo-stored port files and about 870 site files: roughly 18,300 in the project, so about 1,700 free slots |
 | `dilldoe-gamefiles.pages.dev` | Catalog game *data*: `.json`, `.xml`, `.wgsl`, `.meta`, a few whole data directories, and audio/font files the main origin could not fit | ~16,843 files today, `Access-Control-Allow-Origin: *` |
-| `dilldoe-gamefiles2.pages.dev` | The 12 hand-built ports (`extra-game-ports/`), 3,898 files | Deployed before the other two |
+| `dilldoe-gamefiles2.pages.dev` | The 17 hand-built ports (`extra-game-ports/`), including Gamble With Your Friends and Megabonk: 11,173 files | Deployed before the other two |
 
-The extra ports' 3,898 files used to sit inside the game-files budget. Now that they have their own project, that budget is spent on purpose: the plan reinvests about 870 of the freed slots in moving more audio and font files off the main origin (1,708 files across 17 games, up from 839 across 15). That is why the game-files project shows roughly 3,150 free slots instead of 4,000 while the main origin gains about 870, from roughly 800 free slots to roughly 1,700 — the room is real, it is just spread across both origins instead of piling up in one.
+The extra ports' files used to sit inside the game-files budget. Now that they have their own project, that budget is spent on purpose: the plan reinvests about 870 of the freed slots in moving more audio and font files off the main origin (1,708 files across 17 games, up from 839 across 15). That is why the game-files project shows roughly 3,150 free slots instead of 4,000 while the main origin gains about 870, from roughly 800 free slots to roughly 1,700 — the room is real, it is just spread across both origins instead of piling up in one.
 
 Three mechanisms move requests between them:
 
@@ -156,7 +156,8 @@ The plan then budgets it: the main origin must stay at or below 19,000 files (a 
 
 1. Put the files in `cloudflare/extra-game-ports/<name>/` — the name must match `[a-z0-9-]+`, the directory may not contain symlinks, and it needs an `index.html` for the wrapper to open. Keep every file under 25 MiB; split bigger ones into parts with a `<name>.parts.json` manifest (see above).
 2. Add a wrapper `games/<Name>.html` whose `const GAME` is `https://dilldoe-gamefiles2.pages.dev/ports/<name>/`.
-3. Add a card to `games.html`.
+3. Add a card to `games.html` and a guide note for its slug in `vercel/game-guides.mjs`.
+4. Optional: add a `sw.js` service worker to the port folder and register it from the port page. It caches the downloaded files in the browser's Cache Storage, so the next visit loads from the saved copy instead of downloading again; HTML and JSON files still ask the network first so updates are picked up. Gamble With Your Friends and Megabonk use this, together with a loading bar on the port page that shows download progress.
 
 No catalog entry is needed. The build ships the port to `dilldoe-gamefiles2`, writes the forwarding rules on the game-files origin, and the port's file count never touches either budget. A unit test keeps every wrapper embedding its port from that origin, and the live check fails if a port stops forwarding or loses its isolation headers.
 

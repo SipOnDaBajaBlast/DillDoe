@@ -1,0 +1,3 @@
+server_url=https://gwyf.dawnhighschool.com
+engine_path=Unity/SteamworksNET
+request_timeout_ms=8000

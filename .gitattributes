@@ -4,3 +4,10 @@ cloudflare/extra-game-ports/hello-neighbor/data/** binary
 cloudflare/extra-game-ports/rocket-league/*.html -text
 cloudflare/extra-game-ports/perfect-cream/parts/** binary
 cloudflare/extra-game-ports/killer-chat/game.zip.part* binary
+cloudflare/extra-game-ports/gamble-with-your-friends/Build/*.unityweb* binary
+cloudflare/extra-game-ports/gamble-with-your-friends/StreamingAssets/*.bank* binary
+cloudflare/extra-game-ports/gamble-with-your-friends/StreamingAssets/ScreensVideos/* binary
+cloudflare/extra-game-ports/gamble-with-your-friends/TemplateData/*.png binary
+cloudflare/extra-game-ports/gamble-with-your-friends/TemplateData/*.ico binary
+cloudflare/extra-game-ports/megabonk/*.part binary
+cloudflare/extra-game-ports/megabonk/game/** binary

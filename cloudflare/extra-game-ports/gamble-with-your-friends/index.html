@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Gamble With Your Friends</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
+    <style>
+      html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; background: #06050a; color: #fff; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+      #unity-container { position: fixed; inset: 0; width: 100vw; height: 100vh; background: #06050a; }
+      #unity-container.unity-desktop { left: 0; top: 0; transform: none; }
+      #unity-canvas { display: block; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(100vw, 160vh); height: min(100vh, 62.5vw); background: #06050a; outline: none; }
+      #unity-footer { display: none; }
+      #unity-loading-bar { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; width: min(430px, 86vw); margin: 0; text-align: center; z-index: 5; }
+      #unity-loading-bar #unity-logo { display: none; }
+      #gwyf-title { font: 900 clamp(28px, 6vw, 46px)/1.05 "Arial Black", Impact, system-ui, sans-serif; letter-spacing: .04em; color: #ffd23f; text-shadow: 0 3px 0 #7a3d00, 0 0 30px #ff8a0055; margin: 0 0 6px; }
+      #gwyf-sub { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #c8a7ff; margin: 0 0 24px; }
+      #gwyf-track { position: relative; height: 18px; border-radius: 10px; background: #16121f; border: 2px solid #3d3352; box-shadow: inset 0 2px 6px #000a, 0 2px 0 #000; overflow: hidden; }
+      #gwyf-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 8px; background: linear-gradient(90deg, #7a3cff, #b600ff 55%, #ffd23f); box-shadow: 0 0 14px #b600ffaa; transition: width .2s linear; }
+      #gwyf-fill::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, transparent 0 10px, #ffffff30 10px 20px); animation: gwyf-shine 1s linear infinite; }
+      @keyframes gwyf-shine { to { transform: translateX(28px); } }
+      #gwyf-fill.failed { width: 100%; background: #e5484d; box-shadow: none; }
+      #gwyf-fill.failed::after { display: none; }
+      #gwyf-status { margin: 14px 0 4px; font-size: 16px; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
+      #gwyf-detail { font-size: 12px; color: #b9b0cc; min-height: 18px; }
+      #gwyf-hint { margin: 16px 0 0; font-size: 12px; color: #8f87a3; }
+      #gwyf-fullscreen { position: fixed; right: 12px; bottom: 12px; z-index: 6; display: none; cursor: pointer; border: 1px solid #ffffff66; border-radius: 8px; padding: 8px 12px; color: #fff; background: #101722dd; font: 14px system-ui, sans-serif; }
+      #gwyf-fullscreen:hover { background: #1d2740; }
+      #unity-warning { position: fixed; left: 50%; top: 4%; transform: translateX(-50%); max-width: min(560px, 90vw); padding: 8px 12px; border-radius: 8px; background: #1d1a2b; color: #fff; display: none; z-index: 7; font-size: 13px; text-align: center; }
+      #unity-warning > div + div { margin-top: 6px; }
+      @media (prefers-reduced-motion: reduce) { #gwyf-fill::after { animation: none; } }
+    </style>
+    <script>
+      // Start the cache worker early so the game files it saves are kept in this browser for the next visit.
+      (function () {
+        try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}
+        try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="unity-container" class="unity-desktop">
+      <canvas id="unity-canvas" width="960" height="600" tabindex="-1" aria-label="Gamble With Your Friends game"></canvas>
+      <div id="unity-loading-bar" role="status" aria-live="polite">
+        <div id="gwyf-title">GAMBLE WITH YOUR FRIENDS</div>
+        <div id="gwyf-sub">Loading</div>
+        <div id="gwyf-track"><div id="gwyf-fill"></div></div>
+        <div id="gwyf-status">Loading game… 0%</div>
+        <div id="gwyf-detail"></div>
+        <p id="gwyf-hint">The first launch downloads about 244 MB of game files. They stay in this browser, so the next launch is much faster.</p>
+      </div>
+      <div id="unity-warning"> </div>
+      <div id="unity-footer">
+        <div id="unity-logo-title-footer"></div>
+        <div id="unity-fullscreen-button"></div>
+        <div id="unity-build-title">ExportedProject</div>
+      </div>
+    </div>
+    <button id="gwyf-fullscreen" type="button">⛶ Fullscreen</button>
+    <script src="TemplateData/canvas-size.js"></script>
+    <script src="TemplateData/split-files.js"></script>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      var loadingBar = document.querySelector("#unity-loading-bar");
+      var progressFill = document.querySelector("#gwyf-fill");
+      var statusText = document.querySelector("#gwyf-status");
+      var detailText = document.querySelector("#gwyf-detail");
+      var fullscreenButton = document.querySelector("#gwyf-fullscreen");
+      var unityInstance = null;
+
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') { div.style.background = '#b3261e'; div.style.padding = '8px 12px'; div.style.borderRadius = '6px'; }
+        else if (type == 'warning') { div.style.background = '#7a5b00'; div.style.padding = '8px 12px'; div.style.borderRadius = '6px'; }
+        updateBannerVisibility();
+        if (type != 'error') {
+          setTimeout(function () { div.remove(); updateBannerVisibility(); }, 5000);
+        }
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/GWYF-Web.loader.js";
+      var config = {
+        dataUrl: buildUrl + "/GWYF-Web.data.unityweb",
+        frameworkUrl: buildUrl + "/GWYF-Web.framework.js.unityweb",
+        codeUrl: buildUrl + "/GWYF-Web.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "Gamble With Your Friends",
+        productVersion: "1.0",
+        showBanner: unityShowBanner,
+      };
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        document.querySelector("#unity-container").className = "unity-mobile";
+        canvas.className = "unity-mobile";
+      }
+
+      loadingBar.style.display = "block";
+
+      function startLoader() {
+        var script = document.createElement("script");
+        script.src = loaderUrl;
+        script.onload = function () {
+          createUnityInstance(canvas, config, function (progress) {
+            var percent = Math.max(0, Math.min(100, Math.round(progress * 100)));
+            progressFill.style.width = percent + "%";
+            statusText.textContent = percent < 100 ? "Loading game… " + percent + "%" : "Starting game…";
+          }).then(function (instance) {
+            unityInstance = instance;
+            window.unityInstance = instance;
+            loadingBar.style.display = "none";
+            fullscreenButton.style.display = "inline-block";
+            fullscreenButton.onclick = function () { instance.SetFullscreen(1); };
+            canvas.focus();
+          }).catch(function (message) {
+            console.error(message);
+            progressFill.classList.add("failed");
+            statusText.textContent = "The game could not start";
+            detailText.textContent = String(message || "Reload the page to try again.");
+          });
+        };
+        script.onerror = function () {
+          progressFill.classList.add("failed");
+          statusText.textContent = "The game could not start";
+          detailText.textContent = "The game files could not be loaded. Check your connection, then reload the page.";
+        };
+        document.body.appendChild(script);
+      }
+      // Wait briefly for the cache worker to take control so the first visit is saved for the next one.
+      var loaderStarted = false;
+      function beginLoader() {
+        if (loaderStarted) return;
+        loaderStarted = true;
+        startLoader();
+      }
+      if ('serviceWorker' in navigator && navigator.serviceWorker.ready) {
+        var loaderFallback = setTimeout(beginLoader, 2000);
+        navigator.serviceWorker.ready.then(function () {
+          if (navigator.serviceWorker.controller) { clearTimeout(loaderFallback); beginLoader(); return; }
+          navigator.serviceWorker.addEventListener('controllerchange', function () { clearTimeout(loaderFallback); beginLoader(); }, { once: true });
+          setTimeout(function () { clearTimeout(loaderFallback); beginLoader(); }, 600);
+        }).catch(function () { clearTimeout(loaderFallback); beginLoader(); });
+      } else beginLoader();
+
+      canvas.addEventListener("pointerdown", function () { canvas.focus(); });
+      window.addEventListener("keydown", function (event) {
+        if (document.activeElement === canvas && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) event.preventDefault();
+      });
+    </script>
+  </body>
+</html>
