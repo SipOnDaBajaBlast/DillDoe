@@ -2,8 +2,10 @@
 // Cache Storage (one cache, "clashroyale-web"), fetched again only when the server copy changes (its size and
 // Last-Modified/ETag are part of the key; older copies are deleted). Nothing else is stored on the device: the
 // account and the game's saves live on the server. Uses url.gz when the server has it. assets.data is published in
-// several parts (parts/assets.data.partN, listed in assets.data.parts.json, each under the site's 25 MB file limit):
-// the parts are downloaded one by one, joined into one Blob and kept in Cache Storage like a single file.
+// several parts (parts/assets.data.partN, listed in assets.data.parts.txt, each under the site's 25 MB file limit):
+// the parts are downloaded one by one, joined into one Blob and kept in Cache Storage like a single file. The index and
+// the part list are .txt, not .json: the site forwards every /ports/*.json request to its data host, which serves the
+// other games' data files and does not hold this port.
 (() => {
   const CACHE = 'clashroyale-web';
   const abs = u => new URL(u, location.href).href;
@@ -107,11 +109,11 @@
       return new Uint8Array(await (await cachedBlob(url, onProgress)).arrayBuffer());
     },
     async openAssets(onProgress) {
-      const index = await (await fetch('assets_index.json', {cache: 'no-store'})).json();
+      const index = await (await fetch('assets_index.txt', {cache: 'no-store'})).json();
       let all;
       // assets.data is served in parts (each part under the site's 25 MB per-file limit); a single file still works
       let manifest = null;
-      try { const mr = await fetch('assets.data.parts.json', {cache: 'no-store'}); if (mr.ok) manifest = await mr.json(); } catch (e) {}
+      try { const mr = await fetch('assets.data.parts.txt', {cache: 'no-store'}); if (mr.ok) manifest = await mr.json(); } catch (e) {}
       if (manifest && Array.isArray(manifest.parts) && manifest.parts.length && manifest.parts.every(p => p && typeof p.name === 'string' && p.size > 0)) {
         all = new Uint8Array(await (await cachedParts('assets.data', manifest, onProgress)).arrayBuffer());
       } else {

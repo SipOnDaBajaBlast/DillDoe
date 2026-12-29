@@ -363,13 +363,13 @@ test('clash-royale port files: wrapper, card, guide, game build and split assets
   assert.ok(read('assets/game-thumbnails/clash-royale.jpg').length > 2000);
   // game files: wasm and image are under the 25 MiB Pages limit as they are; assets.data is in parts
   const LIMIT = 25 * 1024 * 1024;
-  for (const f of ['game.wasm', 'image.bin', 'game.js', 'game_worker.js', 'java_world.js', 'assets_store.js', 'boot.js', 'audio_worklet.js', 'icon.png', 'assets_index.json', 'index.html', 'assets.data.parts.json']) {
+  for (const f of ['game.wasm', 'image.bin', 'game.js', 'game_worker.js', 'java_world.js', 'assets_store.js', 'boot.js', 'audio_worklet.js', 'icon.png', 'assets_index.txt', 'index.html', 'assets.data.parts.txt']) {
     const size = read('ports/clash-royale/' + f).length;
     assert.ok(size > 0 && size <= LIMIT, f + ' within the file limit');
   }
   assert.ok(!fs.existsSync(new URL('ports/clash-royale/assets.data', root)));
   assert.ok(!fs.existsSync(new URL('ports/clash-royale/game.wasm.gz', root)));
-  const manifest = JSON.parse(text('ports/clash-royale/assets.data.parts.json'));
+  const manifest = JSON.parse(text('ports/clash-royale/assets.data.parts.txt'));
   let total = 0;
   for (const part of manifest.parts) {
     assert.match(part.name, /^parts\/assets\.data\.part\d+$/);
@@ -380,13 +380,22 @@ test('clash-royale port files: wrapper, card, guide, game build and split assets
   }
   assert.equal(total, manifest.size); assert.equal(manifest.size, 84157065);
   // the parts joined equal the original assets.data
-  const index = JSON.parse(text('ports/clash-royale/assets_index.json'));
+  const index = JSON.parse(text('ports/clash-royale/assets_index.txt'));
   assert.equal(index.size, 84157065);
+  // the live site forwards /ports/*.{json,xml,meta,wgsl,bundle} to its game-files host, which does not carry root ports
+  const forwarded = /\.(?:json|xml|meta|wgsl|bundle)$/i;
+  const dir = new URL('../ports/clash-royale/', import.meta.url);
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(new URL(e.name + '/', d)) : [e.name]);
+  const names = walk(dir);
+  assert.ok(names.includes('assets_index.txt') && names.includes('assets.data.parts.txt'));
+  assert.deepEqual(names.filter(n => forwarded.test(n)), [], 'no port file may use an extension the site forwards to the game-files host');
+  assert.match(text('ports/clash-royale/assets_store.js'), /fetch\('assets_index\.txt'/);
+  assert.match(text('ports/clash-royale/assets_store.js'), /fetch\('assets\.data\.parts\.txt'/);
 });
 
 test('assets_store.js: assets.data is fetched as parts, joined and read through the index', async () => {
   const src = fs.readFileSync(new URL('../ports/clash-royale/assets_store.js', import.meta.url), 'utf8');
-  const manifest = JSON.parse(fs.readFileSync(new URL('../ports/clash-royale/assets.data.parts.json', import.meta.url), 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(new URL('../ports/clash-royale/assets.data.parts.txt', import.meta.url), 'utf8'));
   assert.equal(manifest.parts.length, 5);
   // a tiny stand-in for the same layout: three parts, a manifest and a file index
   const content = 'hello world! (split in three parts)';
@@ -404,8 +413,8 @@ test('assets_store.js: assets.data is fetched as parts, joined and read through 
   const fetchImpl = async (url, opts = {}) => {
     const u = new URL(url, 'https://dilldope.example/ports/clash-royale/');
     fetched.push((opts.method || 'GET') + ' ' + u.pathname + u.search);
-    if (u.pathname.endsWith('/assets_index.json')) return new Response(JSON.stringify(index));
-    if (u.pathname.endsWith('/assets.data.parts.json')) return new Response(JSON.stringify(smallManifest));
+    if (u.pathname.endsWith('/assets_index.txt')) return new Response(JSON.stringify(index));
+    if (u.pathname.endsWith('/assets.data.parts.txt')) return new Response(JSON.stringify(smallManifest));
     if (u.pathname.includes('/parts/assets.data.part')) { const i = +u.pathname.slice(-1); return new Response(parts[i]); }
     return new Response('missing', { status: 404 });
   };
