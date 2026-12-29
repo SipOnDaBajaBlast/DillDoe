@@ -28,7 +28,8 @@ const P='private/clashroyale/', K='relay/';
 export const TURN_MS=500, MAX_TURN=2*60*8, QUEUE_TTL=15000, ROOM_TTL=20000;
 const STALE_MS=90*60000;                  // documents older than this go on the next clean-up
 const TK_QUIET_MS=1200, TK_QUIET_TICKS=12; // battle tick writes are thinned; the in-memory table below skips most of them
-const SILENT_MS=10000;                    // an opponent whose game sent nothing for this long has left (tab closed, page frozen)
+const SILENT_MS=10000;                    // an opponent whose game stopped polling and sending for this long has left
+const SEEN_MS=5000;                       // how often a battle poll writes the poller's heartbeat into the battle document
 
 const UP=[0,0,400,800,1100,1400,1700,3000], DOWN=[0,0,350,750,1050,1350,1650,2950];
 function arenaOf(t,a){a=Math.min(7,Math.max(1,a|0));while(a<7&&t>=UP[a+1])a++;while(a>1&&t<DOWN[a])a--;return a;}
@@ -147,7 +148,7 @@ async function ensureMatchDoc(B,pair){
   const now=Date.now();
   const doc={id:pair.matchId,lobby:pair.lobby,seed:(Math.random()*0x7fffffff)|0,players:[pair.A.player,pair.B.player],lo:[pair.A.lo,pair.B.lo],sids:[pair.A.sid,pair.B.sid],
     friendly:!!pair.friendly,tournament:!!pair.tournament,at:now,ready:[false,false],readyAt:0,ended:[false,false],crowns:[null,null],left:[false,false],
-    lastTick:[now,now],moved:[false,false],seq:0,cmds:[],evtSeq:0,evts:[],tk:[0,0],lastCmdTick:[0,0],taken:[]};
+    lastTick:[now,now],seen:[now,now],moved:[false,false],seq:0,cmds:[],evtSeq:0,evts:[],tk:[0,0],lastCmdTick:[0,0],taken:[]};
   await putJSON(B,key,doc,{onlyIf:{etagDoesNotMatch:'*'}}).catch(()=>null);
   return await getJSON(B,key);
 }
@@ -373,6 +374,20 @@ async function pollMatch(B,s,sid,body,now){
   const m=await mo.json();
   const side=s.side|0,other=1-side;
   const out=[];
+  // Heartbeat: a poll is the only sign of life this relay gets, and the real game sends battle ticks only while its
+  // clock is behind the opponent's, so ticks alone cannot tell a playing game from a closed tab. Written at most once
+  // per SEEN_MS, into the battle document both sides already read.
+  const seen=Array.isArray(m.seen)?m.seen:[0,0];
+  if(now-(Number(seen[side])||0)>SEEN_MS){
+    const beat=await swap(B,K+'m/'+s.matchId,()=>null,v=>{
+      if(!v)return false;
+      const sn=Array.isArray(v.seen)?v.seen:[0,0];
+      if(now-(Number(sn[side])||0)<=SEEN_MS)return false;
+      sn[side]=now;v.seen=sn;return v;
+    });
+    if(beat.wrote)seen[side]=now;
+    m.seen=seen;
+  }
   // 0. the battle itself, once (swap: two racing polls must not both hand it out)
   if(!a.mOk){
     const mark=await swap(B,K+'s/'+sid,()=>null,v=>{if(!v||v.mOk)return false;v.mOk=true;v.at=now;return v;});
@@ -382,9 +397,11 @@ async function pollMatch(B,s,sid,body,now){
   const fin=finished(m,now),leftOther=!!m.left[other];
   // The relay's 'gone' comes from the opponent's socket closing. This HTTP relay only hears about that when the game
   // calls close (leaving the queue, cancelling); a closed tab or a frozen page sends nothing. Such an opponent also
-  // counts as gone once its game has been quiet for SILENT_MS - judged only after it sent battle traffic (a tick, a
-  // card, an emote), so a game that never sends ticks keeps its battle and only the result's 8 s rule applies.
-  const silent=!fin&&!leftOther&&!m.ended[other]&&!!(m.moved&&m.moved[other])&&now-(Number(m.lastTick[other])||0)>SILENT_MS;
+  // counts as gone once neither its polls (the heartbeat) nor its battle traffic (a tick, a card, an emote) have
+  // arrived for SILENT_MS - judged only after it sent battle traffic once, so a game that never sent any keeps its
+  // battle and only the result's rule applies.
+  const otherSeen=Math.max(Number(m.lastTick[other])||0,Number(seen[other])||0,Number(m.readyAt)||0,Number(m.at)||0);
+  const silent=!fin&&!leftOther&&!m.ended[other]&&!!(m.moved&&m.moved[other])&&now-otherSeen>SILENT_MS;
   if((leftOther||silent)&&!body.goneSeen)out.push({t:'gone'});
   let turnSeen=int(body.turnSeen,0,MAX_TURN),cmdSeen=Math.max(Math.min(int(body.cmdSeen,0,1e9),m.seq|0),Math.min(a.cs|0,m.seq|0));
   const clockOn=!fin&&!m.left[0]&&!m.left[1]&&!silent;
@@ -449,7 +466,9 @@ export async function relayService(env,url,B){
   if(a&&b){if(a[0]!==b[0]||a[1]!==b[1])return json(Object.assign(base,{void:true}));crowns=a;}
   else if(a||b){
     const other=a?1:0;
-    if(!doc.left[other]&&now-(Number(doc.lastTick[other])||0)<8000)return json(Object.assign(base,{wait:true}));   // the other game is still playing
+    // the other game is still playing while it polls (heartbeat) or sends battle traffic
+    const alive=Math.max(Number(doc.lastTick[other])||0,Number((doc.seen||[])[other])||0);
+    if(!doc.left[other]&&now-alive<8000)return json(Object.assign(base,{wait:true}));
     crowns=a||b;
   }else return json(Object.assign(base,{wait:true}));
   const take=u.searchParams.get('take')||'';

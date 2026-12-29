@@ -319,13 +319,24 @@ test('relay: an opponent that stops sending battle traffic is reported gone; one
   // battle 2: both games load the battle (ready) but never send battle traffic
   const second = await paired(Q1, Q2);
   await poll(second.sa, { turnSeen: 999 }); await poll(second.sb, { turnSeen: 999 });
-  await nap(10400);
+  // battle 3: a game that sent a tick once and then only polls (the real game sends ticks only while its clock is
+  // behind the opponent's, so a battle can run for minutes without any battle traffic)
+  const R1 = await signup('Beat_A', '198.51.100.35'), R2 = await signup('Beat_B', '198.51.100.36');
+  const third = await paired(R1, R2);
+  await send(third.sa, { t: 'tk', n: 60 });
+  await poll(third.sb, { turnSeen: 999, cmdSeen: 0, tkSeen: 0 });
+  await nap(5400);
+  await poll(third.sa, { turnSeen: 999 }); await poll(third.sb, { turnSeen: 999, cmdSeen: 0, tkSeen: 60 });
+  await nap(5100);
   const after = await poll(first.sb, { turnSeen: 999, cmdSeen: 0, tkSeen: 60, goneSeen: false });
   assert.deepEqual(after.events.filter(e => e.t === 'gone'), [{ t: 'gone' }], 'a silent opponent is reported as gone');
   const again = await poll(first.sb, { turnSeen: 999, cmdSeen: 0, tkSeen: 60, goneSeen: true });
   assert.equal(again.events.filter(e => e.t === 'gone').length, 0, 'gone is reported once');
   const quiet = await poll(second.sb, { turnSeen: 999, cmdSeen: 0, tkSeen: 0, goneSeen: false });
   assert.equal(quiet.events.filter(e => e.t === 'gone').length, 0, 'a game that never sent battle traffic is not called gone');
+  const keep = await poll(third.sb, { turnSeen: 0, cmdSeen: 0, tkSeen: 60, goneSeen: false });
+  assert.equal(keep.events.filter(e => e.t === 'gone').length, 0, 'a polling opponent is not called gone');
+  assert.ok(keep.events.some(e => e.t === 'turn'), 'and its turn clock keeps running');
   // the player left behind can still finish the battle, and that single report counts
   const crowns = first.sideA === 0 ? [0, 1] : [1, 0];      // the player still there wins
   await send(first.sb, { t: 'end', crowns });
@@ -333,6 +344,7 @@ test('relay: an opponent that stops sending battle traffic is reported gone; one
   assert.equal(r.status, 200); assert.equal(r.body.trophies, 30);
   await call('relay/close', { method: 'POST', body: { sid: first.sb } });
   await call('relay/close', { method: 'POST', body: { sid: second.sa } }); await call('relay/close', { method: 'POST', body: { sid: second.sb } });
+  await call('relay/close', { method: 'POST', body: { sid: third.sa } }); await call('relay/close', { method: 'POST', body: { sid: third.sb } });
   await flush();
 });
 
