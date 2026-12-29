@@ -191,7 +191,7 @@
   }
   function addedTime(card) {
     var time = Date.parse(card.getAttribute('data-added') || '');
-    return Number.isNaN(time) ? Infinity : time;
+    return Number.isNaN(time) ? null : time;
   }
   var popularity = null;
   function sortGames() {
@@ -201,9 +201,12 @@
     var games = originalOrder.filter(isGame);
     if (mode === 'newest' || mode === 'oldest') {
       var sign = mode === 'newest' ? -1 : 1;
-      games = games.map(function (card, index) { return { card: card, index: index, time: addedTime(card) }; })
-        .sort(function (a, b) { return (a.time === b.time ? a.index - b.index : (a.time < b.time ? -1 : 1) * sign); })
-        .map(function (entry) { return entry.card; });
+      var entries = games.map(function (card, index) { return { card: card, index: index, time: addedTime(card) }; });
+      var dated = entries.filter(function (entry) { return entry.time !== null; })
+        .sort(function (a, b) { return (a.time === b.time ? a.index - b.index : (a.time < b.time ? -1 : 1) * sign); });
+      // A card without a usable data-added date (vercel/game-added.json) is undated, so it goes after every dated card in both directions.
+      var undated = entries.filter(function (entry) { return entry.time === null; });
+      games = dated.concat(undated).map(function (entry) { return entry.card; });
     } else if (popularity) {
       var stats = function (card) { return popularity[cardSlug(card)] || { players: 0, seconds: 0 }; };
       games = games.map(function (card, index) { return { card: card, index: index, s: stats(card) }; })
