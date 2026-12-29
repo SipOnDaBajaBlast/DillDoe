@@ -40,12 +40,12 @@ function addSiteTheme(html){
  if(/<base\b/i.test(html))tags=originSafeTags(tags);
  return /<\/head\s*>/i.test(html)?html.replace(/<\/head\s*>/i,tags+'</head>'):tags+html;
 }
-// The popunder belongs on browsing pages only. Game files under games/, blox/
-// and ports/ and the sandboxed ad frames under ads/ never load it, so no click
-// inside a game can open an ad.
+// The popunder belongs on the home page and the game library only. Game files
+// under games/, blox/ and ports/, the sandboxed ad frames under ads/ and every
+// other page never load it, so no click inside a game can open an ad.
 function addPopunder(html){
  if(html.includes('/assets/popunder.js'))return html;
- let tag='<script src="/assets/popunder.js?v=1"></script>';
+ let tag='<script src="/assets/popunder.js?v=2"></script>';
  if(/<base\b/i.test(html))tag=originSafeTags(tag);
  return /<\/head\s*>/i.test(html)?html.replace(/<\/head\s*>/i,tag+'</head>'):html;
 }
@@ -83,7 +83,7 @@ if(await fs.stat(path.join(repository,'games.html')).catch(()=>null)){
    // ads/ pages run inside sandboxed ad frames on the game pages and must stay bare.
    if(file!=='players-admin.html'&&!file.startsWith('blox/')&&!file.startsWith('ads/'))text=addPlayerGate(text);
    if(file!=='players-admin.html'&&file!=='games.html'&&!file.startsWith('blox/')&&!file.startsWith('ads/'))text=addSiteTheme(text);
-   if(file!=='players-admin.html'&&!file.startsWith('blox/')&&!file.startsWith('ads/')&&!file.startsWith('games/'))text=addPopunder(text);
+   if(file==='index.html'||file==='games.html')text=addPopunder(text);
    if(needsGameIsolation(file,text)){
     if(!catalog.mainIsolation.includes(file))catalog.mainIsolation.push(file);
     text=text.replace(/<iframe\b([^>]*)>/gi,(whole,attrs)=>/\ballow=/.test(attrs)?whole:'<iframe'+attrs+' allow="cross-origin-isolated; fullscreen; autoplay; gamepad" allowfullscreen>');

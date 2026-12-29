@@ -125,7 +125,6 @@ export async function buildGamePages(output) {
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:type" content="website"><meta property="og:url" content="${publicOrigin}${guideRoute}">
 ${themeHead()}
-<script src="/assets/popunder.js?v=1" defer></script>
 </head>
 <body class="store-body app-page guide-page">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -275,7 +274,6 @@ function playPage({game, category, description, tip, controls, guideRoute, playR
 <meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${publicOrigin}${guideRoute}">
 ${themeHead()}
-<script src="/assets/popunder.js?v=1" defer></script>
 </head>
 <body class="store-body app-page play-page">
 <a class="skip-link" href="#main">Skip to content</a>
