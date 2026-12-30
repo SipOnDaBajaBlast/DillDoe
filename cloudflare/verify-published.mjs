@@ -115,6 +115,17 @@ for(const name of report.extraPorts.names??[]){
    checked++;
   }
  }
+ if(name==='schedule-1'){
+  // Schedule 1 is a 618 MB Unity build split into 42 real gzip parts that the port page downloads and unpacks itself;
+  // the host must send them raw, or the browser would unpack them a second time.
+  for(const file of ['Build/WebGL.data.00.gz','Build/WebGL.wasm.00.gz']){
+   const part=await fetch(report.extraPorts.origin+'/ports/schedule-1/'+file+'?publish-check='+expected,{method:'HEAD',signal:AbortSignal.timeout(30000)});
+   if(!part.ok)throw new Error('Schedule 1 game part check failed: '+file+' HTTP '+part.status);
+   if(part.headers.get('content-encoding'))throw new Error('Schedule 1 part is sent with Content-Encoding: '+part.headers.get('content-encoding'));
+   if(part.headers.get('cross-origin-embedder-policy')!=='require-corp'||part.headers.get('access-control-allow-origin')!=='*')throw new Error('Schedule 1 part isolation headers are missing: '+file);
+   checked++;
+  }
+ }
 }
 const haloManifest=await fetch(origin+'/ports/halo-mobile/local-maps.json',{signal:AbortSignal.timeout(15000)});
 if(!haloManifest.ok||!(await haloManifest.json()).files?.some(file=>file.name==='ui.map'))throw new Error('Halo streamed map manifest check failed');

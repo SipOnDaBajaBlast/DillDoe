@@ -1,0 +1,1042 @@
+{
+    "DataType": "NPCCollectionData",
+    "DataVersion": 0,
+    "GameVersion": "0.4.8f3",
+    "NPCs": [
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"joyce_ball\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[1.0,0.5899999737739563,-0.6399999856948853,0.45048829913139346],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"trent_sherman\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.25,\"ProductAffinities\":[0.6790000200271606,0.22599999606609345,0.9020000100135803,0.28110775351524355],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"donna_martin\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.927234411239624,-0.27379047870635989,0.25126001238822939,0.320330947637558],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"ludwig_meyer\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.7930686473846436,-0.5934600830078125,-0.6796560287475586,0.7481521964073181],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"weapon_thief\"}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"lucy_pennington\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.6463172435760498,-0.7910830974578857,0.19469010829925538,0.23858648538589478],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"stan_carney\"}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"sherman_giles\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.35457107424736025,-0.6788179874420166,-0.6359145641326904,0.3648686110973358,1.0,0.7699999809265137],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"irene_meadows\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.39128991961479189,-0.2555891275405884,0.8806285858154297,-0.6616744995117188,-0.6800000071525574,0.30000001192092898],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"manny_oakfield\"}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"bruce_norton\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[-0.7580666542053223,0.7592811584472656,-0.32789599895477297,0.02780163288116455,1.0,0.7355175018310547],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"kelly_reynolds\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.3799999952316284,-0.0724114179611206,0.24628937244415284,0.5099999904632568,1.0,-0.3219527006149292],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"genghis_barn\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.8450076580047607,-0.6381111145019531,0.4453870952129364,-0.47514447569847109],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"dennis_kennedy\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.25694963335990908,0.07639110088348389,-0.8910448551177979,-0.46703600883483889],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"pearl_moore\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.8908476829528809,-0.8917253017425537,0.6696105003356934,0.4818252623081207],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"dean_webster\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.30000001192092898,\"ProductAffinities\":[0.5080000162124634,1.0,0.0,-0.0780571699142456],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"lisa_gardener\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[-0.8211581707000732,-0.3561795949935913,-0.2764521837234497,-0.775590181350708],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "DealerData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"DealerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"carteldealer\",\"Recruited\":false,\"AssignedCustomerIDs\":[],\"ActiveContractGUIDs\":[],\"Cash\":0.0,\"OverflowItems\":{\"Items\":[\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\"],\"SlotFilters\":[{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]}]},\"HasBeenRecommended\":false}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"greg_fliggle\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.5778086185455322,-0.5788087844848633,-0.34890711307525637,-0.9119643568992615],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"sam_thompson\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "Relationship",
+                    "Contents": "{\"DataType\":\"RelationshipData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"RelationDelta\":2.0,\"Unlocked\":true,\"UnlockType\":1}"
+                },
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[-0.755561351776123,0.2995903193950653,-0.8023519515991211,-0.5229912996292114],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"marco_baron\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.33875367045402529,0.08089005947113037,0.5416569709777832,-0.9263917803764343],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "DealerData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"DealerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"carteldealer\",\"Recruited\":false,\"AssignedCustomerIDs\":[],\"ActiveContractGUIDs\":[],\"Cash\":0.0,\"OverflowItems\":{\"Items\":[\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\"],\"SlotFilters\":[{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]}]},\"HasBeenRecommended\":false}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"michael_boog\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.1705714464187622,0.954737663269043,0.7000224590301514,0.7702413201332092],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"igor_romanovich\"}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"jackie_stevenson\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.8820000290870667,-0.5910000205039978,0.2809999883174896,-0.9815255403518677],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"harold_colt\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[-0.9472379684448242,-0.782996416091919,-0.6952059268951416,-0.8807207345962524],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"beth_penn\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.30246588587760928,0.3084084689617157,-0.1968921422958374,0.12882213294506074],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "DealerData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"DealerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"molly_presley\",\"Recruited\":false,\"AssignedCustomerIDs\":[],\"ActiveContractGUIDs\":[],\"Cash\":0.0,\"OverflowItems\":{\"Items\":[\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\"],\"SlotFilters\":[{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]}]},\"HasBeenRecommended\":false}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"jennifer_rivera\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[-0.8760068416595459,0.418253630399704,0.6501095294952393,-0.9367663264274597],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"cranky_frank\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.4000000059604645,\"ProductAffinities\":[0.6800000071525574,1.0,0.019999999552965165,-0.13304030895233155],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "SupplierData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"SupplierData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"fungal_phil\",\"timeSinceMeetingStart\":-1,\"timeSinceLastMeetingEnd\":851,\"debt\":0.0,\"minsUntilDeadDropReady\":-1,\"deaddropItems\":[],\"debtReminderSent\":false}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"ray_hoffman\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.5600000023841858,0.0,1.0,0.06535136699676514],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "DealerData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"DealerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"wei_long\",\"Recruited\":false,\"AssignedCustomerIDs\":[],\"ActiveContractGUIDs\":[],\"Cash\":0.0,\"OverflowItems\":{\"Items\":[\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\"],\"SlotFilters\":[{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]}]},\"HasBeenRecommended\":false}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"philip_wentworth\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.9700911045074463,0.7798223495483398,-0.219307541847229,0.38585177063941958],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "DealerData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"DealerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"carteldealer\",\"Recruited\":false,\"AssignedCustomerIDs\":[],\"ActiveContractGUIDs\":[],\"Cash\":0.0,\"OverflowItems\":{\"Items\":[\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\"],\"SlotFilters\":[{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]}]},\"HasBeenRecommended\":false}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"fiona_hancock\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.025641560554504396,0.07780826091766358,-0.4993685483932495,0.27300000190734866],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"kyle_cooley\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "Relationship",
+                    "Contents": "{\"DataType\":\"RelationshipData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"RelationDelta\":2.0,\"Unlocked\":true,\"UnlockType\":1}"
+                },
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.10000000149011612,\"ProductAffinities\":[0.7239999771118164,0.7049999833106995,-0.40799999237060549,0.16975337266921998],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"billy_kramer\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.08743894100189209,-0.6264557838439941,0.5707523822784424,-0.5821741223335266],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"chris_sullivan\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[-0.8336539268493652,0.39973828196525576,0.7902395725250244,-0.22580406069755555],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"cartelgoon\"}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"keith_wagner\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.6000000238418579,\"ProductAffinities\":[0.0,1.0,0.20999999344348908,0.1469506025314331],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "DealerData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"DealerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"jane_lucero\",\"Recruited\":false,\"AssignedCustomerIDs\":[],\"ActiveContractGUIDs\":[],\"Cash\":0.0,\"OverflowItems\":{\"Items\":[\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\"],\"SlotFilters\":[{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]}]},\"HasBeenRecommended\":false}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"cartelgoon\"}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"peter_file\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[1.0,0.4000000059604645,0.7400000095367432,0.2351928949356079],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"randy_caulfield\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.8090000152587891,-0.2800000011920929,-0.4699999988079071,1.0],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"kevin_oakley\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.7239999771118164,-0.5120000243186951,0.6159999966621399,-0.8099826574325562],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"uncle_nelson\"}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"lily_turner\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.32100000977516177,-0.40400001406669619,0.8420000076293945,0.7593358159065247],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"cartelgoon\"}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"elizabeth_homley\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.32612964510917666,0.4473540484905243,0.3176529109477997,-0.4008634388446808],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "DealerData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"DealerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"leo_rivers\",\"Recruited\":false,\"AssignedCustomerIDs\":[],\"ActiveContractGUIDs\":[],\"Cash\":0.0,\"OverflowItems\":{\"Items\":[\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\"],\"SlotFilters\":[{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]}]},\"HasBeenRecommended\":false}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"javier_perez\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.7200000286102295,-0.30000001192092898,0.44999998807907107,0.6583106517791748],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"peggy_myers\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.23000000417232514,-0.6399999856948853,1.0,-0.09245216846466065],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"jeremy_wilkinson\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.5765674114227295,0.5345077514648438,0.8329503536224365,-0.8878740668296814],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"sewerking\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "Inventory",
+                    "Contents": "{\"Items\":[\"{\\\"DataType\\\":\\\"ClothingData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"trashcrown\\\",\\\"Quantity\\\":1,\\\"Color\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\"],\"SlotFilters\":[{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]}]}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"karen_kennedy\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.5270000100135803,-0.5120000243186951,0.546999990940094,-0.0355280339717865],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "DealerData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"DealerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"benji_coleman\",\"Recruited\":false,\"AssignedCustomerIDs\":[],\"ActiveContractGUIDs\":[],\"Cash\":0.0,\"OverflowItems\":{\"Items\":[\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\"],\"SlotFilters\":[{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]}]},\"HasBeenRecommended\":false}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"walter_cussler\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[-0.1370919942855835,-0.29545843601226809,-0.4415994882583618,-0.7176734805107117],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"jerry_montero\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.3400000035762787,0.0,0.6100000143051148,0.9440000057220459],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "DealerData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"DealerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"carteldealer\",\"Recruited\":false,\"AssignedCustomerIDs\":[],\"ActiveContractGUIDs\":[],\"Cash\":0.0,\"OverflowItems\":{\"Items\":[\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\"],\"SlotFilters\":[{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]}]},\"HasBeenRecommended\":false}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"anna_chesterfield\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[1.0,-0.8600000143051148,0.5099999904632568,0.7589335441589356],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"dan_samwell\"}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"chloe_bowers\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.44398877024650576,0.7921531200408936,0.24973881244659425,0.1690000593662262],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"eugene_buckley\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.6618354320526123,0.10985362529754639,0.1664646863937378,0.10216096043586731],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"sewergoblin\"}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"meg_cooley\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.7928280830383301,-0.036365389823913577,0.7211346626281738,-0.6643681526184082],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "SupplierData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"SupplierData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"salvador_moreno\",\"timeSinceMeetingStart\":-1,\"timeSinceLastMeetingEnd\":851,\"debt\":0.0,\"minsUntilDeadDropReady\":-1,\"deaddropItems\":[],\"debtReminderSent\":false}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"jen_heard\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "Inventory",
+                    "Contents": "{\"Items\":[\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"sewerkey\\\",\\\"Quantity\\\":1}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\"],\"SlotFilters\":[{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]}]}"
+                },
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.41100001335144045,-0.7860000133514404,1.0,-0.4815446138381958],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"oscar_holland\"}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"charles_rowland\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.550000011920929,0.23999999463558198,1.0,0.65205979347229],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"mick_lubbin\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "Relationship",
+                    "Contents": "{\"DataType\":\"RelationshipData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"RelationDelta\":2.0,\"Unlocked\":true,\"UnlockType\":1}"
+                },
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[-0.7300000190734863,0.8799999952316284,0.3700000047683716,-0.08235520124435425],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"cartelgoon\"}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"kathy_henderson\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "Relationship",
+                    "Contents": "{\"DataType\":\"RelationshipData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"RelationDelta\":2.0,\"Unlocked\":true,\"UnlockType\":1}"
+                },
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.550000011920929,0.27000001072883608,-0.6100000143051148,-0.8021265864372253],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"jack_knight\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.6573824882507324,0.8844335079193115,0.09767544269561768,0.7453888654708862],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"louis_fourier\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.9418721199035645,-0.9157676696777344,-0.30247628688812258,0.04230242967605591],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "SupplierData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"SupplierData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"shirley_watts\",\"timeSinceMeetingStart\":-1,\"timeSinceLastMeetingEnd\":851,\"debt\":0.0,\"minsUntilDeadDropReady\":-1,\"deaddropItems\":[],\"debtReminderSent\":false}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "DealerData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"DealerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"carteldealer\",\"Recruited\":false,\"AssignedCustomerIDs\":[],\"ActiveContractGUIDs\":[],\"Cash\":0.0,\"OverflowItems\":{\"Items\":[\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\"],\"SlotFilters\":[{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]}]},\"HasBeenRecommended\":false}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"melissa_wood\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[-0.2562216520309448,0.6726412773132324,0.42113086581230166,-0.9881661534309387],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"herbert_bleuball\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.8096444606781006,0.3889605700969696,0.2694868743419647,0.708579421043396],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"tobias_wentworth\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.1862882375717163,0.7633481025695801,0.16926825046539308,0.4084472358226776],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"hank_stevenson\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[-0.5758416652679443,0.5571880340576172,0.21460354328155518,-0.09401494264602661],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"mac_cooper\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[-0.5712406635284424,-0.38329994678497317,0.2680961787700653,-0.796015202999115],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"alison_knight\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[-0.6299999952316284,0.27000001072883608,1.0,0.534233808517456],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"kim_delaney\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.7300000190734863,-0.5699999928474426,0.8600000143051148,-0.6305105686187744],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"jeff_gilmore\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.75,-0.8399999737739563,-0.3100000023841858,0.8889999985694885],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "DealerData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"DealerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"brad_crosby\",\"Recruited\":false,\"AssignedCustomerIDs\":[],\"ActiveContractGUIDs\":[],\"Cash\":0.0,\"OverflowItems\":{\"Items\":[\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\",\"{\\\"DataType\\\":\\\"ItemData\\\",\\\"DataVersion\\\":0,\\\"GameVersion\\\":\\\"0.4.8f3\\\",\\\"ID\\\":\\\"\\\",\\\"Quantity\\\":0}\"],\"SlotFilters\":[{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]},{\"Type\":0,\"ItemIDs\":[],\"AllowedQualities\":[0,1,2,3,4]}]},\"HasBeenRecommended\":false}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"carl_bundy\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[-0.814988374710083,-0.23450887203216554,-0.5836479663848877,-0.7569569945335388],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"cartelgoon\"}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"geraldine_poon\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.10000000149011612,\"ProductAffinities\":[0.8840000033378601,0.6600000262260437,0.25999999046325686,1.0],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"jessi_waters\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "Relationship",
+                    "Contents": "{\"DataType\":\"RelationshipData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"RelationDelta\":2.0,\"Unlocked\":true,\"UnlockType\":1}"
+                },
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.4000000059604645,\"ProductAffinities\":[0.0,1.0,-0.27000001072883608,0.5488758087158203],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"george_greene\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.8999999761581421,0.3700000047683716,-0.15000000596046449,-0.36948683857917788],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"ming\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.609036922454834,-0.24902546405792237,-0.22300803661346436,0.41880911588668826],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"thomas_benzies\"}",
+            "AdditionalDatas": []
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"doris_lubbin\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.0,\"ProductAffinities\":[0.4608926475048065,0.15726983547210694,0.5780153274536133,0.7490000128746033],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"austin_steiner\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "Relationship",
+                    "Contents": "{\"DataType\":\"RelationshipData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"RelationDelta\":2.0,\"Unlocked\":true,\"UnlockType\":1}"
+                },
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"Dependence\":0.20000000298023225,\"ProductAffinities\":[0.7799999713897705,-0.6600000262260437,0.15000000596046449,0.39311251044273379],\"TimeSinceLastDealCompleted\":1000131,\"TimeSinceLastDealOffered\":1000131,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000131,\"TimeSinceInstantDealOffered\":1000131,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "SupplierData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f3",
+            "BaseData": "{\"DataType\":\"SupplierData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f3\",\"ID\":\"albert_hoover\",\"timeSinceMeetingStart\":-1,\"timeSinceLastMeetingEnd\":851,\"debt\":0.0,\"minsUntilDeadDropReady\":-1,\"deaddropItems\":[],\"debtReminderSent\":false}",
+            "AdditionalDatas": []
+        }
+    ]
+}

@@ -1,0 +1,19 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #eee; font-family: "Segoe UI", system-ui, Arial, sans-serif }
+#unity-container, #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; background: #000 }
+
+#loading { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; background: #000; transition: opacity .5s }
+#loading.done { opacity: 0; pointer-events: none }
+#logo { width: min(520px, 78vw); height: auto }
+#bar { width: min(380px, 66vw); height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .14); overflow: hidden }
+#bar-fill { width: 0; height: 100%; border-radius: 3px; background: #fff; transition: width .3s }
+#status { margin-top: -20px; font-size: 14px; color: #b9b3c0; font-variant-numeric: tabular-nums }
+#loading label { font-size: 14px; color: #b9b3c0 }
+#graphics { margin-left: 8px; padding: 6px 10px; font: inherit; color: #eee; background: #28232e; border: 1px solid #4a4352; border-radius: 6px }
+#graphics:focus-visible { outline: 2px solid #fff; outline-offset: 2px }
+#credit { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; font-size: 13px; font-weight: 300; color: #9a9a9a }
+#credit a { color: inherit; text-decoration: none }
+#credit a:hover, #credit a:focus-visible { color: #d0d0d0; text-decoration: underline; text-underline-offset: 3px }
+
+
+#unity-warning { position: fixed; left: 50%; top: 5%; z-index: 7; transform: translateX(-50%); background: #fff; color: #222; padding: 10px; display: none }
+@media (max-height: 440px) { #logo { max-height: 22vh } #loading { gap: 12px; padding-bottom: 40px } #status { margin-top: 0 } #credit { bottom: 10px } }

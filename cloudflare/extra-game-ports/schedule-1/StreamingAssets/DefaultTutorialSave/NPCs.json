@@ -1,0 +1,143 @@
+{
+    "DataType": "NPCCollectionData",
+    "DataVersion": 0,
+    "GameVersion": "0.4.8f9",
+    "NPCs": [
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f9",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f9\",\"ID\":\"pam_desert\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "Relationship",
+                    "Contents": "{\n    \"DataType\": \"RelationshipData\",\n    \"DataVersion\": 0,\n    \"GameVersion\": \"0.4.8f9\",\n    \"RelationDelta\": 2.0,\n    \"Unlocked\": false,\n    \"UnlockType\": 0\n}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f9",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f9\",\"ID\":\"jacob_desert\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "Relationship",
+                    "Contents": "{\n    \"DataType\": \"RelationshipData\",\n    \"DataVersion\": 0,\n    \"GameVersion\": \"0.4.8f9\",\n    \"RelationDelta\": 2.0,\n    \"Unlocked\": false,\n    \"UnlockType\": 0\n}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f9",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f9\",\"ID\":\"andy_desert\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "Relationship",
+                    "Contents": "{\n    \"DataType\": \"RelationshipData\",\n    \"DataVersion\": 0,\n    \"GameVersion\": \"0.4.8f9\",\n    \"RelationDelta\": 3.799999952316284,\n    \"Unlocked\": true,\n    \"UnlockType\": 1\n}"
+                },
+                {
+                    "Name": "MessageConversation",
+                    "Contents": "{\"DataType\":\"MSGConversationData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f9\",\"ConversationIndex\":1,\"Read\":false,\"MessageHistory\":[{\"ResolvableText\":{\"_template\":{\"Type\":1,\"Strings\":[\"Customer/deal_request\"],\"Ints\":[0]},\"_replacements\":[{\"Name\":\"Item\",\"Value\":{\"Type\":9,\"Strings\":[\"ogkush\"],\"Ints\":[2]}},{\"Name\":\"Price\",\"Value\":{\"Type\":10,\"Strings\":[],\"Ints\":[60,1]}}],\"_appends\":[]},\"Sender\":1,\"MessageID\":23810677,\"EndOfChain\":true,\"Text\":\"\"}],\"ActiveResponses\":[{\"ResolvableText\":{\"_template\":{\"Type\":2,\"Strings\":[],\"Ints\":[0]},\"_replacements\":[],\"_appends\":[]},\"Label\":\"ACCEPT_CONTRACT\",\"Text\":\"\"}],\"IsHidden\":false}"
+                },
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f9\",\"Dependence\":0.0,\"ProductAffinities\":[0.0,0.0,0.0],\"TimeSinceLastDealCompleted\":1002958,\"TimeSinceLastDealOffered\":0,\"OfferedDeals\":3,\"CompletedDeals\":0,\"IsContractOffered\":true,\"OfferedContract\":{\"Payment\":60.0,\"Products\":{\"entries\":[{\"ProductID\":\"ogkush\",\"Quality\":2,\"Quantity\":2}]},\"DeliveryLocationGUID\":\"36058621-8030-42d2-a0dc-dfb820e87266\",\"DeliveryWindow\":{\"IsEnabled\":true,\"WindowStartTime\":0,\"WindowEndTime\":0},\"Expires\":false,\"ExpiresAfter\":1,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":630},\"TimeSincePlayerApproached\":1,\"TimeSinceInstantDealOffered\":1,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f9",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f9\",\"ID\":\"uncle_nelson\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "Relationship",
+                    "Contents": "{\n    \"DataType\": \"RelationshipData\",\n    \"DataVersion\": 0,\n    \"GameVersion\": \"0.4.8f9\",\n    \"RelationDelta\": 2.0,\n    \"Unlocked\": false,\n    \"UnlockType\": 0\n}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f9",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f9\",\"ID\":\"\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "Relationship",
+                    "Contents": "{\n    \"DataType\": \"RelationshipData\",\n    \"DataVersion\": 0,\n    \"GameVersion\": \"0.4.8f9\",\n    \"RelationDelta\": 2.0,\n    \"Unlocked\": false,\n    \"UnlockType\": 0\n}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f9",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f9\",\"ID\":\"\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "Relationship",
+                    "Contents": "{\n    \"DataType\": \"RelationshipData\",\n    \"DataVersion\": 0,\n    \"GameVersion\": \"0.4.8f9\",\n    \"RelationDelta\": 2.0,\n    \"Unlocked\": false,\n    \"UnlockType\": 0\n}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f9",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f9\",\"ID\":\"chelsey_milson\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "Relationship",
+                    "Contents": "{\n    \"DataType\": \"RelationshipData\",\n    \"DataVersion\": 0,\n    \"GameVersion\": \"0.4.8f9\",\n    \"RelationDelta\": 2.0,\n    \"Unlocked\": false,\n    \"UnlockType\": 0\n}"
+                },
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f9\",\"Dependence\":0.0,\"ProductAffinities\":[0.4169999957084656,-0.7289999723434448,0.8799999952316284],\"TimeSinceLastDealCompleted\":1000001,\"TimeSinceLastDealOffered\":1000001,\"OfferedDeals\":0,\"CompletedDeals\":0,\"IsContractOffered\":false,\"OfferedContract\":{\"Payment\":0.0,\"Products\":{\"entries\":[]},\"DeliveryLocationGUID\":\"\",\"DeliveryWindow\":{\"IsEnabled\":false,\"WindowStartTime\":1200,\"WindowEndTime\":1800},\"Expires\":false,\"ExpiresAfter\":0,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":0},\"TimeSincePlayerApproached\":1000001,\"TimeSinceInstantDealOffered\":1000001,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f9",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f9\",\"ID\":\"joe_desert\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "Relationship",
+                    "Contents": "{\n    \"DataType\": \"RelationshipData\",\n    \"DataVersion\": 0,\n    \"GameVersion\": \"0.4.8f9\",\n    \"RelationDelta\": 2.700000047683716,\n    \"Unlocked\": true,\n    \"UnlockType\": 1\n}"
+                },
+                {
+                    "Name": "MessageConversation",
+                    "Contents": "{\"DataType\":\"MSGConversationData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f9\",\"ConversationIndex\":0,\"Read\":false,\"MessageHistory\":[{\"ResolvableText\":{\"_template\":{\"Type\":1,\"Strings\":[\"Customer/deal_request\"],\"Ints\":[1]},\"_replacements\":[{\"Name\":\"Item\",\"Value\":{\"Type\":9,\"Strings\":[\"ogkush\"],\"Ints\":[2]}},{\"Name\":\"Price\",\"Value\":{\"Type\":10,\"Strings\":[],\"Ints\":[120,1]}}],\"_appends\":[]},\"Sender\":1,\"MessageID\":943892843,\"EndOfChain\":true,\"Text\":\"\"}],\"ActiveResponses\":[{\"ResolvableText\":{\"_template\":{\"Type\":2,\"Strings\":[],\"Ints\":[0]},\"_replacements\":[],\"_appends\":[]},\"Label\":\"ACCEPT_CONTRACT\",\"Text\":\"\"}],\"IsHidden\":false}"
+                },
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f9\",\"Dependence\":0.0,\"ProductAffinities\":[0.0,0.0,0.0],\"TimeSinceLastDealCompleted\":1003439,\"TimeSinceLastDealOffered\":0,\"OfferedDeals\":3,\"CompletedDeals\":0,\"IsContractOffered\":true,\"OfferedContract\":{\"Payment\":120.0,\"Products\":{\"entries\":[{\"ProductID\":\"ogkush\",\"Quality\":2,\"Quantity\":2}]},\"DeliveryLocationGUID\":\"402dc84e-cf3b-4ce7-bfc9-9593cee3baf3\",\"DeliveryWindow\":{\"IsEnabled\":true,\"WindowStartTime\":0,\"WindowEndTime\":0},\"Expires\":false,\"ExpiresAfter\":1,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":630},\"TimeSincePlayerApproached\":1,\"TimeSinceInstantDealOffered\":1,\"HasBeenRecommended\":false}"
+                }
+            ]
+        },
+        {
+            "DataType": "NPCData",
+            "DataVersion": 0,
+            "GameVersion": "0.4.8f9",
+            "BaseData": "{\"DataType\":\"NPCData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f9\",\"ID\":\"doug_desert\"}",
+            "AdditionalDatas": [
+                {
+                    "Name": "Relationship",
+                    "Contents": "{\n    \"DataType\": \"RelationshipData\",\n    \"DataVersion\": 0,\n    \"GameVersion\": \"0.4.8f9\",\n    \"RelationDelta\": 4.199999809265137,\n    \"Unlocked\": true,\n    \"UnlockType\": 1\n}"
+                },
+                {
+                    "Name": "MessageConversation",
+                    "Contents": "{\"DataType\":\"MSGConversationData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f9\",\"ConversationIndex\":2,\"Read\":false,\"MessageHistory\":[{\"ResolvableText\":{\"_template\":{\"Type\":1,\"Strings\":[\"Customer/deal_request\"],\"Ints\":[4]},\"_replacements\":[{\"Name\":\"Item\",\"Value\":{\"Type\":9,\"Strings\":[\"ogkush\"],\"Ints\":[2]}},{\"Name\":\"Price\",\"Value\":{\"Type\":10,\"Strings\":[],\"Ints\":[90,1]}}],\"_appends\":[]},\"Sender\":1,\"MessageID\":1431516858,\"EndOfChain\":true,\"Text\":\"\"}],\"ActiveResponses\":[{\"ResolvableText\":{\"_template\":{\"Type\":2,\"Strings\":[],\"Ints\":[0]},\"_replacements\":[],\"_appends\":[]},\"Label\":\"ACCEPT_CONTRACT\",\"Text\":\"\"}],\"IsHidden\":false}"
+                },
+                {
+                    "Name": "CustomerData",
+                    "Contents": "{\"DataType\":\"CustomerData\",\"DataVersion\":0,\"GameVersion\":\"0.4.8f9\",\"Dependence\":0.0,\"ProductAffinities\":[0.0,0.0,0.0],\"TimeSinceLastDealCompleted\":1002958,\"TimeSinceLastDealOffered\":0,\"OfferedDeals\":3,\"CompletedDeals\":0,\"IsContractOffered\":true,\"OfferedContract\":{\"Payment\":90.0,\"Products\":{\"entries\":[{\"ProductID\":\"ogkush\",\"Quality\":2,\"Quantity\":2}]},\"DeliveryLocationGUID\":\"1d6f9ec9-d0a2-45a6-a38a-0e1eb4d15784\",\"DeliveryWindow\":{\"IsEnabled\":true,\"WindowStartTime\":0,\"WindowEndTime\":0},\"Expires\":false,\"ExpiresAfter\":1,\"PickupScheduleIndex\":0,\"IsCounterOffer\":false},\"OfferedContractTime\":{\"elapsedDays\":0,\"time\":630},\"TimeSincePlayerApproached\":1,\"TimeSinceInstantDealOffered\":1,\"HasBeenRecommended\":false}"
+                }
+            ]
+        }
+    ]
+}

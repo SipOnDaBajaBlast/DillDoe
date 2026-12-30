@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Schedule I</title>
+    <link rel="icon" type="image/png" href="TemplateData/favicon.png">
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <div id="unity-container">
+      <canvas id="unity-canvas" tabindex="-1"></canvas>
+    </div>
+    <div id="loading">
+      <img id="logo" src="TemplateData/logo.png" alt="Schedule I">
+      <div id="bar"><div id="bar-fill"></div></div>
+      <div id="status">Loading 0%</div>
+      <label>Graphics
+        <select id="graphics">
+          <option value="0">Auto (recommended)</option>
+          <option value="1">High</option>
+          <option value="2">Medium</option>
+          <option value="3">Low</option>
+          <option value="4">Lowest (Chromebooks)</option>
+        </select>
+      </label>
+      <div id="credit">made with love by <a href="https://noahstutoring.academy" target="_blank" rel="noopener">thugalicious</a> &lt;3</div>
+    </div>
+    <div id="unity-warning"></div>
+    <script src="TemplateData/net.js"></script>
+    <script>
+      window.addEventListener("beforeunload", function (e) {
+        if (document.pointerLockElement) { e.preventDefault(); e.returnValue = ""; }
+      });
+
+      (function () {
+        var d = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "playbackRate");
+        if (!d || !d.set) return;
+        Object.defineProperty(HTMLMediaElement.prototype, "playbackRate", {
+          configurable: true, enumerable: d.enumerable, get: d.get,
+          set: function (rate) { d.set.call(this, Math.min(16, Math.max(0.0625, rate))); }
+        });
+      })();
+
+      (function () {
+        var box = document.querySelector("#graphics");
+        try { box.value = localStorage.getItem("graphics") || "0"; } catch (e) {}
+        box.onchange = function () { try { localStorage.setItem("graphics", box.value); } catch (e) {} };
+      })();
+
+      var wentFullscreen = false;
+      document.querySelector("#unity-canvas").addEventListener("click", function () {
+        if (wentFullscreen || document.fullscreenElement || !document.documentElement.requestFullscreen) return;
+        wentFullscreen = true;
+        document.documentElement.requestFullscreen({ navigationUI: "hide" }).then(function () {
+          if (navigator.keyboard && navigator.keyboard.lock) return navigator.keyboard.lock(["Escape"]);
+        }).catch(function () {});
+      });
+
+      window.gameReady = function () { document.querySelector("#loading").classList.add("done"); };
+
+      (function () {
+        var draw = window.requestAnimationFrame.bind(window), waiting = [], ticker = null;
+        function flush(time) {
+          var list = waiting;
+          waiting = [];
+          list.forEach(function (callback) { callback(time || performance.now()); });
+        }
+        window.requestAnimationFrame = function (callback) {
+          if (waiting.push(callback) === 1 && !document.hidden) draw(flush);
+          return 0;
+        };
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden && !ticker) {
+            var code = URL.createObjectURL(new Blob(["setInterval(function () { postMessage(0); }, 100);"]));
+            ticker = new Worker(code);
+            ticker.onmessage = function () { if (document.hidden) flush(); };
+          } else if (!document.hidden && ticker) {
+            ticker.terminate();
+            ticker = null;
+            if (waiting.length) draw(flush);
+          }
+        });
+      })();
+
+      var canvas = document.querySelector("#unity-canvas");
+
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      var files = {"WebGL.data":{"size":665341228,"parts":["WebGL.data.00.gz","WebGL.data.01.gz","WebGL.data.02.gz","WebGL.data.03.gz","WebGL.data.04.gz","WebGL.data.05.gz","WebGL.data.06.gz","WebGL.data.07.gz","WebGL.data.08.gz","WebGL.data.09.gz","WebGL.data.10.gz","WebGL.data.11.gz","WebGL.data.12.gz","WebGL.data.13.gz","WebGL.data.14.gz","WebGL.data.15.gz","WebGL.data.16.gz","WebGL.data.17.gz","WebGL.data.18.gz","WebGL.data.19.gz","WebGL.data.20.gz","WebGL.data.21.gz","WebGL.data.22.gz","WebGL.data.23.gz","WebGL.data.24.gz","WebGL.data.25.gz","WebGL.data.26.gz","WebGL.data.27.gz","WebGL.data.28.gz","WebGL.data.29.gz","WebGL.data.30.gz","WebGL.data.31.gz","WebGL.data.32.gz","WebGL.data.33.gz","WebGL.data.34.gz","WebGL.data.35.gz","WebGL.data.36.gz"],"bytes":595779655,"each":18000000},"WebGL.wasm":{"size":77642954,"parts":["WebGL.wasm.00.gz","WebGL.wasm.01.gz","WebGL.wasm.02.gz","WebGL.wasm.03.gz","WebGL.wasm.04.gz"],"bytes":22227230,"each":18000000},"version":"382fd9629149"};
+      var loaderUrl = buildUrl + "/WebGL.loader.js";
+      var config = {
+        arguments: [],
+        frameworkUrl: buildUrl + "/WebGL.framework.js",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "TVGS",
+        productName: "Schedule I",
+        productVersion: "0.4.9f5 Alternate",
+        showBanner: unityShowBanner,
+      };
+
+
+      config.autoSyncPersistentDataPath = true;
+
+      config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, Math.max(1, 1200 / window.innerHeight));
+
+      function showProgress(amount, text) {
+        document.querySelector("#bar-fill").style.width = Math.round(100 * amount) + "%";
+        document.querySelector("#status").textContent = text;
+      }
+
+      var stalled = false;
+      var loaded = 0, total = files["WebGL.data"].bytes + files["WebGL.wasm"].bytes, queue = [];
+      var shelf = null;
+      async function openShelf() {
+        try {
+          var top = await navigator.storage.getDirectory();
+          for await (var name of top.keys()) {
+            if (name !== files.version) await top.removeEntry(name, { recursive: true }).catch(function () {});
+          }
+          var place = await navigator.storage.estimate();
+          var folder = await top.getDirectoryHandle(files.version, { create: true }), full = false;
+          for await (var part of folder.keys()) full = true;
+          if (full || place.quota - place.usage > files["WebGL.data"].size * 1.2) shelf = folder;
+        } catch (error) { shelf = null; }
+      }
+      async function fromShelf(name, size) {
+        if (!shelf) return null;
+        try {
+          var file = await (await shelf.getFileHandle(name)).getFile();
+          return file.size === size ? file : null;
+        } catch (error) { return null; }
+      }
+      async function getPart(url, name, size, bytes) {
+        var kept = await fromShelf(name, size);
+        if (kept) {
+          loaded += bytes;
+          showProgress(0.85 * loaded / total, "Loading " + Math.round(100 * loaded / total) + "%");
+          return kept;
+        }
+        for (var attempt = 0; ; attempt++) {
+          var got = 0, stop = new AbortController(), timer;
+          var alive = function () { clearTimeout(timer); timer = setTimeout(function () { stalled = true; stop.abort(); }, 10000); };
+          alive();
+          try {
+            var response = await fetch(url, { signal: stop.signal, cache: stalled || shelf ? "no-store" : "default" });
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            var count = new TransformStream({ transform: function (chunk, out) {
+              alive();
+              got += chunk.length; loaded += chunk.length;
+              showProgress(0.85 * loaded / total, "Loading " + Math.round(100 * loaded / total) + "%");
+              out.enqueue(chunk);
+            } });
+            var packed = await new Response(response.body.pipeThrough(count)).blob();
+            clearTimeout(timer);
+            var unpack = function () { return packed.stream().pipeThrough(new DecompressionStream("gzip")); };
+            if (!shelf) return await new Response(unpack()).blob();
+            var out;
+            try {
+              out = await (await shelf.getFileHandle(name, { create: true })).createWritable();
+            } catch (error) {
+              shelf = null;
+              return await new Response(unpack()).blob();
+            }
+            try {
+              await unpack().pipeTo(out);
+            } catch (error) {
+              shelf = null;
+              return await new Response(unpack()).blob();
+            }
+            kept = await fromShelf(name, size);
+            if (!kept) throw new Error(name + " is incomplete");
+            return kept;
+          } catch (error) {
+            loaded -= got;
+            stop.abort();
+            if (attempt === 3) throw error;
+            await new Promise(function (done) { setTimeout(done, 1000 * (attempt + 1)); });
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+      }
+
+      var BLOCK = 1 << 19, blocks = new Map();
+      function readNow(start, size) {
+        var url = URL.createObjectURL(new Blob(["-", config.dataFile.slice(start, start + size)])), request = new XMLHttpRequest();
+        try {
+          request.open("GET", url, false);
+          request.overrideMimeType("text/plain; charset=x-user-defined");
+          request.send();
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+        var text = request.responseText, bytes = new Uint8Array(size);
+        if (text.length !== size + 1) throw new Error("Could not read the game's files");
+        for (var i = 0; i < size; i++) bytes[i] = text.charCodeAt(i + 1);
+        return bytes;
+      }
+      config.readDisk = function (target, offset, start, size) {
+        while (size > 0) {
+          var number = Math.floor(start / BLOCK), block = blocks.get(number);
+          if (block) blocks.delete(number); else block = readNow(number * BLOCK, Math.min(BLOCK, config.dataSize - number * BLOCK));
+          blocks.set(number, block);
+          if (blocks.size > 8) blocks.delete(blocks.keys().next().value);
+          var from = start - number * BLOCK, count = Math.min(size, block.length - from);
+          target.set(block.subarray(from, from + count), offset);
+          offset += count; start += count; size -= count;
+        }
+      };
+
+      async function getFiles() {
+        await openShelf();
+        var pieces = {};
+        ["WebGL.data", "WebGL.wasm"].forEach(function (name) {
+          pieces[name] = [];
+          files[name].parts.forEach(function (part, i) { queue.push([name, i, part]); });
+        });
+        async function work() {
+          for (var next; (next = queue.shift());) {
+            var file = files[next[0]];
+            pieces[next[0]][next[1]] = await getPart(buildUrl + "/" + next[2], next[2].replace(".gz", ""), Math.min(file.each, file.size - next[1] * file.each), file.bytes / file.parts.length);
+          }
+        }
+        await Promise.all([work(), work(), work(), work()]);
+        function join(name, type) {
+          var file = new Blob(pieces[name], { type: type });
+          if (file.size !== files[name].size) throw new Error(name + " is incomplete");
+          return file;
+        }
+        config.dataFile = join("WebGL.data", "application/octet-stream");
+        config.dataSize = config.dataFile.size;
+        config.dataHead = new Uint8Array(await config.dataFile.slice(0, 65536).arrayBuffer());
+        config.dataUrl = "none";
+        config.codeUrl = URL.createObjectURL(join("WebGL.wasm", "application/wasm"));
+      }
+      config.cacheControl = function () { return "no-store"; };
+
+      if ((navigator.deviceMemory || 8) <= 4 && window.OfflineAudioContext) {
+        var decoder = new OfflineAudioContext(1, 1, 24000), decode = decoder.decodeAudioData.bind(decoder);
+        AudioContext.prototype.decodeAudioData = function (data, done, failed) {
+          return decode(data).then(function (sound) {
+            var ears = sound.numberOfChannels;
+            if (ears > 1) {
+              var one = new AudioBuffer({ length: sound.length, numberOfChannels: 1, sampleRate: sound.sampleRate }), sum = one.getChannelData(0);
+              for (var e = 0; e < ears; e++) {
+                var ear = sound.getChannelData(e);
+                for (var i = 0; i < sum.length; i++) sum[i] += ear[i] / ears;
+              }
+              sound = one;
+            }
+            if (done) done(sound);
+            return sound;
+          }, function (error) {
+            if (failed) failed(error); else throw error;
+          });
+        };
+      }
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+
+          showProgress(0.85 + 0.15 * progress, "Starting the game");
+              }).then((unityInstance) => {
+                window.unityInstance = unityInstance;
+                URL.revokeObjectURL(config.codeUrl);
+                setTimeout(window.gameReady, 60000);
+                window.addEventListener("beforeunload", (e) => e.preventDefault());
+              }).catch((message) => {
+                alert(message);
+              });
+            };
+
+      if (!window.DecompressionStream) {
+        showProgress(0, "Please update your browser to play");
+      } else {
+        getFiles().then(function () { document.body.appendChild(script); }, function () {
+          showProgress(0, "Could not load the game. Check your connection and refresh.");
+        });
+      }
+
+    </script>
+  </body>
+</html>
