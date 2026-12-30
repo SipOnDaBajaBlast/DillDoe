@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+    <title>A Short Hike</title>
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <!-- RipKit WebGL template: full-window canvas, a plain loading bar, and a render-resolution cap for
+         high-DPI screens (a 2x laptop screen otherwise renders 4x the pixels). Change MAX_DPR to taste. -->
+    <div id="unity-container">
+      <canvas id="unity-canvas" tabindex="-1"></canvas>
+      <div id="unity-loading-bar">
+        <div id="unity-title">A Short Hike</div>
+        <div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div>
+        <div id="unity-credit">Ported by Larpman · <a href="https://wasm.rip" target="_blank">wasm.rip</a></div>
+      </div>
+      <div id="unity-warning"> </div>
+    </div>
+    <script id="split-files">
+      // Files over 19 MB are stored as .part1, .part2, ... and joined here while they download (made by split_web.py).
+      (function () {
+        var SPLIT = {"Build/AShortHike-Web.data.unityweb": {"parts": 2, "size": 28236590, "hash": "61b2ba1844114064", "gzip": true}};
+        var files = {}, realFetch = window.fetch.bind(window);
+        Object.keys(SPLIT).forEach(function (k) { files[new URL(k, document.baseURI).href] = SPLIT[k]; });
+        window.fetch = async function (req, opts) {
+          var url = new URL(typeof req === 'string' ? req : req.url || req, document.baseURI).href, f = files[url];
+          if (!f) return realFetch(req, opts);
+          var etag = '"' + f.hash + '"', res;
+          var named = function (r) { Object.defineProperty(r, 'url', { value: url }); return r; }; // Unity's cache files it under this
+          // the browser already holds this exact version: no download needed
+          if (opts && opts.headers && new Headers(opts.headers).get('If-None-Match') === etag) return named(new Response(null, { status: 304 }));
+          var parts = await Promise.all(Array.from({ length: f.parts }, async function (_, i) {
+            var name = url + '.part' + (i + 1), r = await realFetch(name + '?v=' + f.hash);
+            if (!r.ok) throw new Error('Could not download ' + name + ' (' + r.status + ')');
+            return r;
+          }));
+          var i = 0, reader = parts[0].body.getReader();
+          var body = new ReadableStream({
+            async pull(c) {
+              for (;;) {
+                var x = await reader.read();
+                if (!x.done) return c.enqueue(x.value);
+                if (++i === parts.length) return c.close();
+                reader = parts[i].body.getReader();
+              }
+            }
+          });
+          var headers = { 'Content-Length': f.size, 'ETag': etag, 'Content-Type': 'application/octet-stream' };
+          if (f.gzip && window.DecompressionStream) { // otherwise Unity's loader unpacks it itself
+            body = body.pipeThrough(new DecompressionStream('gzip'));
+            headers['Content-Encoding'] = 'gzip';
+          }
+          return named(new Response(body, { headers: headers }));
+        };
+      })();
+    </script>
+    <script>
+      var MAX_DPR = 1.25;
+      var container = document.querySelector("#unity-container");
+      var canvas = document.querySelector("#unity-canvas");
+      var loadingBar = document.querySelector("#unity-loading-bar");
+      var progressBarFull = document.querySelector("#unity-progress-bar-full");
+      var warningBanner = document.querySelector("#unity-warning");
+
+      // Shows a temporary message banner/ribbon for a few seconds, or a permanent error message on top of the
+      // canvas if type=='error'.
+      function unityShowBanner(msg, type) {
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/AShortHike-Web.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/AShortHike-Web.data.unityweb",
+        frameworkUrl: buildUrl + "/AShortHike-Web.framework.js.unityweb",
+        codeUrl: buildUrl + "/AShortHike-Web.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "adamgryu",
+        productName: "A Short Hike",
+        productVersion: "1.10.2",
+        showBanner: unityShowBanner,
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, MAX_DPR),
+      };
+      config.autoSyncPersistentDataPath = true; // saves go to IndexedDB on every file write
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          progressBarFull.style.width = 100 * progress + "%";
+        }).then((unityInstance) => {
+          loadingBar.style.display = "none";
+          window.unityInstance = unityInstance;
+          // save when the tab is hidden or closed, and ask the browser not to clear the saves (Firefox would show a prompt, so not there)
+          document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') unityInstance.SendMessage('HikeWeb', 'OnPageHidden'); });
+          if (navigator.storage && navigator.storage.persist && !/Firefox/.test(navigator.userAgent)) navigator.storage.persist();
+        }).catch((message) => {
+          alert(message);
+        });
+      };
+
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>

@@ -13,3 +13,6 @@ cloudflare/extra-game-ports/megabonk/*.part binary
 cloudflare/extra-game-ports/megabonk/game/** binary
 cloudflare/extra-game-ports/minecraft-rust/fs/** binary
 cloudflare/extra-game-ports/minecraft-rust/pkg/** binary
+cloudflare/extra-game-ports/a-short-hike/Build/** binary
+cloudflare/extra-game-ports/a-short-hike/StreamingAssets/** binary
+cloudflare/extra-game-ports/five-nights-at-warios/game.html.part[0-9]* binary

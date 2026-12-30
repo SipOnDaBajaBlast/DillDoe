@@ -1,0 +1,14 @@
+{
+ "size": 31935328,
+ "version": "65d71d451b2df124",
+ "parts": [
+  {
+   "url": "game.html.part1",
+   "size": 19000000
+  },
+  {
+   "url": "game.html.part2",
+   "size": 12935328
+  }
+ ]
+}

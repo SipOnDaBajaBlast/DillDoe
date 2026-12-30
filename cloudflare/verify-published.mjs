@@ -93,6 +93,28 @@ for(const name of report.extraPorts.names??[]){
   if(archive.headers.get('cross-origin-embedder-policy')!=='require-corp'||archive.headers.get('access-control-allow-origin')!=='*')throw new Error('Minecraft Rust boot archive isolation headers are missing');
   checked++;
  }
+ if(name==='a-short-hike'){
+  // The 28 MB Unity data file is gzip data split over two plain part files; the page joins and unzips them itself.
+  const part=await fetch(report.extraPorts.origin+'/ports/a-short-hike/Build/AShortHike-Web.data.unityweb.part1?publish-check='+expected,{method:'HEAD',signal:AbortSignal.timeout(30000)});
+  if(!part.ok)throw new Error('A Short Hike data part check failed: HTTP '+part.status);
+  if(part.headers.get('content-encoding'))throw new Error('A Short Hike data part is sent with Content-Encoding: '+part.headers.get('content-encoding'));
+  if(part.headers.get('cross-origin-embedder-policy')!=='require-corp'||part.headers.get('access-control-allow-origin')!=='*')throw new Error('A Short Hike data part isolation headers are missing');
+  checked++;
+ }
+ if(name==='five-nights-at-warios'){
+  // The converted game is one 32 MB HTML file split into two parts; both must arrive raw so the loader can join them.
+  const manifest=await fetch(report.extraPorts.origin+'/ports/five-nights-at-warios/game.html.parts.json?publish-check='+expected,{signal:AbortSignal.timeout(30000)});
+  if(!manifest.ok)throw new Error('Five Nights at Wario\'s part list check failed: HTTP '+manifest.status);
+  const list=await manifest.json();
+  if(!Array.isArray(list.parts)||list.parts.length!==2)throw new Error('Five Nights at Wario\'s part list is incomplete');
+  for(const item of list.parts){
+   const part=await fetch(report.extraPorts.origin+'/ports/five-nights-at-warios/'+item.url+'?publish-check='+expected,{method:'HEAD',signal:AbortSignal.timeout(30000)});
+   if(!part.ok)throw new Error('Five Nights at Wario\'s part check failed: '+item.url+' HTTP '+part.status);
+   if(part.headers.get('content-encoding'))throw new Error('Five Nights at Wario\'s part is sent with Content-Encoding: '+part.headers.get('content-encoding'));
+   if(part.headers.get('cross-origin-embedder-policy')!=='require-corp'||part.headers.get('access-control-allow-origin')!=='*')throw new Error('Five Nights at Wario\'s part isolation headers are missing');
+   checked++;
+  }
+ }
 }
 const haloManifest=await fetch(origin+'/ports/halo-mobile/local-maps.json',{signal:AbortSignal.timeout(15000)});
 if(!haloManifest.ok||!(await haloManifest.json()).files?.some(file=>file.name==='ui.map'))throw new Error('Halo streamed map manifest check failed');
