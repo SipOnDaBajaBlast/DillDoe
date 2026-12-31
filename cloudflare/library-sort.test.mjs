@@ -57,12 +57,12 @@ function makeElement(tag, attrs = {}, className = '') {
   };
 }
 
-function runLibrary(cards) {
+function runLibrary(cards, popular) {
   const grid = makeElement('div', { id: 'gamesGrid' }, 'games-grid');
   const sortSelect = makeElement('select', { id: 'sortSelect' });
   sortSelect.value = 'popular';
-  for (const { title, added, notGame } of cards) {
-    const attrs = notGame ? { 'data-not-game': 'true' } : { 'data-category': 'Action', ...(added ? { 'data-added': added } : {}) };
+  for (const { title, added, notGame, slug } of cards) {
+    const attrs = notGame ? { 'data-not-game': 'true' } : { 'data-category': 'Action', ...(added ? { 'data-added': added } : {}), ...(slug ? { href: 'games/' + slug + '.html' } : {}) };
     const card = makeElement('a', attrs, 'game-card');
     const titleNode = makeElement('div', {}, 'game-title');
     titleNode.textContent = title;
@@ -82,7 +82,7 @@ function runLibrary(cards) {
     document,
     window: { matchMedia: () => ({ matches: false }), location: { search: '' } },
     localStorage: { getItem: () => null, setItem() {} },
-    fetch: () => Promise.resolve({ ok: false }),
+    fetch: () => Promise.resolve(popular ? { ok: true, json: () => Promise.resolve({ games: popular }) } : { ok: false }),
     URLSearchParams,
     console,
   };
@@ -105,4 +105,30 @@ test('cards without an added date sort after dated cards in Newest and Oldest', 
   ]);
   assert.deepEqual(order('newest'), ['Request', 'Newest', 'Middle', 'Older', 'Undated']);
   assert.deepEqual(order('oldest'), ['Request', 'Older', 'Middle', 'Newest', 'Undated']);
+});
+
+test('Most popular pins Project Sekai first and puts Clash Royale, Minecraft Rust and Pixel Gun 3D at the start of the second row', async () => {
+  const { order } = runLibrary([
+    { title: 'Request', notGame: true },
+    { title: 'Other One', slug: 'OtherOne' },
+    { title: 'Pixel Gun 3D', slug: 'PixelGun3D' },
+    { title: 'Project Sekai', slug: 'ProjectSekai' },
+    { title: 'Clash Royale', slug: 'ClashRoyale' },
+    { title: 'Top A', slug: 'TopA' },
+    { title: 'Minecraft Rust Edition', slug: 'MinecraftRust' },
+    { title: 'Top B', slug: 'TopB' },
+    { title: 'Low One', slug: 'LowOne' },
+  ], {
+    TopA: { players: 50, seconds: 100 },
+    TopB: { players: 40, seconds: 100 },
+    OtherOne: { players: 30, seconds: 100 },
+    ClashRoyale: { players: 6, seconds: 9000 },
+    MinecraftRust: { players: 1, seconds: 100 },
+    PixelGun3D: { players: 24, seconds: 21000 },
+    ProjectSekai: { players: 4, seconds: 20 },
+    LowOne: { players: 2, seconds: 10 },
+  });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  // One column each on a four-column desktop grid: Request, Project Sekai, Top A, Top B | Clash Royale, Minecraft Rust, Pixel Gun 3D, Other One.
+  assert.deepEqual(order('popular'), ['Request', 'Project Sekai', 'Top A', 'Top B', 'Clash Royale', 'Minecraft Rust Edition', 'Pixel Gun 3D', 'Other One', 'Low One']);
 });

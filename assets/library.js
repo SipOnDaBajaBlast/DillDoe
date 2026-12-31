@@ -14,7 +14,11 @@
   var libraryHeading = document.getElementById('libraryHeading');
   var genreList = document.getElementById('genreFilters');
   var SORT_KEY = 'dilldoe-library-sort';
-  var PIN_TOP = new Set(['ProjectSekai']);
+  /* Most popular snaps these slugs to the top of the grid in this order. */
+  var PIN_TOP = ['ProjectSekai'];
+  /* These featured slugs sit right below the pinned games and the top two games by play count, so on a four-column desktop grid they open the second row. */
+  var FEATURED_TOP = ['ClashRoyale', 'MinecraftRust', 'PixelGun3D'];
+  var FEATURED_AFTER = 2;
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var cards = Array.prototype.slice.call(grid.querySelectorAll('.game-card'));
@@ -214,8 +218,15 @@
         .map(function (entry) { return entry.card; });
     }
     if (mode === 'popular') {
-      games = games.filter(function (card) { return PIN_TOP.has(cardSlug(card)); })
-        .concat(games.filter(function (card) { return !PIN_TOP.has(cardSlug(card)); }));
+      var pick = function (slugs) {
+        return slugs.map(function (slug) {
+          return games.find(function (card) { return cardSlug(card) === slug; });
+        }).filter(Boolean);
+      };
+      var isPinned = function (card) { return PIN_TOP.indexOf(cardSlug(card)) !== -1; };
+      var isFeatured = function (card) { return FEATURED_TOP.indexOf(cardSlug(card)) !== -1; };
+      var rest = games.filter(function (card) { return !isPinned(card) && !isFeatured(card); });
+      games = pick(PIN_TOP).concat(rest.slice(0, FEATURED_AFTER), pick(FEATURED_TOP), rest.slice(FEATURED_AFTER));
     }
     var fragment = document.createDocumentFragment();
     fixed.concat(games).forEach(function (card) { fragment.appendChild(card); });
