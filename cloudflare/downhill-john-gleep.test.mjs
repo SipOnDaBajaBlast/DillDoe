@@ -162,13 +162,18 @@ test('the live check proves John Gleep parts arrive raw with isolation headers',
   assert.match(verify, /John Gleep part isolation headers are missing/);
 });
 
-test('the live check proves the removed Rocket routes redirect to the library', () => {
+test('the live check proves the removed Rocket routes redirect to the library on every origin', () => {
   const verify = text('cloudflare/verify-published.mjs');
   assert.match(verify, /\?removed-check='\+expected/);
   assert.match(verify, /Removed game route still answers/);
-  assert.match(verify, /'\/games\/RocketLeague\.html'/);
-  assert.match(verify, /'\/game\/RocketSoccerDerby'/);
-  assert.match(verify, /removedExtraRoutes=\['\/ports\/rocket-league'/);
+  // The check routes come from the same module the build uses, so a future removal cannot drift from its guard.
+  assert.match(verify, /await import\('\.\/lib\/removed-games\.mjs'\)/);
+  assert.match(verify, /const removedMainRoutes=rulePaths\(removedMainRedirects,removedMainPages\)/);
+  assert.match(verify, /const removedPortRoutes=rulePaths\(removedRemoteRedirects,/);
+  assert.match(verify, /checkRemovedRoute\(origin,route\)/);
+  assert.match(verify, /checkRemovedRoute\(report\.extraPorts\.origin,route\)/);
+  assert.match(verify, /checkRemovedRoute\(dataOrigin,route\)/);
+  assert.match(verify, /Removed game redirect target is not available/);
   assert.match(verify, /target\.origin\+target\.pathname===libraryUrl/);
   assert.match(verify, /data-removed-game/);
 });

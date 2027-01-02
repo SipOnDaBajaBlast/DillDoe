@@ -139,11 +139,19 @@ for(const name of report.extraPorts.names??[]){
  }
 }
 // The removed Rocket games must not open from old bookmarks. Pages keeps removed files in its edge cache for up to
-// a week, so the deployment puts a redirect page back at each old URL and _redirects rules on the rest. Each route
-// is checked plain (what an old bookmark requests, which may still meet the edge cache) and with a fresh query.
-const removedMainRoutes=['/games/RocketLeague','/games/RocketLeague.html','/games/RocketLeague-play','/games/RocketLeague-play.html','/games/RocketSoccerDerby','/games/RocketSoccerDerby.html','/games/RocketSoccerDerby-play','/games/RocketSoccerDerby-play.html','/game/RocketLeague','/game/RocketLeague.html','/game/RocketSoccerDerby','/game/RocketSoccerDerby.html','/ports/rocket-soccer-derby','/ports/rocket-soccer-derby/','/ports/rocket-soccer-derby/index.html','/ports/rocket-soccer-derby/game.html.part0001','/ports/rocket-soccer-derby/game.html.part0002'];
-const removedExtraRoutes=['/ports/rocket-league','/ports/rocket-league/','/ports/rocket-league/index.html'];
+// a week, so the deployment puts a redirect page back at each old URL and _redirects rules on the rest. Routes come
+// from the same removed-games module the build uses. Each route is checked plain (what an old bookmark requests,
+// which may still meet the edge cache) and with a fresh query, on every origin that served the old games.
+const {removedMainRedirects,removedRemoteRedirects,removedMainPages,removedExtraPages}=await import('./lib/removed-games.mjs');
 const libraryUrl=origin+'/games';
+const library=await fetch(libraryUrl,{signal:AbortSignal.timeout(30000)});
+await library.body?.cancel().catch(()=>{});
+if(!library.ok)throw new Error('Removed game redirect target is not available: '+libraryUrl+' HTTP '+library.status);
+checked++;
+// Wildcard rules are sampled by the cached files below; every static rule source and cached file path is requested.
+const rulePaths=(redirects,pages)=>[...new Set([...redirects.map(rule=>rule.split(' ')[0]).filter(source=>!source.includes('*')),...pages.map(page=>'/'+page)])];
+const removedMainRoutes=rulePaths(removedMainRedirects,removedMainPages);
+const removedPortRoutes=rulePaths(removedRemoteRedirects,[...removedExtraPages,...removedMainPages.filter(page=>page.startsWith('ports/'))]);
 async function checkRemovedRoute(base,route){
  for(const query of ['','?removed-check='+expected]){
   const response=await fetch(base+route+query,{redirect:'manual',signal:AbortSignal.timeout(30000)});
@@ -161,7 +169,10 @@ async function checkRemovedRoute(base,route){
  }
 }
 for(const route of removedMainRoutes)await checkRemovedRoute(origin,route);
-for(const route of removedExtraRoutes)await checkRemovedRoute(report.extraPorts.origin,route);
+for(const route of removedPortRoutes){
+ await checkRemovedRoute(report.extraPorts.origin,route);
+ await checkRemovedRoute(dataOrigin,route);
+}
 const haloManifest=await fetch(origin+'/ports/halo-mobile/local-maps.json',{signal:AbortSignal.timeout(15000)});
 if(!haloManifest.ok||!(await haloManifest.json()).files?.some(file=>file.name==='ui.map'))throw new Error('Halo streamed map manifest check failed');
 let haloReady=false;
