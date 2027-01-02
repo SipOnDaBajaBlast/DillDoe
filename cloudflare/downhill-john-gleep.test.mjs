@@ -162,6 +162,15 @@ test('the live check proves John Gleep parts arrive raw with isolation headers',
   assert.match(verify, /John Gleep part isolation headers are missing/);
 });
 
+test('the live check proves the removed Rocket routes stay gone at the origin', () => {
+  const verify = text('cloudflare/verify-published.mjs');
+  assert.match(verify, /\?removed-check='\+expected/);
+  assert.match(verify, /Removed game route still answers/);
+  assert.match(verify, /'\/games\/RocketLeague\.html'/);
+  assert.match(verify, /'\/game\/RocketSoccerDerby'/);
+  assert.match(verify, /Removed hand-built game port still answers: rocket-league/);
+});
+
 test('Rocket League and Rocket Soccer Derby are gone from the site', () => {
   const library = text('games.html');
   const guides = text('vercel/game-guides.mjs');

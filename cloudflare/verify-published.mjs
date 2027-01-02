@@ -138,6 +138,18 @@ for(const name of report.extraPorts.names??[]){
   }
  }
 }
+// The removed Rocket games must stay gone from the origin. A cache-busting query steps around any copy a CDN edge
+// still holds, so this checks the deployment itself and fails if a removed route comes back.
+for(const path of ['/games/RocketLeague','/games/RocketLeague.html','/games/RocketLeague-play','/games/RocketSoccerDerby','/games/RocketSoccerDerby.html','/games/RocketSoccerDerby-play','/game/RocketLeague','/game/RocketLeague.html','/game/RocketSoccerDerby','/game/RocketSoccerDerby.html','/ports/rocket-soccer-derby/']){
+ const gone=await fetch(origin+path+'?removed-check='+expected,{redirect:'follow',signal:AbortSignal.timeout(30000)});
+ await gone.body?.cancel().catch(()=>{});
+ if(gone.status!==404)throw new Error('Removed game route still answers: '+path+' HTTP '+gone.status);
+ checked++;
+}
+const gonePort=await fetch(report.extraPorts.origin+'/ports/rocket-league/?removed-check='+expected,{redirect:'follow',signal:AbortSignal.timeout(30000)});
+await gonePort.body?.cancel().catch(()=>{});
+if(gonePort.status!==404)throw new Error('Removed hand-built game port still answers: rocket-league HTTP '+gonePort.status);
+checked++;
 const haloManifest=await fetch(origin+'/ports/halo-mobile/local-maps.json',{signal:AbortSignal.timeout(15000)});
 if(!haloManifest.ok||!(await haloManifest.json()).files?.some(file=>file.name==='ui.map'))throw new Error('Halo streamed map manifest check failed');
 let haloReady=false;
