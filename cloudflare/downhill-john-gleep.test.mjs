@@ -169,6 +169,7 @@ test('the live check proves the removed Rocket routes redirect to the library', 
   assert.match(verify, /'\/games\/RocketLeague\.html'/);
   assert.match(verify, /'\/game\/RocketSoccerDerby'/);
   assert.match(verify, /removedExtraRoutes=\['\/ports\/rocket-league'/);
+  assert.match(verify, /target\.origin\+target\.pathname===libraryUrl/);
   assert.match(verify, /data-removed-game/);
 });
 

@@ -148,7 +148,9 @@ async function checkRemovedRoute(base,route){
  for(const query of ['','?removed-check='+expected]){
   const response=await fetch(base+route+query,{redirect:'manual',signal:AbortSignal.timeout(30000)});
   const location=response.headers.get('location')||'';
-  const redirected=response.status===301&&location&&new URL(location,base).href===libraryUrl;
+  // Pages keeps a request's query string on the redirect, so compare the origin and path only.
+  const target=new URL(location,base);
+  const redirected=response.status===301&&location&&target.origin+target.pathname===libraryUrl;
   let page=false;
   if(!redirected&&response.status===200){const body=await response.text();page=body.includes('data-removed-game')&&body.includes(libraryUrl);}
   if(!redirected&&!page){
