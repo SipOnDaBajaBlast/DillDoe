@@ -126,6 +126,17 @@ for(const name of report.extraPorts.names??[]){
    checked++;
   }
  }
+ if(name==='john-gleep'){
+  // John Gleep ships its game pack and WebAssembly as gzip part files without a .gz suffix; its page inflates them
+  // itself, so the host must send the parts raw and keep the isolation headers on them too.
+  for(const file of ['index.pck.part-0100','index.wasm.part-0000']){
+   const part=await fetch(report.extraPorts.origin+'/ports/john-gleep/'+file+'?publish-check='+expected,{method:'HEAD',signal:AbortSignal.timeout(30000)});
+   if(!part.ok)throw new Error('John Gleep game part check failed: '+file+' HTTP '+part.status);
+   if(part.headers.get('content-encoding'))throw new Error('John Gleep part is sent with Content-Encoding: '+part.headers.get('content-encoding'));
+   if(part.headers.get('cross-origin-embedder-policy')!=='require-corp'||part.headers.get('access-control-allow-origin')!=='*')throw new Error('John Gleep part isolation headers are missing: '+file);
+   checked++;
+  }
+ }
 }
 const haloManifest=await fetch(origin+'/ports/halo-mobile/local-maps.json',{signal:AbortSignal.timeout(15000)});
 if(!haloManifest.ok||!(await haloManifest.json()).files?.some(file=>file.name==='ui.map'))throw new Error('Halo streamed map manifest check failed');

@@ -37,7 +37,7 @@
       const stub = '<script>window.ytgame={game:{loadData:function(){return Promise.resolve("")},saveData:function(){return Promise.resolve()},firstFrameReady:function(){},gameReady:function(){}},health:{logError:function(){}},system:{isAudioEnabled:function(){return true},onAudioEnabledChange:function(){},onPause:function(){},onResume:function(){},getLanguage:function(){return Promise.resolve("en")}},engagement:{sendScore:function(){}}};</script>';
       html = /<head\b[^>]*>/i.test(html) ? html.replace(/<head\b[^>]*>/i, match => match + stub) : stub + html;
     }
-    // Packed single-file games (Rocket Soccer Derby) write their real document
+    // Packed single-file games write their real document
     // with document.write("…") inside a script. Inserting a <base> tag there puts
     // unescaped quotes inside that script string and breaks the whole game.
     // Those games load every file from blob URLs, so they do not need a base.

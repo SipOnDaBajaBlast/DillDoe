@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>JOHN GLEEP</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #000000;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<style>
+#status { background: #000 url(index.icon.png) no-repeat center 44% / 200px; }
+#status-progress { bottom: 12%; width: 30%; height: 10px; appearance: none; border: 2px solid #13a374; border-radius: 6px; background: #001410; }
+#status-progress::-webkit-progress-bar { background: #001410; border-radius: 4px; }
+#status-progress::-webkit-progress-value { background: #3dffc0; border-radius: 4px; }
+#status-progress::-moz-progress-bar { background: #3dffc0; border-radius: 4px; }
+</style>
+<script>navigator.storage?.persist?.();</script>
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--false fullsize--true use-filter--false" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":885310972,"index.wasm":1509558},"focusCanvas":true,"gdextensionLibs":["libjohn_physics.web.template_release.wasm32.wasm"],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+const packBlockSize = 262144;
+const packBlockLimit = 96;
+
+function readBlob(blob, bytes) {
+    const url = URL.createObjectURL(new Blob(['-', blob]));
+    const request = new XMLHttpRequest();
+    request.open('GET', url, false);
+    request.overrideMimeType('text/plain; charset=x-user-defined');
+    request.send();
+    URL.revokeObjectURL(url);
+
+    const text = request.responseText;
+    if (text.length !== bytes.length + 1) {
+        throw new Error('could not read the game files');
+    }
+    for (let i = 0; i < bytes.length; i++) {
+        bytes[i] = text.charCodeAt(i + 1);
+    }
+}
+
+function createPack(size, partSize, parts) {
+    const blocks = new Map();
+
+    function readParts(position, bytes) {
+        let done = 0;
+        while (done < bytes.length) {
+            const part = Math.floor((position + done) / partSize);
+            const start = position + done - part * partSize;
+            const end = Math.min(start + bytes.length - done, partSize);
+            readBlob(parts[part].slice(start, end), bytes.subarray(done, done + end - start));
+            done += end - start;
+        }
+    }
+
+    function getBlock(index) {
+        let bytes = blocks.get(index);
+        if (bytes) {
+            blocks.delete(index);
+        } else {
+            const start = index * packBlockSize;
+            bytes = new Uint8Array(Math.min(packBlockSize, size - start));
+            readParts(start, bytes);
+            if (blocks.size >= packBlockLimit) {
+                blocks.delete(blocks.keys().next().value);
+            }
+        }
+        blocks.set(index, bytes);
+        return bytes;
+    }
+
+    return {
+        size,
+        read(buffer, offset, length, position) {
+            const end = Math.min(position + length, size);
+            if (end - position >= packBlockSize) {
+                readParts(position, buffer.subarray(offset, offset + end - position));
+                return end - position;
+            }
+            let current = position;
+            while (current < end) {
+                const index = Math.floor(current / packBlockSize);
+                const start = current - index * packBlockSize;
+                const bytes = getBlock(index).subarray(start, start + end - current);
+                buffer.set(bytes, offset + current - position);
+                current += bytes.length;
+            }
+            return Math.max(0, end - position);
+        },
+    };
+}
+
+function mountPack(node, pack) {
+    node.usedBytes = pack.size;
+    node.stream_ops = {
+        llseek: node.stream_ops.llseek,
+        read: (stream, buffer, offset, length, position) => pack.read(buffer, offset, length, position),
+    };
+}
+
+function unzipPart(body, part, report) {
+    const count = new TransformStream({
+        transform(chunk, controller) {
+            report(chunk.byteLength);
+            controller.enqueue(chunk);
+        },
+    });
+    return new Response(body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip')), {
+        headers: { 'content-type': 'application/octet-stream', 'content-length': part.size },
+    });
+}
+
+async function downloadPart(part, cache, report) {
+    const key = `${part.file}?${part.hash}`;
+    for (let attempt = 1; ; attempt++) {
+        let loaded = 0;
+        try {
+            let response = cache && await cache.match(key);
+            if (response) {
+                const blob = await response.blob();
+                if (blob.size === part.size) {
+                    report(part.zipped);
+                    return blob;
+                }
+                await cache.delete(key);
+            }
+
+            const download = await fetch(part.file, { cache: 'no-store' });
+            if (!download.ok) {
+                throw new Error(`${part.file}: http ${download.status}`);
+            }
+            response = unzipPart(download.body, part, (bytes) => {
+                loaded += bytes;
+                report(bytes);
+            });
+            if (cache) {
+                try {
+                    await cache.put(key, response);
+                } catch (error) {
+                    cache = null;
+                    throw error;
+                }
+                response = await cache.match(key);
+            }
+            const blob = await response.blob();
+            if (blob.size !== part.size) {
+                throw new Error(`${part.file}: incomplete download`);
+            }
+            return blob;
+        } catch (error) {
+            report(-loaded);
+            if (attempt === 4) {
+                throw error;
+            }
+            await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+        }
+    }
+}
+
+async function openCache(manifest) {
+    const cache = await globalThis.caches?.open(manifest.name).catch(() => null);
+    if (cache) {
+        const keep = new Set(Object.values(manifest.files).flatMap(file =>
+            file.parts.map(part => new URL(`${part.file}?${part.hash}`, location.href).href)));
+        for (const request of await cache.keys()) {
+            if (!keep.has(request.url)) {
+                await cache.delete(request);
+            }
+        }
+    }
+    return cache;
+}
+
+async function loadParts(parts, load) {
+    const blobs = new Map();
+    let next = 0;
+    async function work() {
+        while (next < parts.length) {
+            const part = parts[next++];
+            blobs.set(part, await load(part));
+        }
+    }
+    await Promise.all([work(), work(), work(), work()]);
+    return blobs;
+}
+
+function loadSplitPck(engine, manifest) {
+    const preload = engine.preloadFile;
+    const start = engine.startGame;
+    const allParts = Object.values(manifest.files).flatMap(file => file.parts);
+    const total = allParts.reduce((sum, part) => sum + part.zipped, 0);
+    const embedded = typeof embeddedParts === 'undefined' ? null : embeddedParts;
+    let loaded = embedded ? total : 0;
+    let files;
+
+    function report(bytes) {
+        const progress = document.getElementById('status-progress');
+        loaded += bytes;
+        if (progress) {
+            progress.max = embedded ? total * 2 : total;
+            progress.value = loaded;
+        }
+    }
+
+    async function loadFiles() {
+        if (typeof DecompressionStream === 'undefined') {
+            throw new Error('update your browser to play');
+        }
+        const cache = embedded ? null : await openCache(manifest);
+        return loadParts(allParts, embedded
+            ? part => {
+                const blob = embedded.get(part.file);
+                embedded.delete(part.file);
+                return unzipPart(blob.stream(), part, report).blob();
+            }
+            : part => downloadPart(part, cache, report));
+    }
+
+    async function getFile(name) {
+        const blobs = await files;
+        const file = manifest.files[name];
+        if (!file) {
+            throw new Error(`missing file: ${name}`);
+        }
+        return { size: file.size, partSize: file.partSize, blobs: file.parts.map(part => blobs.get(part)) };
+    }
+
+    globalThis.loadGameFile = async function (url) {
+        const name = url.split('/').pop();
+        const { blobs } = await getFile(name);
+        const type = name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream';
+        return new Response(new Blob(blobs), { headers: { 'content-type': type } });
+    };
+
+    engine.startGame = function (options) {
+        files = loadFiles();
+        return start.call(this, { ...options, onProgress: null });
+    };
+
+    engine.preloadFile = async function (file, path) {
+        if (file !== 'index.pck') {
+            return preload.call(this, file, path);
+        }
+        const { size, partSize, blobs } = await getFile(file);
+        const buffer = new ArrayBuffer(1);
+        buffer.pack = createPack(size, partSize, blobs);
+        return preload.call(this, buffer, path || file);
+    };
+}
+loadSplitPck(engine, {"name":"john-gleep-web","files":{"index.side.wasm":{"size":41113842,"partSize":8388608,"parts":[{"file":"index.side.wasm.part-0000","hash":"7c7d5cbab1992a07","size":8388608,"zipped":2128138},{"file":"index.side.wasm.part-0001","hash":"f100b0e587d843cd","size":8388608,"zipped":1905130},{"file":"index.side.wasm.part-0002","hash":"6ad26d8f124ab523","size":8388608,"zipped":2017255},{"file":"index.side.wasm.part-0003","hash":"d5e43e285d45a797","size":8388608,"zipped":1586141},{"file":"index.side.wasm.part-0004","hash":"0a7cb26c95b7b7fa","size":7559410,"zipped":2324109}]},"index.wasm":{"size":1509558,"partSize":8388608,"parts":[{"file":"index.wasm.part-0000","hash":"2c87ca8c9b9d4d86","size":1509558,"zipped":582761}]},"libjohn_physics.web.template_release.wasm32.wasm":{"size":194648,"partSize":8388608,"parts":[{"file":"libjohn_physics.web.template_release.wasm32.wasm.part-0000","hash":"f1265677ce4625d0","size":194648,"zipped":49551}]},"index.pck":{"size":885310972,"partSize":8388608,"parts":[{"file":"index.pck.part-0000","hash":"9b25cce05a9ab8d4","size":8388608,"zipped":2553665},{"file":"index.pck.part-0001","hash":"39e545853686dd53","size":8388608,"zipped":463269},{"file":"index.pck.part-0002","hash":"8fadce93aa7b3a15","size":8388608,"zipped":456708},{"file":"index.pck.part-0003","hash":"b9e104f5361a1ad4","size":8388608,"zipped":509824},{"file":"index.pck.part-0004","hash":"1b2cd91ec24c105e","size":8388608,"zipped":328755},{"file":"index.pck.part-0005","hash":"23f10d8be4e19175","size":8388608,"zipped":150683},{"file":"index.pck.part-0006","hash":"1fa423ea6983e0a1","size":8388608,"zipped":160426},{"file":"index.pck.part-0007","hash":"bf18c0e7e8ccf6bc","size":8388608,"zipped":136301},{"file":"index.pck.part-0008","hash":"4a4f4871eaad1fe2","size":8388608,"zipped":130133},{"file":"index.pck.part-0009","hash":"4b6f263adc879380","size":8388608,"zipped":126783},{"file":"index.pck.part-0010","hash":"5dbae982e7ca38be","size":8388608,"zipped":144009},{"file":"index.pck.part-0011","hash":"7acedcddc94b1c3b","size":8388608,"zipped":150355},{"file":"index.pck.part-0012","hash":"5b660edc97747ee9","size":8388608,"zipped":158175},{"file":"index.pck.part-0013","hash":"ddb7c44406932389","size":8388608,"zipped":136359},{"file":"index.pck.part-0014","hash":"bda3bd45b2a21c63","size":8388608,"zipped":134287},{"file":"index.pck.part-0015","hash":"8bdf02fccbcc436a","size":8388608,"zipped":134680},{"file":"index.pck.part-0016","hash":"2c5d0b88eb8437f0","size":8388608,"zipped":146350},{"file":"index.pck.part-0017","hash":"79380bcee3dccbf7","size":8388608,"zipped":1611234},{"file":"index.pck.part-0018","hash":"62e61b78f8c6672f","size":8388608,"zipped":1842101},{"file":"index.pck.part-0019","hash":"017f5a1b3f0024b2","size":8388608,"zipped":217602},{"file":"index.pck.part-0020","hash":"b62e382a556a6cfb","size":8388608,"zipped":1091982},{"file":"index.pck.part-0021","hash":"104ee857bc76bcf9","size":8388608,"zipped":456454},{"file":"index.pck.part-0022","hash":"0d2112d49d66d97d","size":8388608,"zipped":1474457},{"file":"index.pck.part-0023","hash":"5efff3f4992734a4","size":8388608,"zipped":3773088},{"file":"index.pck.part-0024","hash":"ac1cdb66c2bf33d6","size":8388608,"zipped":4135472},{"file":"index.pck.part-0025","hash":"bca491f317c32753","size":8388608,"zipped":2080162},{"file":"index.pck.part-0026","hash":"6a06478ec3e063b1","size":8388608,"zipped":3543266},{"file":"index.pck.part-0027","hash":"7d4a15373cfa1eea","size":8388608,"zipped":1504037},{"file":"index.pck.part-0028","hash":"974a93422536302a","size":8388608,"zipped":1716709},{"file":"index.pck.part-0029","hash":"1f2b79c10948fa81","size":8388608,"zipped":7379089},{"file":"index.pck.part-0030","hash":"d0d8c2ed5f081fd2","size":8388608,"zipped":8125990},{"file":"index.pck.part-0031","hash":"d9d913f3c6cc8e8a","size":8388608,"zipped":7990390},{"file":"index.pck.part-0032","hash":"24175316c9d32197","size":8388608,"zipped":7454390},{"file":"index.pck.part-0033","hash":"47a5e627c2cb5daf","size":8388608,"zipped":8014064},{"file":"index.pck.part-0034","hash":"aadf025a93983acc","size":8388608,"zipped":7858860},{"file":"index.pck.part-0035","hash":"735c938ae7c7096e","size":8388608,"zipped":8106128},{"file":"index.pck.part-0036","hash":"8fb48b41c715235b","size":8388608,"zipped":8001761},{"file":"index.pck.part-0037","hash":"4bbf59e33b00120f","size":8388608,"zipped":8216464},{"file":"index.pck.part-0038","hash":"16c69a539ff28bb6","size":8388608,"zipped":8288325},{"file":"index.pck.part-0039","hash":"4c416fd5fe6481e9","size":8388608,"zipped":8295672},{"file":"index.pck.part-0040","hash":"bdc158f49bee3a7a","size":8388608,"zipped":8161207},{"file":"index.pck.part-0041","hash":"6231d77c3441c011","size":8388608,"zipped":8294859},{"file":"index.pck.part-0042","hash":"e320126851ad9b19","size":8388608,"zipped":8150827},{"file":"index.pck.part-0043","hash":"95a73d1e3ca2cdb5","size":8388608,"zipped":8244374},{"file":"index.pck.part-0044","hash":"59795d98f0c526c7","size":8388608,"zipped":8334711},{"file":"index.pck.part-0045","hash":"74ff7a0f5961b7ed","size":8388608,"zipped":8342907},{"file":"index.pck.part-0046","hash":"9a8b0905b72cd2fd","size":8388608,"zipped":8339379},{"file":"index.pck.part-0047","hash":"27672dc9372f3cd3","size":8388608,"zipped":8328763},{"file":"index.pck.part-0048","hash":"0d29f9dc7276340f","size":8388608,"zipped":6334678},{"file":"index.pck.part-0049","hash":"0cabbff0c8ce5cd8","size":8388608,"zipped":8254180},{"file":"index.pck.part-0050","hash":"d88ed42ef1e3f135","size":8388608,"zipped":8317236},{"file":"index.pck.part-0051","hash":"b328c560d0b6d74e","size":8388608,"zipped":8328959},{"file":"index.pck.part-0052","hash":"d6bc7e8a699294e8","size":8388608,"zipped":8002420},{"file":"index.pck.part-0053","hash":"b971ce77f346f321","size":8388608,"zipped":8189819},{"file":"index.pck.part-0054","hash":"04df6f04e0d92979","size":8388608,"zipped":7607386},{"file":"index.pck.part-0055","hash":"cd9ccc9a9fbfa0f6","size":8388608,"zipped":6622037},{"file":"index.pck.part-0056","hash":"e0832691fdf33bdc","size":8388608,"zipped":4007809},{"file":"index.pck.part-0057","hash":"c15b89d63949cf75","size":8388608,"zipped":6759851},{"file":"index.pck.part-0058","hash":"4f977442ed5fb97a","size":8388608,"zipped":6166464},{"file":"index.pck.part-0059","hash":"04115548ae9b9c26","size":8388608,"zipped":6235073},{"file":"index.pck.part-0060","hash":"c540bd47ad3dee32","size":8388608,"zipped":4582470},{"file":"index.pck.part-0061","hash":"404634cb06e33882","size":8388608,"zipped":3995236},{"file":"index.pck.part-0062","hash":"5462a345c738d61a","size":8388608,"zipped":3851077},{"file":"index.pck.part-0063","hash":"11410f4523391266","size":8388608,"zipped":307126},{"file":"index.pck.part-0064","hash":"1ff70206523f5887","size":8388608,"zipped":406111},{"file":"index.pck.part-0065","hash":"f67aff4a9a61a169","size":8388608,"zipped":929068},{"file":"index.pck.part-0066","hash":"b057161882f4f332","size":8388608,"zipped":790384},{"file":"index.pck.part-0067","hash":"525edc03276e25bd","size":8388608,"zipped":1620208},{"file":"index.pck.part-0068","hash":"28fb358466adbe30","size":8388608,"zipped":2650184},{"file":"index.pck.part-0069","hash":"e6e793d4f1a28f04","size":8388608,"zipped":1624242},{"file":"index.pck.part-0070","hash":"85afe73f474c01e6","size":8388608,"zipped":3557052},{"file":"index.pck.part-0071","hash":"19b12e73281e7257","size":8388608,"zipped":1245870},{"file":"index.pck.part-0072","hash":"036c6da5657222dd","size":8388608,"zipped":3016680},{"file":"index.pck.part-0073","hash":"099824ee225ab140","size":8388608,"zipped":1374146},{"file":"index.pck.part-0074","hash":"3caafba69d9684f2","size":8388608,"zipped":23677},{"file":"index.pck.part-0075","hash":"d997a60af41d6359","size":8388608,"zipped":754748},{"file":"index.pck.part-0076","hash":"072a15f376c7720d","size":8388608,"zipped":406767},{"file":"index.pck.part-0077","hash":"56be4228624a4c2a","size":8388608,"zipped":1178479},{"file":"index.pck.part-0078","hash":"0352188aed0300f9","size":8388608,"zipped":1136920},{"file":"index.pck.part-0079","hash":"ab8c6e36ea783c40","size":8388608,"zipped":1345826},{"file":"index.pck.part-0080","hash":"1c2601a3600e7bc9","size":8388608,"zipped":1080762},{"file":"index.pck.part-0081","hash":"87bb75f2b7c231e4","size":8388608,"zipped":1429086},{"file":"index.pck.part-0082","hash":"37c09ef71a45f359","size":8388608,"zipped":4074421},{"file":"index.pck.part-0083","hash":"4384273fe259f389","size":8388608,"zipped":3921222},{"file":"index.pck.part-0084","hash":"4d01e248847ffe4d","size":8388608,"zipped":7639056},{"file":"index.pck.part-0085","hash":"0744807d5c45c37b","size":8388608,"zipped":2655952},{"file":"index.pck.part-0086","hash":"4ce56348da9683ae","size":8388608,"zipped":1815742},{"file":"index.pck.part-0087","hash":"df27a64550b3f02f","size":8388608,"zipped":2848540},{"file":"index.pck.part-0088","hash":"466fc525cb108021","size":8388608,"zipped":5051619},{"file":"index.pck.part-0089","hash":"1c247af10e07ee25","size":8388608,"zipped":3276041},{"file":"index.pck.part-0090","hash":"020f6683877e49a7","size":8388608,"zipped":4843420},{"file":"index.pck.part-0091","hash":"12c9991e74e0f3f2","size":8388608,"zipped":5055681},{"file":"index.pck.part-0092","hash":"81b88fb72e143656","size":8388608,"zipped":4341458},{"file":"index.pck.part-0093","hash":"8b112863ff1c0554","size":8388608,"zipped":1345359},{"file":"index.pck.part-0094","hash":"3bbc8744308a370b","size":8388608,"zipped":377859},{"file":"index.pck.part-0095","hash":"9a3e9ce931410571","size":8388608,"zipped":2220248},{"file":"index.pck.part-0096","hash":"307eb2f65be756c6","size":8388608,"zipped":2427968},{"file":"index.pck.part-0097","hash":"ade912e0fc889485","size":8388608,"zipped":3923012},{"file":"index.pck.part-0098","hash":"835edfef4d3aff02","size":8388608,"zipped":6192341},{"file":"index.pck.part-0099","hash":"6924f65477bef911","size":8388608,"zipped":6650344},{"file":"index.pck.part-0100","hash":"02e0caf53f032b82","size":8388608,"zipped":8379482},{"file":"index.pck.part-0101","hash":"f45aa5de9571be66","size":8388608,"zipped":8379390},{"file":"index.pck.part-0102","hash":"b238f9675a05d070","size":8388608,"zipped":8379237},{"file":"index.pck.part-0103","hash":"88af4ed52fb4a11e","size":8388608,"zipped":7964418},{"file":"index.pck.part-0104","hash":"fd09c400f1773c63","size":8388608,"zipped":4027997},{"file":"index.pck.part-0105","hash":"351a34be23454ca9","size":4507132,"zipped":1976808}]}}});
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+

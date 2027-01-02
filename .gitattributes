@@ -1,7 +1,6 @@
 cloudflare/public/ports/smo-webport/*.wasm.* binary
 cloudflare/extra-game-ports/hello-neighbor/game.wasm.* binary
 cloudflare/extra-game-ports/hello-neighbor/data/** binary
-cloudflare/extra-game-ports/rocket-league/*.html -text
 cloudflare/extra-game-ports/perfect-cream/parts/** binary
 cloudflare/extra-game-ports/killer-chat/game.zip.part* binary
 cloudflare/extra-game-ports/gamble-with-your-friends/Build/*.unityweb* binary
@@ -16,3 +15,5 @@ cloudflare/extra-game-ports/minecraft-rust/pkg/** binary
 cloudflare/extra-game-ports/a-short-hike/Build/** binary
 cloudflare/extra-game-ports/a-short-hike/StreamingAssets/** binary
 cloudflare/extra-game-ports/five-nights-at-warios/game.html.part[0-9]* binary
+cloudflare/extra-game-ports/downhill-bowling/Build/** binary
+cloudflare/extra-game-ports/john-gleep/*.part-* binary

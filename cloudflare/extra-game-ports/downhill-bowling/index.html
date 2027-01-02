@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1f1f20">
+  <title>Downhill Bowling</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%231f1f20' stroke='%23ffb703' stroke-width='3'/%3E%3Ccircle cx='11' cy='11' r='2' fill='%23ffb703'/%3E%3Ccircle cx='17' cy='9' r='2' fill='%23ffb703'/%3E%3Ccircle cx='13' cy='17' r='2' fill='%23ffb703'/%3E%3C/svg%3E">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #1f1f20; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    #unity-container { position: fixed; inset: 0; }
+    #unity-canvas { width: 100%; height: 100%; display: block; background: #1f1f20; outline: none; }
+    #unity-loading-bar { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: radial-gradient(circle at 50% 35%, #33343a, #1f1f20 70%); }
+    #unity-title { font-size: clamp(30px, 6vw, 62px); font-weight: 800; letter-spacing: 0.04em; line-height: 1.05; text-transform: uppercase; text-shadow: 0 4px 0 #00000088; }
+    #unity-progress-bar-empty { width: min(430px, 82vw); height: 16px; border-radius: 999px; border: 2px solid #ffffff55; background: #00000066; overflow: hidden; }
+    #unity-progress-bar-full { width: 0; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ffd166, #fb8500); transition: width 0.15s linear; }
+    #unity-status { min-height: 1.3em; font-size: 14px; color: #ffffffd0; }
+    #unity-credit { font-size: 12px; color: #ffffff9c; }
+    #unity-warning { position: absolute; top: 8px; left: 8px; right: 8px; display: none; text-align: left; }
+    #unity-warning > div { border-radius: 8px; padding: 10px 12px; }
+  </style>
+</head>
+<body>
+  <div id="unity-container">
+    <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
+    <div id="unity-loading-bar">
+      <div id="unity-title">Downhill Bowling</div>
+      <div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div>
+      <div id="unity-status">Loading…</div>
+      <div id="unity-credit">Downhill Bowling by GameResort LLC · browser port by ashtonmkatz-ops</div>
+    </div>
+    <div id="unity-warning"></div>
+  </div>
+  <script>
+    var canvas = document.querySelector('#unity-canvas');
+    var loadingBar = document.querySelector('#unity-loading-bar');
+    var progressBarFull = document.querySelector('#unity-progress-bar-full');
+    var statusText = document.querySelector('#unity-status');
+    var warningBanner = document.querySelector('#unity-warning');
+
+    function unityShowBanner(msg, type) {
+      function updateBannerVisibility() { warningBanner.style.display = warningBanner.children.length ? 'block' : 'none'; }
+      var div = document.createElement('div');
+      div.innerHTML = msg;
+      warningBanner.appendChild(div);
+      if (type == 'error') {
+        div.style.background = '#b00020';
+        div.style.color = '#fff';
+      } else if (type == 'warning') {
+        div.style.background = '#ffd166';
+        div.style.color = '#111';
+        setTimeout(function () { div.remove(); updateBannerVisibility(); }, 5000);
+      }
+      updateBannerVisibility();
+    }
+
+    var config = {
+      dataUrl: 'Build/web.data',
+      frameworkUrl: 'Build/web.framework.js',
+      codeUrl: 'Build/web.wasm',
+      streamingAssetsUrl: 'StreamingAssets',
+      companyName: 'GameResort',
+      productName: 'Downhill Bowling',
+      productVersion: '1.0',
+      showBanner: unityShowBanner,
+    };
+
+    var script = document.createElement('script');
+    script.src = 'Build/web.loader.js';
+    script.onload = function () {
+      createUnityInstance(canvas, config, function (progress) {
+        var percent = Math.round(progress * 100);
+        progressBarFull.style.width = percent + '%';
+        statusText.textContent = progress < 1 ? 'Loading ' + percent + '%' : 'Starting the game…';
+      }).then(function (instance) {
+        loadingBar.remove();
+        window.unityInstance = instance;
+        canvas.focus();
+        canvas.addEventListener('pointerdown', function () { canvas.focus(); });
+      }).catch(function (message) {
+        statusText.textContent = 'The game could not start: ' + message + '. Check your connection and refresh.';
+      });
+    };
+    script.onerror = function () { statusText.textContent = 'The game files could not load. Check your connection and refresh.'; };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>
