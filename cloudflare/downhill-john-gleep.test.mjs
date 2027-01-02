@@ -162,13 +162,53 @@ test('the live check proves John Gleep parts arrive raw with isolation headers',
   assert.match(verify, /John Gleep part isolation headers are missing/);
 });
 
-test('the live check proves the removed Rocket routes stay gone at the origin', () => {
+test('the live check proves the removed Rocket routes redirect to the library', () => {
   const verify = text('cloudflare/verify-published.mjs');
   assert.match(verify, /\?removed-check='\+expected/);
   assert.match(verify, /Removed game route still answers/);
   assert.match(verify, /'\/games\/RocketLeague\.html'/);
   assert.match(verify, /'\/game\/RocketSoccerDerby'/);
-  assert.match(verify, /Removed hand-built game port still answers: rocket-league/);
+  assert.match(verify, /removedExtraRoutes=\['\/ports\/rocket-league'/);
+  assert.match(verify, /data-removed-game/);
+});
+
+test('removed Rocket URLs get redirect pages and 301 rules on every origin', async () => {
+  const {removedMainRedirects, removedRemoteRedirects, removedMainPages, removedExtraPages, removedPageHtml} = await import('./lib/removed-games.mjs');
+  for (const rule of [
+    '/games/RocketLeague /games 301',
+    '/games/RocketLeague-play.html /games 301',
+    '/games/RocketSoccerDerby /games 301',
+    '/game/RocketLeague /games 301',
+    '/game/RocketSoccerDerby.html /games 301',
+    '/ports/rocket-soccer-derby/ /games 301',
+    '/ports/rocket-soccer-derby/* /games 301',
+    '/ports/rocket-league/* /games 301',
+  ]) assert.ok(removedMainRedirects.includes(rule), 'main redirect rule: ' + rule);
+  for (const port of ['rocket-league', 'rocket-soccer-derby']) {
+    const target = 'https://dilldoe-games.pages.dev/games';
+    for (const source of [`/ports/${port}`, `/ports/${port}/`, `/ports/${port}/index.html`, `/ports/${port}/*`]) {
+      assert.ok(removedRemoteRedirects.includes(`${source} ${target} 301`), 'game-file origin redirect: ' + source);
+    }
+  }
+  // These are the files that still answered from the Pages cache after the games were removed. Deploying a
+  // redirect page at the same path replaces the cached copy.
+  for (const page of ['games/RocketLeague.html', 'games/RocketLeague-play.html', 'games/RocketSoccerDerby.html', 'games/RocketSoccerDerby-play.html', 'game/RocketLeague.html', 'game/RocketSoccerDerby.html', 'ports/rocket-soccer-derby/index.html', 'ports/rocket-soccer-derby/game.html.part0001', 'ports/rocket-soccer-derby/game.html.part0002']) {
+    assert.ok(removedMainPages.includes(page), 'cached URL is redeployed with a redirect page: ' + page);
+  }
+  assert.deepEqual(removedExtraPages, ['ports/rocket-league/index.html']);
+  const page = removedPageHtml();
+  assert.match(page, /<meta name="robots" content="noindex">/);
+  assert.match(page, /<meta http-equiv="refresh" content="0; url=https:\/\/dilldoe-games\.pages\.dev\/games">/);
+  assert.match(page, /<body data-removed-game>/);
+  assert.match(page, /location\.replace\("https:\/\/dilldoe-games\.pages\.dev\/games"\)/);
+  const build = text('cloudflare/build.mjs');
+  assert.match(build, /await writeRemovedPages\(output,removedMainPages\)/);
+  assert.match(build, /await writeRemovedPages\(extraOutput,removedExtraPages\)/);
+  assert.match(build, /path\.join\(extraOutput,'_redirects'\),removedRemoteRedirects/);
+  assert.match(build, /\.\.\.removedRemoteRedirects,\.\.\.extraPortNames\.flatMap/);
+  assert.match(build, /\.\.\.removedMainRedirects,\.\.\.publicRedirects/);
+  // A change to the removed-game rules has to rebuild the extra game-file origins, so the file is a static input.
+  assert.match(text('cloudflare/lib/static-build-state.mjs'), /'lib\/removed-games\.mjs'/);
 });
 
 test('Rocket League and Rocket Soccer Derby are gone from the site', () => {

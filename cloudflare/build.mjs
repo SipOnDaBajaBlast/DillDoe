@@ -9,6 +9,7 @@ import {patchSiteHtml} from './lib/parts-loader.mjs';
 import {finalizeBuild} from './finalize-build.mjs';
 import {staticFingerprint,validateBaseline} from './lib/static-build-state.mjs';
 import {needsGameIsolation} from './lib/isolation-page.mjs';
+import {removedMainRedirects,removedRemoteRedirects,removedMainPages,removedExtraPages,writeRemovedPages} from './lib/removed-games.mjs';
 import {STATIC_ORIGIN,EXTRA_ORIGIN,SECONDARY_PUBLIC_PORTS} from './lib/static-plan.mjs';
 import {WEBSITE_EXTENSION} from './lib/site-files.mjs';
 const project=process.cwd(),output=path.join(project,'dist');
@@ -94,6 +95,8 @@ if(await fs.stat(path.join(repository,'games.html')).catch(()=>null)){
 }
 await localizeThumbnails(output);
 await buildGamePages(output);
+// Pages keeps removed files in its edge cache, so each old Rocket URL gets a redirect page in every upload.
+await writeRemovedPages(output,removedMainPages);
 await fs.mkdir(path.join(output,'assets'),{recursive:true});
 await fs.writeFile(path.join(output,'assets','game-download-guard.js'),'('+installGameDownloadGuard.toString()+')();');
 const baseline=process.env.FAST_WEBSITE_BUILD==='1'?validateBaseline(JSON.parse(await fs.readFile('.static-build/baseline.json','utf8')),await staticFingerprint()):null;
@@ -141,9 +144,12 @@ if(baseline){
   // hand-built ports ship raw files, including real .gz archives that the browser must download untouched.
   await fs.writeFile(path.join(extraOutput,'_headers'),staticGames.extraHeaders);
   await fs.writeFile(path.join(extraOutput,'404.html'),'<!doctype html><title>Game file not found</title><p>This game file is unavailable. Please return to the game library.</p>');
+  // Removed games go back to the library: a redirect page replaces the cached port, and rules send the rest there.
+  await fs.writeFile(path.join(extraOutput,'_redirects'),removedRemoteRedirects.join('\n')+'\n');
+  await writeRemovedPages(extraOutput,removedExtraPages);
   // Bookmarks, cached pages and the previous release's wrappers still point at the game-files origin, so forward the
   // whole port instead of keeping a second copy of every file. Nothing 404s while the new wrappers roll out.
-  await fs.writeFile(path.join(path.resolve('dist-games'),'_redirects'),extraPortNames.flatMap(name=>[`/ports/${name} ${EXTRA_ORIGIN}/ports/${name}/ 302`,`/ports/${name}/* ${EXTRA_ORIGIN}/ports/${name}/:splat 302`]).join('\n')+'\n');
+  await fs.writeFile(path.join(path.resolve('dist-games'),'_redirects'),[...removedRemoteRedirects,...extraPortNames.flatMap(name=>[`/ports/${name} ${EXTRA_ORIGIN}/ports/${name}/ 302`,`/ports/${name}/* ${EXTRA_ORIGIN}/ports/${name}/:splat 302`])].join('\n')+'\n');
  }
  const staticReport=JSON.parse(await fs.readFile(path.join(output,'static-game-report.json'),'utf8'));
  staticReport.extraPorts={origin:EXTRA_ORIGIN,names:extraPortNames,samples:extraSamples};
@@ -165,7 +171,8 @@ const publicRedirects=(await Promise.all(SECONDARY_PUBLIC_PORTS.map(async name=>
  rules.push(`/ports/${name}/* ${STATIC_ORIGIN}/ports/${name}/:splat 302`);
  return rules;
 }))).flat();
-await fs.writeFile(redirectFile,publicRedirects.join('\n')+'\n'+existingRedirects);
+// Removed-game rules stay first, and identical lines are dropped so a fast publish does not stack copies of the baseline.
+await fs.writeFile(redirectFile,[...new Set([...removedMainRedirects,...publicRedirects,...existingRedirects.split('\n')].filter(Boolean))].join('\n')+'\n');
 await fs.mkdir(path.join(output,'__migration'),{recursive:true});
 await fs.writeFile(path.join(output,'__migration','health'),JSON.stringify({site:'DillDoe',games:Object.keys(catalog.games),missingSources:catalog.missingSources,staticFiles:staticGames.staticFiles}));
 await finalizeBuild(output,catalog,{baseline});
