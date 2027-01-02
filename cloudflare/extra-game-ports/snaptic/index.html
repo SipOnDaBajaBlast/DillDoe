@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>SNAPTIC</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #242424;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+		<script>navigator.storage?.persist?.();</script>
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":207865300,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+const packBlockSize = 262144;
+const packBlockLimit = 96;
+
+function readBlob(blob, bytes) {
+    const url = URL.createObjectURL(new Blob(['-', blob]));
+    const request = new XMLHttpRequest();
+    request.open('GET', url, false);
+    request.overrideMimeType('text/plain; charset=x-user-defined');
+    request.send();
+    URL.revokeObjectURL(url);
+
+    const text = request.responseText;
+    if (text.length !== bytes.length + 1) {
+        throw new Error('could not read the game files');
+    }
+    for (let i = 0; i < bytes.length; i++) {
+        bytes[i] = text.charCodeAt(i + 1);
+    }
+}
+
+function createPack(size, partSize, parts) {
+    const blocks = new Map();
+
+    function readParts(position, bytes) {
+        let done = 0;
+        while (done < bytes.length) {
+            const part = Math.floor((position + done) / partSize);
+            const start = position + done - part * partSize;
+            const end = Math.min(start + bytes.length - done, partSize);
+            readBlob(parts[part].slice(start, end), bytes.subarray(done, done + end - start));
+            done += end - start;
+        }
+    }
+
+    function getBlock(index) {
+        let bytes = blocks.get(index);
+        if (bytes) {
+            blocks.delete(index);
+        } else {
+            const start = index * packBlockSize;
+            bytes = new Uint8Array(Math.min(packBlockSize, size - start));
+            readParts(start, bytes);
+            if (blocks.size >= packBlockLimit) {
+                blocks.delete(blocks.keys().next().value);
+            }
+        }
+        blocks.set(index, bytes);
+        return bytes;
+    }
+
+    return {
+        size,
+        read(buffer, offset, length, position) {
+            const end = Math.min(position + length, size);
+            if (end - position >= packBlockSize) {
+                readParts(position, buffer.subarray(offset, offset + end - position));
+                return end - position;
+            }
+            let current = position;
+            while (current < end) {
+                const index = Math.floor(current / packBlockSize);
+                const start = current - index * packBlockSize;
+                const bytes = getBlock(index).subarray(start, start + end - current);
+                buffer.set(bytes, offset + current - position);
+                current += bytes.length;
+            }
+            return Math.max(0, end - position);
+        },
+    };
+}
+
+function mountPack(node, pack) {
+    node.usedBytes = pack.size;
+    node.stream_ops = {
+        llseek: node.stream_ops.llseek,
+        read: (stream, buffer, offset, length, position) => pack.read(buffer, offset, length, position),
+    };
+}
+
+function unzipPart(body, part, report) {
+    const count = new TransformStream({
+        transform(chunk, controller) {
+            report(chunk.byteLength);
+            controller.enqueue(chunk);
+        },
+    });
+    return new Response(body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip')), {
+        headers: { 'content-type': 'application/octet-stream', 'content-length': part.size },
+    });
+}
+
+async function downloadPart(part, cache, report) {
+    const key = `${part.file}?${part.hash}`;
+    for (let attempt = 1; ; attempt++) {
+        let loaded = 0;
+        try {
+            let response = cache && await cache.match(key);
+            if (response) {
+                const blob = await response.blob();
+                if (blob.size === part.size) {
+                    report(part.zipped);
+                    return blob;
+                }
+                await cache.delete(key);
+            }
+
+            const download = await fetch(part.file, { cache: 'no-store' });
+            if (!download.ok) {
+                throw new Error(`${part.file}: http ${download.status}`);
+            }
+            response = unzipPart(download.body, part, (bytes) => {
+                loaded += bytes;
+                report(bytes);
+            });
+            if (cache) {
+                try {
+                    await cache.put(key, response);
+                } catch (error) {
+                    cache = null;
+                    throw error;
+                }
+                response = await cache.match(key);
+            }
+            const blob = await response.blob();
+            if (blob.size !== part.size) {
+                throw new Error(`${part.file}: incomplete download`);
+            }
+            return blob;
+        } catch (error) {
+            report(-loaded);
+            if (attempt === 4) {
+                throw error;
+            }
+            await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+        }
+    }
+}
+
+async function openCache(manifest) {
+    const cache = await globalThis.caches?.open(manifest.name).catch(() => null);
+    if (cache) {
+        const keep = new Set(Object.values(manifest.files).flatMap(file =>
+            file.parts.map(part => new URL(`${part.file}?${part.hash}`, location.href).href)));
+        for (const request of await cache.keys()) {
+            if (!keep.has(request.url)) {
+                await cache.delete(request);
+            }
+        }
+    }
+    return cache;
+}
+
+async function loadParts(parts, load) {
+    const blobs = new Map();
+    let next = 0;
+    async function work() {
+        while (next < parts.length) {
+            const part = parts[next++];
+            blobs.set(part, await load(part));
+        }
+    }
+    await Promise.all([work(), work(), work(), work()]);
+    return blobs;
+}
+
+function loadSplitPck(engine, manifest) {
+    const preload = engine.preloadFile;
+    const start = engine.startGame;
+    const allParts = Object.values(manifest.files).flatMap(file => file.parts);
+    const total = allParts.reduce((sum, part) => sum + part.zipped, 0);
+    const embedded = typeof embeddedParts === 'undefined' ? null : embeddedParts;
+    let loaded = embedded ? total : 0;
+    let files;
+
+    function report(bytes) {
+        const progress = document.getElementById('status-progress');
+        loaded += bytes;
+        if (progress) {
+            progress.max = embedded ? total * 2 : total;
+            progress.value = loaded;
+        }
+    }
+
+    async function loadFiles() {
+        if (typeof DecompressionStream === 'undefined') {
+            throw new Error('update your browser to play');
+        }
+        const cache = embedded ? null : await openCache(manifest);
+        return loadParts(allParts, embedded
+            ? part => {
+                const blob = embedded.get(part.file);
+                embedded.delete(part.file);
+                return unzipPart(blob.stream(), part, report).blob();
+            }
+            : part => downloadPart(part, cache, report));
+    }
+
+    async function getFile(name) {
+        const blobs = await files;
+        const file = manifest.files[name];
+        if (!file) {
+            throw new Error(`missing file: ${name}`);
+        }
+        return { size: file.size, partSize: file.partSize, blobs: file.parts.map(part => blobs.get(part)) };
+    }
+
+    globalThis.loadGameFile = async function (url) {
+        const name = url.split('/').pop();
+        const { blobs } = await getFile(name);
+        const type = name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream';
+        return new Response(new Blob(blobs), { headers: { 'content-type': type } });
+    };
+
+    engine.startGame = function (options) {
+        files = loadFiles();
+        return start.call(this, { ...options, onProgress: null });
+    };
+
+    engine.preloadFile = async function (file, path) {
+        if (file !== 'index.pck') {
+            return preload.call(this, file, path);
+        }
+        const { size, partSize, blobs } = await getFile(file);
+        const buffer = new ArrayBuffer(1);
+        buffer.pack = createPack(size, partSize, blobs);
+        return preload.call(this, buffer, path || file);
+    };
+}
+loadSplitPck(engine, {"name":"snaptic-web","files":{"index.pck":{"size":207865300,"partSize":8388608,"parts":[{"file":"index.pck.part-0000","hash":"59e24b504900bb51","size":8388608,"zipped":3789435},{"file":"index.pck.part-0001","hash":"0718d4f011b9cc78","size":8388608,"zipped":5144472},{"file":"index.pck.part-0002","hash":"4b40ab500917bbc0","size":8388608,"zipped":5107680},{"file":"index.pck.part-0003","hash":"7c55bf8ba049a97d","size":8388608,"zipped":7552063},{"file":"index.pck.part-0004","hash":"234df9ed35b025f2","size":8388608,"zipped":5510368},{"file":"index.pck.part-0005","hash":"ef379aebb93f99a0","size":8388608,"zipped":636658},{"file":"index.pck.part-0006","hash":"b42258a15befa436","size":8388608,"zipped":3620218},{"file":"index.pck.part-0007","hash":"8bd8918c50d0bcdb","size":8388608,"zipped":8271773},{"file":"index.pck.part-0008","hash":"afb6c8dc309573fa","size":8388608,"zipped":8269330},{"file":"index.pck.part-0009","hash":"93a0de892541e36d","size":8388608,"zipped":5520486},{"file":"index.pck.part-0010","hash":"8bec276ef90c002b","size":8388608,"zipped":4820815},{"file":"index.pck.part-0011","hash":"725d708c756a9cf5","size":8388608,"zipped":8352254},{"file":"index.pck.part-0012","hash":"c360dc01520865a1","size":8388608,"zipped":8355688},{"file":"index.pck.part-0013","hash":"57986fd5b065f62f","size":8388608,"zipped":8352059},{"file":"index.pck.part-0014","hash":"3993d84a80e3a79a","size":8388608,"zipped":8329682},{"file":"index.pck.part-0015","hash":"6c23a0e633ee1792","size":8388608,"zipped":4654559},{"file":"index.pck.part-0016","hash":"4d3a67b3985310c7","size":8388608,"zipped":2253888},{"file":"index.pck.part-0017","hash":"0a2f8904b06385c1","size":8388608,"zipped":4849897},{"file":"index.pck.part-0018","hash":"b631b95c2fbfab0b","size":8388608,"zipped":5686144},{"file":"index.pck.part-0019","hash":"233dcfd9fef800bc","size":8388608,"zipped":2605391},{"file":"index.pck.part-0020","hash":"5c41766eec4e5716","size":8388608,"zipped":2077609},{"file":"index.pck.part-0021","hash":"c34596d2c7653d52","size":8388608,"zipped":6139179},{"file":"index.pck.part-0022","hash":"7ba664ca28d81c2d","size":8388608,"zipped":8195709},{"file":"index.pck.part-0023","hash":"95e9bf9c4d3eea75","size":8388608,"zipped":8259926},{"file":"index.pck.part-0024","hash":"ae5bbe19303a441f","size":6538708,"zipped":5493171}]},"index.wasm":{"size":39513091,"partSize":8388608,"parts":[{"file":"index.wasm.part-0000","hash":"220894c93a676df4","size":8388608,"zipped":2479350},{"file":"index.wasm.part-0001","hash":"8f1feeca9b3fcea0","size":8388608,"zipped":1942364},{"file":"index.wasm.part-0002","hash":"2ffe11a4560f4038","size":8388608,"zipped":1739820},{"file":"index.wasm.part-0003","hash":"48820d671f3f0705","size":8388608,"zipped":1819799},{"file":"index.wasm.part-0004","hash":"5059e578c414d9f4","size":5958659,"zipped":2175514}]}}});
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+

@@ -17,3 +17,4 @@ cloudflare/extra-game-ports/a-short-hike/StreamingAssets/** binary
 cloudflare/extra-game-ports/five-nights-at-warios/game.html.part[0-9]* binary
 cloudflare/extra-game-ports/downhill-bowling/Build/** binary
 cloudflare/extra-game-ports/john-gleep/*.part-* binary
+cloudflare/extra-game-ports/snaptic/*.part-* binary

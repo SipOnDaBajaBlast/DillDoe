@@ -137,6 +137,17 @@ for(const name of report.extraPorts.names??[]){
    checked++;
   }
  }
+ if(name==='snaptic'){
+  // Snaptic ships its game pack and WebAssembly as gzip part files without a .gz suffix; its page inflates them
+  // itself, so the host must send the parts raw and keep the isolation headers on them too.
+  for(const file of ['index.pck.part-0024','index.wasm.part-0004']){
+   const part=await fetch(report.extraPorts.origin+'/ports/snaptic/'+file+'?publish-check='+expected,{method:'HEAD',signal:AbortSignal.timeout(30000)});
+   if(!part.ok)throw new Error('Snaptic game part check failed: '+file+' HTTP '+part.status);
+   if(part.headers.get('content-encoding'))throw new Error('Snaptic part is sent with Content-Encoding: '+part.headers.get('content-encoding'));
+   if(part.headers.get('cross-origin-embedder-policy')!=='require-corp'||part.headers.get('access-control-allow-origin')!=='*')throw new Error('Snaptic part isolation headers are missing: '+file);
+   checked++;
+  }
+ }
 }
 // The removed Rocket games must not open from old bookmarks. Pages keeps removed files in its edge cache for up to
 // a week, so the deployment puts a redirect page back at each old URL and _redirects rules on the rest. Routes come
